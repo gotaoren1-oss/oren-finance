@@ -15,6 +15,7 @@ jobs:
       - run: node fetch.mjs
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          CMC_API_KEY: ${{ secrets.CMC_API_KEY }}
           WHALE_ALERT_KEY: ${{ secrets.WHALE_ALERT_KEY }}
           CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
       - run: |
