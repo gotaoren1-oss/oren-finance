@@ -1,0 +1,135 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FALILO · התיק שלי</title>
+<script src="portfolio-config.js"></script>
+<style>
+:root{--g:#135029;--g2:#1d7a40;--gold:#d8b45a;--ink:#eaf5ee;--mut:#8fb09c;--up:#38d27f;--dn:#ff7a6e;--line:#1e4630}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1100px 520px at 50% -10%,#1b6b3a55,transparent 60%),#07170e;color:var(--ink);font-family:'Segoe UI',Heebo,Arial,sans-serif;min-height:100vh}
+.w{max-width:1000px;margin:0 auto;padding:20px 16px 60px}.home{display:inline-block;color:var(--mut);font-size:13px;text-decoration:none;margin-bottom:10px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}.logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#1d7a40,#0a2f18);display:grid;place-items:center;font-weight:900;font-size:24px;border:1px solid #2f8a53}
+h1{font-size:22px;margin:0}.sub{color:var(--mut);font-size:13px}.sp{flex:1}
+.btn{border:1px solid var(--line);background:#ffffff0d;color:var(--ink);padding:9px 16px;border-radius:99px;font-size:13.5px;cursor:pointer;font-family:inherit;font-weight:700}
+.btn:hover{border-color:#3b9a60}.btn.pri{background:linear-gradient(135deg,var(--g2),var(--g));border-color:#3b9a60}.btn.sm{padding:6px 12px;font-size:12.5px}.btn.dn{color:var(--dn)}
+.note{background:#d8b45a1c;border:1px dashed var(--gold);color:var(--gold);border-radius:12px;padding:9px 14px;font-size:13px;margin-bottom:14px;line-height:1.6}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}.k{background:linear-gradient(160deg,#112f1e,#0b2115);border:1px solid var(--line);border-radius:16px;padding:13px 14px}.k span{font-size:12px;color:var(--mut)}.k b{display:block;font-size:21px;margin-top:4px;direction:ltr;text-align:right}.k small{font-size:12px;direction:ltr;display:block;text-align:right}
+.k.big{grid-column:span 3;border-color:#2f7a4d}.k.big b{font-size:28px}
+.u{color:var(--up)}.d{color:var(--dn)}.m{color:var(--mut)}
+.hc{background:linear-gradient(180deg,#0e2819,#09190f);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:12px}
+.hh{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.lg{position:relative;flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-weight:900;color:#fff;background:#2a4a38;width:46px;height:46px;font-size:13px}.lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:18%}
+.hh h3{margin:0;font-size:18px;direction:ltr}.hh .nm{font-size:12px;color:var(--mut)}.hh .pl{margin-right:auto;text-align:left;direction:ltr}.hh .pl b{font-size:19px;display:block}.hh .pl span{font-size:12.5px;font-weight:800}
+.st{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}.st div{background:#ffffff08;border-radius:12px;padding:8px 10px}.st span{font-size:11px;color:var(--mut);display:block}.st b{font-size:14.5px;direction:ltr;display:block;text-align:right}
+.ver{border-top:1px solid #ffffff12;margin-top:10px;padding-top:10px;font-size:13px;line-height:1.7}.ver .vt{font-size:11.5px;color:var(--mut);font-weight:800;letter-spacing:.5px;margin-bottom:4px}
+.tg{display:inline-block;font-size:11.5px;font-weight:800;border-radius:99px;padding:2px 10px;margin:2px 0 2px 4px}.tg.ok{background:#38d27f22;color:var(--up)}.tg.bad{background:#ff7a6e22;color:var(--dn)}.tg.wt{background:#d8b45a22;color:var(--gold)}.tg.in{background:#ffffff12;color:var(--mut)}
+.rs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.rs .r{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:3px 11px;color:var(--mut)}.rs .r.ok{border-color:#38d27f66;color:var(--up)}.rs .r.bad{border-color:#ff7a6e66;color:var(--dn)}
+.ac{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tr{display:none;margin-top:10px;font-size:12.5px}.tr.on{display:block}.trr{display:grid;grid-template-columns:70px 60px 1fr 1fr 1fr 30px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid #ffffff10;direction:rtl}.trr span{direction:ltr;text-align:right}.trr .x{cursor:pointer;color:var(--dn);text-align:center}
+h4{margin:22px 0 10px;font-size:17px;color:var(--up)}
+.ov{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:99;padding:14px}.ov.on{display:flex}
+.md{background:#0c2216;border:1px solid #2f7a4d;border-radius:22px;padding:20px;width:100%;max-width:440px;max-height:92vh;overflow:auto}.md h2{margin:0 0 12px;font-size:19px}
+.md label{display:block;font-size:12.5px;color:var(--mut);margin:10px 0 4px}.md input,.md select,.md textarea{width:100%;background:#07170e;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:15px;font-family:inherit}.md textarea{min-height:60px}
+.md .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.md .fee{font-size:12px;color:var(--mut);margin-top:8px}.md .act{display:flex;gap:10px;margin-top:16px}.md .act .btn{flex:1;text-align:center}
+.seg{display:flex;gap:6px}.seg div{flex:1;text-align:center;padding:9px;border:1px solid var(--line);border-radius:12px;cursor:pointer;font-weight:800}.seg div.on.b{background:#38d27f22;border-color:var(--up);color:var(--up)}.seg div.on.s{background:#ff7a6e22;border-color:var(--dn);color:var(--dn)}
+.empty{padding:36px 10px;text-align:center;color:var(--mut);line-height:1.8}.foot{color:var(--mut);font-size:12px;margin-top:18px;line-height:1.7}
+@media(max-width:720px){.kp{grid-template-columns:repeat(2,1fr)}.k.big{grid-column:span 2}.st{grid-template-columns:repeat(2,1fr)}.trr{grid-template-columns:62px 46px 1fr 1fr 24px}.trr .hd2{display:none}}
+</style></head><body><div class="w">
+<a class="home" href="./">← חזרה לדף הראשי</a>
+<div class="top"><div class="logo">F</div><div><h1>התיק שלי</h1><div class="sub" id="who">פרטי: נשמר רק בחשבון שלך</div></div><div class="sp"></div><button class="btn" id="bLogin" style="display:none" onclick="login()">כניסה עם Google</button><button class="btn pri" id="bAdd" style="display:none" onclick="openTrade()">+ עסקה חדשה</button><button class="btn" id="bExp" style="display:none" onclick="exportDb()">גיבוי</button></div>
+<div id="msg"></div><div id="app"></div>
+<div class="foot">הנתונים אישיים ונשמרים רק בחשבון הגוגל שלך (או במכשיר, במצב מקומי). מחירים: האתר, ואם המניה לא נסרקת, שירות מחירים חיצוני מהדפדפן. החישוב הוא ממוצע משוקלל וכולל עמלה לכל עסקה, לפני מס. כלי מחקר ולא ייעוץ השקעות.</div>
+</div>
+<div class="ov" id="ov" onclick="if(event.target===this)closeM()"><div class="md" id="md"></div></div>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+const CFG=window.PF_CFG||{};const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const BUY=[['golden','חציית זהב (EMA 50 מעל 200)'],['agree','המקורות מסכימים'],['ema150','מעל EMA 150'],['breakout','פריצה'],['analysts','אנליסטים חיוביים'],['smart','קרנות מגדילות (13F)'],['personal','סיבה אישית'],['custom','כתיבה חופשית']];
+const SELL=[['death','חציית מוות'],['broke150','שבירת EMA 150'],['target','הגעה ליעד'],['caution','אצלנו זהירות'],['analysts_down','אנליסטים שליליים'],['smart_sell','קרנות מקצצות (13F)'],['radar','אירוע הנהלה (רדאר)'],['personal','סיבה אישית'],['custom','כתיבה חופשית']];
+const RL=Object.fromEntries([...BUY,...SELL]);
+let DB={v:1,fee:7,trades:[]},SITE=null,INV=null,TOKEN=null,TEXP=0,FILEID=null,MODE=null,USER=null,TC=null,PX={};
+const num=(x,d=2)=>Number(x).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const usd=x=>(x<0?'-':'')+'$'+num(Math.abs(x));const sg=x=>(x>=0?'+':'-')+'$'+num(Math.abs(x));const pc=x=>(x>=0?'+':'')+num(x,1)+'%';
+const cl=x=>x>0?'u':x<0?'d':'m';const fmtD=d=>d?d.split('-').reverse().join('.'):'';const today=()=>new Date().toISOString().slice(0,10);
+// ---------- שמירה ----------
+function mirror(){try{localStorage.setItem('falilo_pf',JSON.stringify([...new Set(calc().open.map(h=>h.t))]))}catch{}}
+async function save(){mirror();if(MODE==='local'){localStorage.setItem('falilo_pf_db',JSON.stringify(DB));return}
+ try{await saveDrive()}catch(e){banner('לא הצלחנו לשמור בדרייב: '+e.message+'. נסה להיכנס מחדש.')}}
+function banner(t){$('msg').innerHTML=t?`<div class="note">${esc(t)}</div>`:''}
+async function ensureToken(){if(TOKEN&&Date.now()<TEXP)return;await new Promise((res,rej)=>{TC.callback=r=>{if(r.error)return rej(new Error(r.error));TOKEN=r.access_token;TEXP=Date.now()+(r.expires_in-90)*1e3;res()};TC.requestAccessToken({prompt:''})})}
+async function drive(path,opt={}){await ensureToken();const r=await fetch('https://www.googleapis.com'+path,{...opt,headers:{Authorization:'Bearer '+TOKEN,...(opt.headers||{})}});if(!r.ok)throw new Error('Drive '+r.status);return r}
+async function loadDrive(){const q=encodeURIComponent("name='falilo-portfolio.json'"),r=await(await drive(`/drive/v3/files?spaces=appDataFolder&q=${q}&fields=files(id)`)).json();if(r.files&&r.files[0]){FILEID=r.files[0].id;return await(await drive(`/drive/v3/files/${FILEID}?alt=media`)).json()}return{v:1,fee:7,trades:[]}}
+async function saveDrive(){const body=JSON.stringify(DB);if(!FILEID){const bd='falilo',meta={name:'falilo-portfolio.json',parents:['appDataFolder']},mp=`--${bd}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(meta)}\r\n--${bd}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${bd}--`;const r=await(await drive('/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},body:mp})).json();FILEID=r.id}else await drive(`/upload/drive/v3/files/${FILEID}?uploadType=media`,{method:'PATCH',headers:{'Content-Type':'application/json'},body})}
+function login(){if(!TC){banner('הכניסה של גוגל עדיין נטענת, נסה שוב בעוד רגע.');return}TC.callback=async r=>{if(r.error){banner('הכניסה נכשלה: '+r.error);return}TOKEN=r.access_token;TEXP=Date.now()+(r.expires_in-90)*1e3;localStorage.setItem('falilo_pf_in','1');await start()};TC.requestAccessToken({prompt:localStorage.getItem('falilo_pf_in')?'':'consent'})}
+async function start(){try{banner('');DB=await loadDrive();DB.fee??=7;try{const u=await(await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+TOKEN}})).json();USER=u.email}catch{}
+ $('who').textContent='מחובר: '+(USER||'חשבון Google')+' · נשמר בדרייב שלך';['bLogin'].forEach(i=>$(i).style.display='none');['bAdd','bExp'].forEach(i=>$(i).style.display='');mirror();await prices();render()}catch(e){banner('שגיאה בטעינת התיק: '+e.message)}}
+// ---------- חישוב: ממוצע משוקלל, עמלה לכל עסקה ----------
+function calc(){const by={};for(const t of [...DB.trades].sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id)){const h=by[t.t]??={t:t.t,qty:0,cost:0,real:0,spent:0,got:0,fees:0,first:t.date,trades:[]};h.trades.push(t);const f=+DB.fee||0;h.fees+=f;
+  if(t.side==='buy'){const c=t.px*t.qty+f;h.cost+=c;h.qty+=t.qty;h.spent+=c}
+  else{const q=Math.min(t.qty,h.qty),avg=h.qty?h.cost/h.qty:0,pr=t.px*t.qty-f,cb=avg*q;h.real+=pr-cb;h.cost-=cb;h.qty-=q;h.got+=pr}}
+ const L=Object.values(by);for(const h of L){const p=PX[h.t]?.price;h.price=p??null;h.avg=h.qty>0?h.cost/h.qty:0;h.mv=p!=null?h.qty*p:null;h.unreal=h.mv!=null&&h.qty>0?h.mv-h.cost:null;h.total=h.real+(h.unreal||0);h.pct=h.spent?h.total/h.spent*100:0;h.day=PX[h.t]?.chg}
+ return{all:L,open:L.filter(h=>h.qty>1e-9),closed:L.filter(h=>h.qty<=1e-9)}}
+// ---------- מחירים ----------
+const fh=t=>t.replace(/-/g,'.');
+async function prices(){const tk=[...new Set(DB.trades.map(t=>t.t))];PX={};for(const t of tk){const s=SITE?.signals?.[t];if(s&&s.price!=null){PX[t]={price:s.price,chg:s.chg,src:'האתר',at:SITE.updated};continue}
+ if(CFG.FINNHUB_KEY){try{const r=await fetch(`https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(fh(t))}&token=${CFG.FINNHUB_KEY}`);const j=await r.json();if(j&&j.c>0)PX[t]={price:j.c,chg:j.pc?(j.c/j.pc-1)*100:null,src:'Finnhub',at:new Date().toISOString()}}catch{}}}}
+// ---------- אימות מול האתר ----------
+function ctx(t){const o={},br=SITE?.analysis?.brief,v=br?.verdict||{};o.sig=SITE?.signals?.[t]||null;o.buy=(v.buy||[]).find(r=>r.ticker===t);o.wait=(v.wait||[]).find(r=>r.ticker===t);o.bew=(v.beware||[]).find(r=>r.ticker===t);
+ o.cross=(v.crossEvents||[]).filter(e=>e.key===t);o.events=(SITE?.events||[]).filter(e=>e.ticker===t);
+ const re=new RegExp('(\\$'+t+'\\b|\\b'+t+'\\b)');o.news=(SITE?.news||[]).filter(n=>re.test(n.title)).slice(0,2);
+ o.held=INV?.heldBy?.[t]||[];const row=o.buy||o.wait||o.bew;o.an=row?.v?.analysts;return o}
+function check(k,t){const c=ctx(t),s=c.sig,ge=c.cross.find(e=>e.kind==='golden'),de=c.cross.find(e=>e.kind==='death'),net=c.held.reduce((a,h)=>a+(h.exit?-1:h.isNew?1:h.ch>0?1:h.ch<0?-1:0),0);
+ switch(k){case'golden':return ge||s?.cross?.state==='golden'&&s?.cross?.daysAgo!=null?1:de||s?.cross?.state==='death'?-1:0;
+ case'agree':return c.buy?1:c.bew?-1:0;case'ema150':return s?(s.checks?.above150?1:-1):0;case'breakout':return s?.checks?.breakout?1:0;
+ case'analysts':return c.an===true?1:c.an===false?-1:0;case'smart':return net>0?1:net<0?-1:0;
+ case'death':return de||s?.cross?.state==='death'&&s?.cross?.daysAgo!=null?1:ge?-1:0;case'broke150':return s?(s.checks?.above150?-1:1):0;
+ case'caution':return c.bew?1:c.buy?-1:0;case'analysts_down':return c.an===false?1:c.an===true?-1:0;case'smart_sell':return net<0?1:net>0?-1:0;
+ case'radar':return c.events.some(e=>e.tone==='neg')?1:c.events.some(e=>e.tone==='pos')?-1:0;default:return 0}}
+function verBlock(h){const c=ctx(h.t),last=[...h.trades].reverse(),rs=[];const seen=new Set();for(const t of last){if(seen.has(t.side+t.reason))continue;seen.add(t.side+t.reason);if(t.reason==='custom'||t.reason==='personal'||t.reason==='target')continue;const v=check(t.reason,h.t);if(v)rs.push(`<span class="r ${v>0?'ok':'bad'}">${v>0?'✔ מאמת':'✘ סותר'}: ${t.side==='buy'?'קנייה':'מכירה'} · ${esc(RL[t.reason]||t.reason)}</span>`)}
+ const tg=[];if(c.buy)tg.push('<span class="tg ok">✔ המקורות מסכימים</span>');if(c.wait)tg.push('<span class="tg wt">⏳ ממתינים</span>');if(c.bew)tg.push('<span class="tg bad">⚠ ממה להיזהר</span>');
+ for(const e of c.cross)if(e.kind==='golden'||e.kind==='death')tg.push(`<span class="tg ${e.kind==='golden'?'ok':'bad'}">${e.kind==='golden'?'✦ חציית זהב':'חציית מוות'} · ${esc(e.tf)}</span>`);
+ if(c.sig){tg.push(`<span class="tg ${c.sig.checks?.above150?'ok':'bad'}">${c.sig.checks?.above150?'מעל':'מתחת ל'}־EMA 150</span>`);if(c.sig.rsi!=null)tg.push(`<span class="tg in">RSI ${Math.round(c.sig.rsi)}</span>`)}
+ const row=c.buy||c.wait||c.bew,lines=[];if(row?.why)lines.push(esc(row.why));
+ for(const e of c.events.slice(0,2))lines.push(`<span class="${e.tone==='neg'?'d':e.tone==='pos'?'u':'m'}">רדאר:</span> ${esc(e.kindHe)} · ${esc(e.conf||'')}${e.links?.[0]?` · <a style="color:inherit" href="${esc(e.links[0].url)}" target="_blank" rel="noopener">${esc((e.links[0].title||'').slice(0,90))}</a>`:''}`);
+ for(const n of c.news)lines.push(`חדשות: <a style="color:inherit" href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title.slice(0,100))}</a> <span class="m">(${esc(n.src)})</span>`);
+ if(c.held.length)lines.push('13F: '+c.held.slice(0,4).map(x=>{const by=(INV.list||[]).find(i=>i.id===x.id);return `${esc(by?.he||x.name)} <b class="${x.exit||x.ch<0?'d':x.isNew||x.ch>0?'u':'m'}">${x.exit?'יצא':x.isNew?'חדש':x.ch>0?'▲ הגדיל':x.ch<0?'▼ קיצץ':'ללא שינוי'}</b>`}).join(' · '));
+ if(!c.sig&&!row&&!lines.length&&!tg.length)return'';if(!tg.length&&!lines.length&&!rs.length)return'';
+ return `<div class="ver"><div class="vt">מה האתר אומר עכשיו${c.sig?'':' (מניה מחוץ לסריקה: ללא ניתוח טכני)'}</div>${rs.length?`<div class="rs">${rs.join('')}</div>`:''}<div>${tg.join('')}</div>${lines.map(l=>`<div style="margin-top:4px">${l}</div>`).join('')}</div>`}
+// ---------- תצוגה ----------
+const logo=t=>`<div class="lg">${esc(t.slice(0,4))}<img src="https://financialmodelingprep.com/image-stock/${encodeURIComponent(t)}.png" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div>`;
+function render(){const C=calc();if(!DB.trades.length){$('app').innerHTML='<div class="empty">אין עדיין עסקאות.<br>לחץ "+ עסקה חדשה" והוסף מניה שקנית: טיקר, מחיר, כמות, תאריך וסיבה.</div>';return}
+ const inv=C.open.reduce((a,h)=>a+h.cost,0),mv=C.open.reduce((a,h)=>a+(h.mv??h.cost),0),unr=C.open.reduce((a,h)=>a+(h.unreal||0),0),real=C.all.reduce((a,h)=>a+h.real,0),tot=real+unr,spent=C.all.reduce((a,h)=>a+h.spent,0),fees=C.all.reduce((a,h)=>a+h.fees,0),nop=C.open.filter(h=>h.price==null).length;
+ const spy=SITE?.signals?.SPY?.price;let vs='';if(spy){const f=[...DB.trades].sort((a,b)=>a.date.localeCompare(b.date))[0];if(f?.snap?.spy){const sr=(spy/f.snap.spy-1)*100;vs=`<small class="m">S&P 500 מאז הקנייה הראשונה: ${pc(sr)}</small>`}}
+ $('app').innerHTML=`<div class="kp"><div class="k big"><span>סך הכול רווח / הפסד (ממומש + בלתי ממומש, אחרי עמלות)</span><b class="${cl(tot)}">${sg(tot)}</b><small class="${cl(tot)}">${spent?pc(tot/spent*100):''} על ${usd(spent)} שהושקעו</small>${vs}</div><div class="k"><span>שווי נוכחי</span><b>${usd(mv)}</b><small class="m">עלות ${usd(inv)}</small></div><div class="k"><span>ממומש (מכירות)</span><b class="${cl(real)}">${sg(real)}</b><small class="m">עמלות ששולמו ${usd(fees)}</small></div><div class="k"><span>בלתי ממומש</span><b class="${cl(unr)}">${sg(unr)}</b></div></div>
+ ${nop?`<div class="note">ל-${nop} מניות אין מחיר נוכחי${CFG.FINNHUB_KEY?' (השירות לא החזיר מחיר לטיקר)':' (לא הוגדר מפתח Finnhub)'}. הרווח הבלתי ממומש שלהן לא מחושב.</div>`:''}
+ <h4>האחזקות שלי</h4>${C.open.sort((a,b)=>(b.mv??b.cost)-(a.mv??a.cost)).map(card).join('')||'<div class="empty">אין אחזקות פתוחות.</div>'}
+ ${C.closed.length?`<h4>פוזיציות סגורות</h4>${C.closed.map(card).join('')}`:''}`}
+function card(h){const open=h.qty>1e-9,r=h.unreal;return `<div class="hc"><div class="hh">${logo(h.t)}<div><h3>${esc(h.t)}${(()=>{try{return JSON.parse(localStorage.getItem('falilo_pf')||'[]').includes(h.t)?' ★':''}catch{return''}})()}</h3><div class="nm">${open?num(h.qty,h.qty%1?4:0)+' מניות · ממוצע '+usd(h.avg):'פוזיציה סגורה'}${h.price!=null?` · מחיר ${usd(h.price)}${h.day!=null?` (<span class="${cl(h.day)}">${pc(h.day)}</span>)`:''} <span class="m">· ${esc(PX[h.t]?.src||'')}</span>`:open?' · <span class="d">אין מחיר נוכחי</span>':''}</div></div>
+ <div class="pl">${open&&h.price==null?'<b class="m">ללא מחיר</b><span class="m">הרווח לא מחושב</span>':`<b class="${cl(h.total)}">${sg(h.total)}</b><span class="${cl(h.total)}">${h.spent?pc(h.pct):''} סך הכול</span>`}</div></div>
+ <div class="st"><div><span>עלות (כולל עמלות)</span><b>${usd(h.cost)}</b></div><div><span>שווי נוכחי</span><b>${h.mv!=null?usd(h.mv):'–'}</b></div><div><span>בלתי ממומש</span><b class="${cl(r||0)}">${r!=null?sg(r):'–'}</b></div><div><span>ממומש</span><b class="${cl(h.real)}">${h.trades.some(t=>t.side==='sell')?sg(h.real):'–'}</b></div><div><span>עסקאות · עמלות</span><b>${h.trades.length} · ${usd(h.fees)}</b></div></div>
+ ${verBlock(h)}<div class="ac">${open?`<button class="btn sm pri" onclick="openTrade('${h.t}','buy')">+ DCA / קנייה נוספת</button><button class="btn sm dn" onclick="openTrade('${h.t}','sell')">מכירה</button>`:`<button class="btn sm pri" onclick="openTrade('${h.t}','buy')">+ קנייה חדשה</button>`}<button class="btn sm" onclick="this.parentNode.nextElementSibling.classList.toggle('on')">עסקאות (${h.trades.length})</button></div>
+ <div class="tr"><div class="trr m"><span>תאריך</span><span>סוג</span><span class="hd2">מחיר</span><span>כמות</span><span>סיבה</span><span></span></div>${h.trades.map(t=>`<div class="trr"><span>${fmtD(t.date)}</span><span class="${t.side==='buy'?'u':'d'}">${t.side==='buy'?'קנייה':'מכירה'}</span><span class="hd2">${usd(t.px)}</span><span>${num(t.qty,t.qty%1?4:0)}</span><span style="direction:rtl;text-align:right">${esc(t.reason==='custom'?(t.custom||'אחר'):RL[t.reason]||t.reason)}${t.note?` · ${esc(t.note)}`:''}</span><span class="x" onclick="delTrade(${t.id})" title="מחק עסקה">✕</span></div>`).join('')}</div></div>`}
+// ---------- עסקה ----------
+let TS={side:'buy',t:''};
+function openTrade(t='',side='buy'){TS={side,t};drawM()}function closeM(){$('ov').classList.remove('on')}
+function drawM(){const L=TS.side==='buy'?BUY:SELL,px=PX[TS.t]?.price;$('md').innerHTML=`<h2>${TS.t?esc(TS.t)+' · ':''}עסקה חדשה</h2><div class="seg"><div class="b ${TS.side==='buy'?'on':''}" onclick="TS.side='buy';keep();drawM()">קנייה</div><div class="s ${TS.side==='sell'?'on':''}" onclick="TS.side='sell';keep();drawM()">מכירה</div></div>
+ <label>טיקר</label><input id="fT" value="${esc(TS.t)}" placeholder="למשל NVDA" style="direction:ltr;text-transform:uppercase" ${TS.t?'':'autofocus'}>
+ <div class="row2"><div><label>מחיר ל-מניה ($)</label><input id="fP" type="number" step="any" inputmode="decimal" value="${TS.p??''}" style="direction:ltr"></div><div><label>כמות</label><input id="fQ" type="number" step="any" inputmode="decimal" value="${TS.q??''}" style="direction:ltr"></div></div>
+ ${px?`<div class="fee"><a href="#" onclick="fillPx(${px});return false" style="color:var(--up)">לשים מחיר נוכחי: ${usd(px)}</a></div>`:''}
+ <label>תאריך</label><input id="fD" type="date" value="${TS.d||today()}"><label>סיבה</label><select id="fR" onchange="TS.r=this.value;keep();drawM()">${L.map(([k,n])=>`<option value="${k}" ${TS.r===k?'selected':''}>${n}</option>`).join('')}</select>
+ ${(TS.r||L[0][0])==='custom'?`<label>הסיבה שלי</label><input id="fC" value="${esc(TS.c||'')}" placeholder="כתוב בחופשיות">`:''}<label>הערה (לא חובה)</label><textarea id="fN">${esc(TS.n||'')}</textarea>
+ <div class="fee" id="fee"></div><div class="act"><button class="btn pri" onclick="saveTrade()">שמור</button><button class="btn" onclick="closeM()">ביטול</button></div>`;$('ov').classList.add('on');['fP','fQ'].forEach(i=>$(i).oninput=upFee);upFee()}
+function keep(){TS.t=($('fT')?.value||'').toUpperCase().trim();TS.p=$('fP')?.value;TS.q=$('fQ')?.value;TS.d=$('fD')?.value;TS.c=$('fC')?.value;TS.n=$('fN')?.value;TS.r=TS.r&&(TS.side==='buy'?BUY:SELL).some(([k])=>k===TS.r)?TS.r:undefined}
+function fillPx(p){keep();TS.p=p;drawM()}
+function upFee(){const p=+$('fP').value,q=+$('fQ').value,f=+DB.fee||0;$('fee').innerHTML=p&&q?`סכום העסקה ${usd(p*q)} · עמלה ${usd(f)} · ${TS.side==='buy'?'עלות כוללת '+usd(p*q+f):'נטו אחרי עמלה '+usd(p*q-f)}`:`עמלה לכל עסקה: ${usd(f)}`}
+async function saveTrade(){keep();const t=TS.t,p=+TS.p,q=+TS.q;if(!/^[A-Z][A-Z0-9.\-]{0,9}$/.test(t)||!(p>0)||!(q>0)||!TS.d){alert('חסר טיקר, מחיר, כמות או תאריך תקינים');return}
+ if(TS.side==='sell'){const h=calc().all.find(x=>x.t===t);if(!h||h.qty+1e-9<q){alert('אין מספיק מניות למכירה: מוחזקות '+(h?num(h.qty,4):0));return}}
+ const reason=TS.r||(TS.side==='buy'?BUY:SELL)[0][0];DB.trades.push({id:Date.now(),t,side:TS.side,px:p,qty:q,date:TS.d,reason,custom:reason==='custom'?(TS.c||''):undefined,note:TS.n||undefined,snap:snap(t)});closeM();await save();await prices();render()}
+// תמונת מצב של האתר ביום העסקה (לבדיקה בדיעבד)
+function snap(t){const c=ctx(t),s=c.sig;return{spy:SITE?.signals?.SPY?.price??null,px:s?.price??null,site:c.buy?'buy':c.wait?'wait':c.bew?'beware':null,above150:s?.checks?.above150??null,cross:s?.cross?.state??null,at:SITE?.updated||null}}
+async function delTrade(id){if(!confirm('למחוק את העסקה?'))return;DB.trades=DB.trades.filter(t=>t.id!==id);await save();await prices();render()}
+function exportDb(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(DB,null,1)],{type:'application/json'}));a.download='falilo-portfolio-backup.json';a.click()}
+// ---------- אתחול ----------
+async function J(u){try{const r=await fetch(u+'?t='+Date.now());return r.ok?await r.json():null}catch{return null}}
+async function init(){[SITE,INV]=await Promise.all([J('data.json'),J('investors.json')]);
+ if(!CFG.GOOGLE_CLIENT_ID||new URLSearchParams(location.search).has('local')){MODE='local';try{DB=JSON.parse(localStorage.getItem('falilo_pf_db'))||DB}catch{}DB.fee??=7;$('who').textContent='מצב מקומי: נשמר רק במכשיר הזה';banner(CFG.GOOGLE_CLIENT_ID?'':'כניסה עם Google עדיין לא הוגדרה, ולכן התיק נשמר רק בדפדפן הזה. לאחר ההגדרה הוא יעבור לדרייב.');['bAdd','bExp'].forEach(i=>$(i).style.display='');mirror();await prices();render();return}
+ MODE='drive';$('bLogin').style.display='';$('app').innerHTML='<div class="empty">היכנס עם חשבון Google כדי לראות את התיק שלך.</div>';
+ const wait=setInterval(()=>{if(window.google?.accounts?.oauth2){clearInterval(wait);TC=google.accounts.oauth2.initTokenClient({client_id:CFG.GOOGLE_CLIENT_ID,scope:'https://www.googleapis.com/auth/drive.appdata openid email profile',callback:()=>{}});if(localStorage.getItem('falilo_pf_in'))login()}},200)}
+init();
+</script></body></html>
