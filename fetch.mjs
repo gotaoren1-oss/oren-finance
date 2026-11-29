@@ -139,7 +139,9 @@ const { ctrl, done } = updateControl(old.control, B, S, (analysis?.picks || []).
 const op = ctrl.open[0]; if (op && !op.thesis) op.thesis = analysis?.picks?.find(p => norm(p.ticker) === op.ticker)?.thesis || 'נבחרה כי עמדה בשני המודלים הטכניים';
 for (const c of done) c.lesson = postMortem(c);
 step('בקרה', `${ctrl.open.length ? 'עסקת מעקב פעילה: ' + op.ticker : 'אין מניה מתאימה לעסקת בקרה'}${done.length ? ` · נסגרו ${done.length} עסקאות והופקו דוחות` : ''}`);
-const OUT = { updated: ISO, lastRun: { ok: true, at: ISO }, chan, crypto, prices, whales, news, yt, filings, events: EV.events, signals: S, market, macro: mItems.length ? macro : old.macro, analysis, control: ctrl, health, meta: { steps, seconds: Math.round((Date.now() - T0) / 1000) } };
+// שער דולר-שקל לתיק האישי: אם נכשל, נשמר הקודם
+let fx = old.fx || null; try { const r = await bars('ILS=X'); const l = r?.bars?.at(-1); if (l && l.c > 1 && l.c < 10) fx = { rate: +l.c.toFixed(4), date: l.d }; } catch {}
+const OUT = { updated: ISO, fx, lastRun: { ok: true, at: ISO }, chan, crypto, prices, whales, news, yt, filings, events: EV.events, signals: S, market, macro: mItems.length ? macro : old.macro, analysis, control: ctrl, health, meta: { steps, seconds: Math.round((Date.now() - T0) / 1000) } };
  // התראות במייל: לא זורק שגיאות, ובלי הגדרות לא עושה כלום
 fs.writeFileSync('data.json', JSON.stringify(OUT));
 console.log('data.json עודכן');
