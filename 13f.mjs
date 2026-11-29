@@ -11,7 +11,7 @@ const TOP = 10, MAXCH = 10;
 // ---------- רשת ----------
 export async function sget(url, type = 'text', tries = 3) {
   for (let i = 0; i < tries; i++) {
-    try { await sleep(130); const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(30000) }); if (r.status === 404) return null; if (!r.ok) throw new Error('HTTP ' + r.status); return type === 'json' ? await r.json() : await r.text(); }
+    try { await sleep(130); const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(120000) }); if (r.status === 404) return null; if (!r.ok) throw new Error('HTTP ' + r.status); return type === 'json' ? await r.json() : await r.text(); }
     catch (e) { if (i === tries - 1) throw new Error(`${url.replace('https://', '').slice(0, 70)}: ${e.message}`); await sleep(1200 * (i + 1)); }
   }
 }
@@ -55,10 +55,15 @@ export async function mapCusips(cusips, post = figiPost) {
   fs.writeFileSync(CACHE, JSON.stringify(FIGI));
 }
 async function figiPost(batch) {
-  const r = await fetch('https://api.openfigi.com/v3/mapping', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(process.env.OPENFIGI_KEY ? { 'X-OPENFIGI-APIKEY': process.env.OPENFIGI_KEY } : {}) }, body: JSON.stringify(batch.map(c => ({ idType: 'ID_CUSIP', idValue: c, exchCode: 'US' }))), signal: AbortSignal.timeout(30000) });
+  const r = await fetch('https://api.openfigi.com/v3/mapping', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(process.env.OPENFIGI_KEY ? { 'X-OPENFIGI-APIKEY': process.env.OPENFIGI_KEY } : {}) }, body: JSON.stringify(batch.map(c => ({ idType: 'ID_CUSIP', idValue: c, exchCode: 'US' }))), signal: AbortSignal.timeout(120000) });
   if (r.status === 429) { await sleep(30000); throw new Error('rate limit'); } if (!r.ok) throw new Error('HTTP ' + r.status); return r.json();
 }
 
+// הרבעון העדכני ביותר שמועד ההגשה שלו (45 יום אחרי סופו, ועוד יומיים) כבר עבר. דוח ישן מזה לא מוצג.
+export const qLabel = qe => `Q${Math.ceil(+qe.slice(5, 7) / 3)} ${qe.slice(0, 4)}`;
+export function expectedQe(now = new Date()) {
+  for (let y = now.getUTCFullYear(); y >= now.getUTCFullYear() - 1; y--) for (const [m, d] of [[12, 31], [9, 30], [6, 30], [3, 31]]) { const qe = new Date(Date.UTC(y, m - 1, d)); if (qe.getTime() + 47 * 864e5 <= now.getTime()) return qe.toISOString().slice(0, 10); }
+}
 // ---------- משקיע אחד ----------
 const pad = c => String(c).padStart(10, '0'), flat = a => a.replace(/-/g, '');
 export async function findCik(q) { // חיפוש לפי שם, רק למי שאין לו CIK בהגדרות
@@ -81,14 +86,14 @@ export async function buildOne(cfg, deps = { loadFilings, loadTable, mapCusips, 
   let cik = cfg.cik; if (!cik && cfg.q) cik = await deps.findCik(cfg.q); if (!cik) throw new Error('לא נמצא CIK');
   const F = await deps.loadFilings(cik); if (!F || !F.list.length) throw new Error('אין דוחות 13F');
   if (cfg.match && !new RegExp(cfg.match, 'i').test(F.name)) throw new Error(`שם לא תואם ב-SEC: ${F.name}`);
-  if ((Date.now() - new Date(F.list[0].filed)) / 864e5 > 200) throw new Error('אין דוח עדכני: ' + F.list[0].filed); // דוח ישן מחצי שנה לא מוצג
+  const need = expectedQe(); if (F.list[0].qe < need) throw new Error(`אין דוח לרבעון ${qLabel(need)} (האחרון: ${qLabel(F.list[0].qe)}). לא מציגים מידע ישן`); // רק הרבעון העדכני ביותר שכבר אמור להיות מדווח
   const [c0, c1] = F.list, cur = await deps.loadTable(cik, c0), prev = c1 ? await deps.loadTable(cik, c1).catch(() => null) : null;
   const total = [...cur.values()].reduce((a, e) => a + e.v, 0), ptotal = prev ? [...prev.values()].reduce((a, e) => a + e.v, 0) : null;
   const top = [...cur.values()].sort((a, b) => b.v - a.v).slice(0, TOP), ch = prev ? diff(cur, prev) : [];
   await deps.mapCusips([...top.map(x => x.cusip), ...ch.map(x => x.c)]);
   const tk = c => FIGI[c]?.t || null;
   return {
-    id: cfg.id, name: cfg.name, he: cfg.he || null, cat: cfg.cat, cik, secName: F.name, domain: cfg.domain || null, filed: c0.filed, qe: c0.qe, prevQe: c1?.qe || null, acc: c0.acc,
+    id: cfg.id, name: cfg.name, he: cfg.he || null, cat: cfg.cat, cik, secName: F.name, domain: cfg.domain || null, filed: c0.filed, qe: c0.qe, q: qLabel(c0.qe), prevQe: c1?.qe || null, acc: c0.acc,
     url: `https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${cik}&type=13F-HR`, total: Math.round(total), dTotal: ptotal ? +((total / ptotal - 1) * 100).toFixed(1) : null, n: cur.size,
     top: top.map(e => ({ t: tk(e.cusip), n: e.name, sh: e.sh, v: Math.round(e.v), p: +(e.v / total * 100).toFixed(2), ch: prev?.get(e.cusip) ? +(((e.sh / prev.get(e.cusip).sh) - 1) * 100).toFixed(1) : (prev ? null : undefined), isNew: !!prev && !prev.has(e.cusip) })),
     changes: ch.map(x => ({ t: tk(x.c), n: x.name, type: x.type, pct: x.pct, dsh: Math.round(x.dsh), dval: Math.round(x.dval) })),
