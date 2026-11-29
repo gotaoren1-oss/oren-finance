@@ -83,8 +83,10 @@ export async function loadTable(cik, f) {
   const rows = parseInfoTable(await sget(base + pick.n)); if (!rows.length) throw new Error('הטבלה ריקה'); return aggregate(rows, f.filed);
 }
 export async function buildOne(cfg, deps = { loadFilings, loadTable, mapCusips, findCik }) {
-  let cik = cfg.cik; if (!cik && cfg.q) cik = await deps.findCik(cfg.q); if (!cik) throw new Error('לא נמצא CIK');
-  const F = await deps.loadFilings(cik); if (!F || !F.list.length) throw new Error('אין דוחות 13F');
+  // כמה ישויות אפשריות (ciks): נבחרת זו עם הדוח העדכני ביותר. אחרת CIK יחיד, או חיפוש לפי שם.
+  const cands = cfg.ciks || (cfg.cik ? [cfg.cik] : cfg.q ? [await deps.findCik(cfg.q)] : []); if (!cands.filter(Boolean).length) throw new Error('לא נמצא CIK');
+  let cik, F; for (const c of cands.filter(Boolean)) { const f = await deps.loadFilings(c).catch(() => null); if (f?.list.length && (!F || f.list[0].qe > F.list[0].qe)) { cik = c; F = f; } }
+  if (!F) throw new Error('אין דוחות 13F');
   if (cfg.match && !new RegExp(cfg.match, 'i').test(F.name)) throw new Error(`שם לא תואם ב-SEC: ${F.name}`);
   const need = expectedQe(); if (F.list[0].qe < need) throw new Error(`אין דוח לרבעון ${qLabel(need)} (האחרון: ${qLabel(F.list[0].qe)}). לא מציגים מידע ישן`); // רק הרבעון העדכני ביותר שכבר אמור להיות מדווח
   const [c0, c1] = F.list, cur = await deps.loadTable(cik, c0), prev = c1 ? await deps.loadTable(cik, c1).catch(() => null) : null;
