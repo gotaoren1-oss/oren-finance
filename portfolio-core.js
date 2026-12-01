@@ -12,7 +12,7 @@
   const byDate = (a, b) => a.date.localeCompare(b.date) || a.id - b.id;
   const num = (x, d = 1) => Number(x).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 
-  function normalize(DB) { DB = DB && typeof DB === 'object' ? DB : {}; DB.v = 2; DB.fee ??= 7; DB.trades ||= []; DB.splits ||= []; DB.deposits ||= []; return DB; }
+  function normalize(DB) { DB = DB && typeof DB === 'object' ? DB : {}; DB.v = 2; DB.fee ??= 7; DB.minProfit ??= 5; DB.trades ||= []; DB.splits ||= []; DB.deposits ||= []; return DB; }
   // מכפיל הכמות של עסקה בתאריך date, לפי כל הפיצולים שאחריו
   const factor = (DB, t, date) => DB.splits.filter(s => s.t === t && s.date > date).reduce((a, s) => a * s.num / s.den, 1);
 
@@ -41,6 +41,7 @@
     for (const h of all) {
       const p = PX[h.t]?.price;
       h.price = p ?? null; h.day = PX[h.t]?.chg ?? null; h.avg = h.qty > 0 ? h.cost / h.qty : 0;
+      h.exit = h.qty > EPS ? (h.cost + (DB.fee ?? 0) + (DB.minProfit ?? 0)) / h.qty : null; // מחיר מכירה שבו, אחרי עמלת המכירה, נשאר רווח מינימלי; h.cost כבר כולל את עמלות הקנייה
       h.mv = p != null ? h.qty * p : null; h.unreal = h.mv != null && h.qty > 0 ? h.mv - h.cost : null;
       h.total = h.real + (h.unreal || 0); h.pct = h.spent ? h.total / h.spent * 100 : 0;
     }
