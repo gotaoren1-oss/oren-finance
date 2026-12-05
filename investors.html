@@ -38,6 +38,17 @@ h4{margin:0 0 10px;font-size:19px;color:var(--up);letter-spacing:.3px}
 .pill{display:inline-block;margin-top:12px;font-weight:800;font-size:13px;border-radius:99px;padding:4px 12px}
 .pill.new{background:#38d27f;color:#04210f}.pill.exit{background:#ff7a6e;color:#2b0805}.pill.up{background:#38d27f26;color:var(--up);border:1px solid #38d27f66}.pill.dn{background:#ff7a6e26;color:var(--dn);border:1px solid #ff7a6e66}
 .ch .ds{font-size:11.5px;color:var(--mut);margin-top:8px;line-height:1.4}
+/* consensus */
+.note{background:#d8b45a1c;border:1px dashed var(--gold);color:var(--gold);border-radius:12px;padding:9px 14px;font-size:13px;line-height:1.6}
+.cb{display:flex;align-items:center;gap:14px;background:linear-gradient(120deg,#17301f,#0e2819 60%,#1d3f2a);border:1px solid #d8b45a88;border-radius:20px;padding:14px 18px;margin:14px 0 4px;cursor:pointer;transition:.2s}.cb:hover{transform:translateY(-2px);box-shadow:0 12px 28px #0007}
+.cb .ic{font-size:30px}.cb h3{margin:0;font-size:17px;color:var(--gold)}.cb p{margin:3px 0 0;font-size:12.5px;color:var(--mut)}.cb .go{margin-right:auto;font-weight:800;color:var(--up);font-size:13px}
+.seg2{display:flex;gap:6px;margin:12px 0}.seg2 div{padding:8px 16px;border:1px solid var(--line);border-radius:99px;font-size:13px;font-weight:700;color:var(--mut);cursor:pointer}.seg2 div.on{background:#38d27f22;border-color:var(--up);color:var(--up)}
+.ins2 div{padding:9px 14px;border-radius:12px;margin-bottom:6px;font-size:13.5px;line-height:1.6;background:#ffffff08;border-right:3px solid var(--mut)}.ins2 .ok{border-color:var(--up)}.ins2 .bad{border-color:var(--dn)}.ins2 .wt{border-color:var(--gold)}
+.cr{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:14px;flex-wrap:wrap;cursor:pointer}.cr:nth-child(odd){background:#ffffff08}.cr .tk{font-weight:900;direction:ltr;min-width:52px}.cr .bar{flex:1;min-width:90px;height:9px;border-radius:6px;background:#ffffff12;overflow:hidden}.cr .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--g2),var(--up));width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.cr .cnt{font-weight:800;font-size:14px;min-width:82px;text-align:left;direction:rtl}.cr .hs{width:100%;display:none;font-size:12px;color:var(--mut);line-height:1.8;padding:2px 4px 4px}.cr.open .hs{display:block}
+.cr .bs{font-size:12.5px;font-weight:800;direction:ltr}.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}.sec2{margin-top:22px}
+.mm{font-size:11px;border-radius:99px;padding:1px 8px;margin-right:4px;border:1px solid var(--line);color:var(--mut)}.mm.ok{color:var(--up);border-color:#38d27f66}.mm.bad{color:var(--dn);border-color:#ff7a6e66}
+@media(max-width:720px){.two{grid-template-columns:1fr}}
 .foot{color:var(--mut);font-size:12px;margin-top:16px;line-height:1.7}
 @media(max-width:720px){.list{grid-template-columns:1fr}.mid{grid-template-columns:1fr}.chs{grid-template-columns:repeat(2,1fr)}.dv{padding:16px}}
 </style></head><body><div class="w">
@@ -73,7 +84,8 @@ const ageB=e=>{const d=days(e.filed);return d<=7?'<span class="age f">● חדש
 function home(){cur=null;if(!INV){$('app').innerHTML='<div class="empty">אין עדיין נתוני משקיעים. הם יופיעו אחרי ההרצה הראשונה של investors ב-Actions.</div>';return}
  if(!INV.list.some(e=>e.cat===cat)){const f=CATS.find(([c])=>INV.list.some(e=>e.cat===c));if(f)cat=f[0]}
  const L=INV.list.filter(e=>e.cat===cat);
- $('app').innerHTML=`<div class="tabs">${CATS.filter(([c])=>INV.list.some(e=>e.cat===c)).map(([c,n])=>`<div class="tab ${c===cat?'on':''}" onclick="setCat('${c}')">${n}<b>${INV.list.filter(e=>e.cat===c).length}</b></div>`).join('')}</div>`+(L.length?`<div class="list">${L.map(e=>`<div class="it" onclick="openI('${e.id}')">${ownerLogo(e,52)}<div><h3>${esc(e.he||e.name)}</h3><div class="t">${e.cat==='ind'?esc(e.name)+' · ':''}<b>${QL(e)}</b> · הוגש ${fmtD(e.filed)}${ageB(e)}</div></div><div class="r"><b>${usd(e.total)}</b>${e.dTotal!=null?`<span class="${e.dTotal>=0?'u':'d'}">${e.dTotal>=0?'▲ +':'▼ '}${e.dTotal}%</span>`:''}</div></div>`).join('')}</div>`:'<div class="empty">אין כאן משקיעים שאומתו מול ה-SEC.</div>')}
+ const cb=INV.consensus&&INV.consensus.rows.length?`<div class="cb" onclick="openConsensus()"><div class="ic">🔁</div><div><h3>קונצנזוס משקיעים · השקעות חוזרות</h3><p>אילו מניות חוזרות אצל כמה משקיעים ב-${esc(INV.consensus.q)}, ומה השתנה מול הרבעון הקודם · ${INV.consensus.total} משקיעים</p></div><div class="go">פתח ←</div></div>`:'';
+ $('app').innerHTML=cb+`<div class="tabs">${CATS.filter(([c])=>INV.list.some(e=>e.cat===c)).map(([c,n])=>`<div class="tab ${c===cat?'on':''}" onclick="setCat('${c}')">${n}<b>${INV.list.filter(e=>e.cat===c).length}</b></div>`).join('')}</div>`+(L.length?`<div class="list">${L.map(e=>`<div class="it" onclick="openI('${e.id}')">${ownerLogo(e,52)}<div><h3>${esc(e.he||e.name)}</h3><div class="t">${e.cat==='ind'?esc(e.name)+' · ':''}<b>${QL(e)}</b> · הוגש ${fmtD(e.filed)}${ageB(e)}</div></div><div class="r"><b>${usd(e.total)}</b>${e.dTotal!=null?`<span class="${e.dTotal>=0?'u':'d'}">${e.dTotal>=0?'▲ +':'▼ '}${e.dTotal}%</span>`:''}</div></div>`).join('')}</div>`:'<div class="empty">אין כאן משקיעים שאומתו מול ה-SEC.</div>')}
 function setCat(c){cat=c;home()}
 function arc(cx,cy,r,a0,a1){const p=a=>[cx+r*Math.cos(a),cy+r*Math.sin(a)],[x0,y0]=p(a0),[x1,y1]=p(a1);return `M${x0} ${y0}A${r} ${r} 0 ${a1-a0>Math.PI?1:0} 1 ${x1} ${y1}`}
 function donut(top){const five=top.slice(0,5),rest=Math.max(0,100-five.reduce((a,h)=>a+h.p,0)),seg=[...five.map(h=>({l:h.t||h.n.slice(0,4),p:h.p})),...(rest>0.5?[{l:'אחרות',p:rest}]:[])],tot=seg.reduce((a,x)=>a+x.p,0);let a=-Math.PI/2,s='',b='';
@@ -92,8 +104,37 @@ function openI(id){const e=INV.list.find(x=>x.id===id);cur=e;
  <div class="donut">${donut(e.top)}<div class="ctr">${ownerLogo(e,100).replace('class="lg sq"','class="lg sq" style="border:5px solid #38d27f;width:36%;aspect-ratio:1;height:auto;font-size:34px;"')}</div></div></div>
  ${e.changes.length?`<h4>${e.changes.length} השינויים המרכזיים לעומת הרבעון הקודם</h4><div class="chs">${e.changes.map(c=>{const[k,l]=CT[c.type];return `<div class="ch">${stockLogo(c.t,c.n,54).replace('class="lg','class="lg" style="margin:0 auto"').replace('class="lg" style="margin:0 auto" style=','class="lg" style="margin:0 auto;')}<div class="n">${esc(c.n)}</div><div class="tk">${esc(c.t||'')}</div>${marks(c.t)?`<div style="margin-top:6px">${marks(c.t)}</div>`:''}<span class="pill ${k}">${typeof l==='function'?l(c.pct):l}</span><div class="ds">${DS[c.type](c)}</div></div>`}).join('')}</div>`:'<div class="empty">אין שינויים מהותיים או שאין רבעון קודם להשוואה.</div>'}
  <div class="src">מקור: דוח 13F-HR שהוגש ל-SEC ב-${fmtD(e.filed)} · <a href="${esc(e.url)}" target="_blank" rel="noopener">לדוחות ב-EDGAR ↗</a></div></div>`;scrollTo(0,0)}
+
+// ---------- קונצנזוס ----------
+let ACT=false;
+const nameOf=id=>{const e=INV.list.find(x=>x.id===id);return e?(e.he||e.name):id};
+function consData(act){const C=INV.consensus,M=act?C.active:C.total;
+ const rows=C.rows.map(r=>{const hs=r.h.filter(x=>!act||x[1]),hold=hs.filter(x=>x[2]!=='exit'&&!x[4]),buy=hs.filter(x=>x[2]==='new'||x[2]==='up'),sell=hs.filter(x=>x[2]==='down'||x[2]==='exit');return{t:r.t,hs,n:hold.length,buy,sell,avgP:hold.length?hold.reduce((a,x)=>a+x[3],0)/hold.length:0}});
+ return{C,M,rows,rec:rows.filter(r=>r.n>=2).sort((a,b)=>b.n-a.n||b.avgP-a.avgP),acc:rows.filter(r=>r.buy.length>=2).sort((a,b)=>(b.buy.length-b.sell.length)-(a.buy.length-a.sell.length)||b.buy.length-a.buy.length),sel:rows.filter(r=>r.sell.length>=2).sort((a,b)=>(b.sell.length-b.buy.length)-(a.sell.length-a.buy.length)||b.sell.length-a.sell.length)}}
+// משמעות לפי כללים. עובדות בלבד, בלי תחזית כיוון
+function consInsights(D){const o=[],{M,rec,acc,sel}=D,L=a=>a.slice(0,8).map(r=>r.t).join(', ')+(a.length>8?` ועוד ${a.length-8}`:'');
+ if(M<5)o.push(['wt',`נספרו רק ${M} משקיעים, ולכן המסקנות כאן חלשות. ככל שיותר משקיעים מגישים, התמונה אמינה יותר.`]);
+ if(rec[0]){const nx=rec.slice(1,3).map(r=>`${r.t} (${r.n})`).join(' ו-');o.push(['in',`${rec[0].t} מופיעה בין האחזקות הגדולות של ${rec[0].n} מתוך ${M} משקיעים${nx?`, אחריה ${nx}`:''}.`])}
+ const all=acc.filter(r=>!r.sell.length&&r.buy.length>=3);if(all.length)o.push(['ok',`צבירה רחבה בלי אף מקצץ: ${L(all)}. כמה משקיעים הגדילו או נכנסו, ואף אחד לא צמצם.`]);
+ const dump=sel.filter(r=>!r.buy.length&&r.sell.length>=3);if(dump.length)o.push(['bad',`צמצום רחב בלי אף מגדיל: ${L(dump)}.`]);
+ const okA=acc.filter(r=>ours(r.t)?.s==='ok'),badA=acc.filter(r=>ours(r.t)?.s==='bad'),okS=sel.filter(r=>ours(r.t)?.s==='bad');
+ if(okA.length)o.push(['ok',`מהמניות שנצברות, אצלנו מסומנות חיוביות: ${L(okA)}. המקורות מסכימים.`]);
+ if(badA.length)o.push(['wt',`נצברות אצל המשקיעים אבל אצלנו בזהירות: ${L(badA)}. פער שכדאי לבדוק לפני החלטה.`]);
+ if(okS.length)o.push(['ok',`מהמניות שמצטמצמות, אצלנו מסומנות בזהירות: ${L(okS)}. המקורות מסכימים.`]);
+ if(!acc.length&&!sel.length)o.push(['in','אין כרגע מניה ש-2 משקיעים או יותר משנים בה פוזיציה באותו כיוון.']);return o}
+function crow(r,M,right){const bs=`<span class="bs"><span class="u">▲ ${r.buy.length}</span> <span class="d">▼ ${r.sell.length}</span></span>`,chip=x=>`${esc(nameOf(x[0]))} <b class="${x[2]==='new'||x[2]==='up'?'u':x[2]==='exit'||x[2]==='down'?'d':''}">${{new:'נכנס חדש',up:'הגדיל',down:'קיצץ',exit:'יצא',flat:'ללא שינוי'}[x[2]]||''}</b>`;
+ return `<div class="cr" onclick="this.classList.toggle('open')">${stockLogo(r.t,r.t,36)}<span class="tk">${esc(r.t)}</span>${right==='cnt'?`<div class="bar"><i data-w="${r.n/M*100}"></i></div><span class="cnt">${r.n} מתוך ${M}</span>${bs}`:`<div class="bar"></div>${bs}`}${marks(r.t)}<div class="hs">${r.hs.map(chip).join(' · ')}${right==='cnt'?` <span class="m">· משקל ממוצע ${r.avgP.toFixed(1)}%</span>`:''}</div></div>`}
+const lst=(rows,M,mode,n=20)=>rows.slice(0,n).map(r=>crow(r,M,mode)).join('')+(rows.length>n?`<details style="margin-top:6px"><summary class="m" style="cursor:pointer;padding:8px 4px">עוד ${rows.length-n} מניות</summary>${rows.slice(n).map(r=>crow(r,M,mode)).join('')}</details>`:'');
+function openConsensus(){const D=consData(ACT),C=D.C,ins=consInsights(D);cur='cons';
+ $('app').innerHTML=`<div class="back" onclick="home()">→ חזרה לרשימה</div><div class="dv"><div class="hd"><h2>🔁 קונצנזוס משקיעים <span>· דוחות 13F לרבעון ${esc(C.q)} (סוף ${fmtD(C.qe)})</span></h2><div class="tot">נספרו <b>${C.total}</b> משקיעים שהגישו את הרבעון הזה, מהם ${C.active} אקטיביים${C.excluded?` · ${C.excluded} לא נכללו (דוח לרבעון אחר)`:''}</div></div>
+ ${C.unmapped>5?`<div class="note" style="margin-top:10px">ב-${C.unmapped}% מערך האחזקות הנספרות לא זוהה טיקר, ולכן המספרים כאן נמוכים במעט מהמציאות.</div>`:''}<div class="seg2"><div class="${ACT?'':'on'}" onclick="ACT=false;openConsensus()">כל המשקיעים</div><div class="${ACT?'on':''}" onclick="ACT=true;openConsensus()" title="בלי BlackRock, Vanguard, State Street, Norges ובנקים, שמחזיקים כמעט כל מניה">אקטיביים בלבד</div></div>
+ <div class="ins2">${ins.map(([t,x])=>`<div class="${t}">${esc(x)}</div>`).join('')}</div>
+ <div class="sec2"><h4>מניות שחוזרות אצל כמה משקיעים</h4>${D.rec.length?lst(D.rec,D.M,'cnt'):'<div class="empty">אין מניה שמופיעה אצל שני משקיעים או יותר.</div>'}</div>
+ <div class="sec2"><h4>השינויים המרכזיים לעומת הרבעון הקודם</h4><div class="two"><div><div class="sub" style="margin-bottom:6px">נצברות: הגדילו או נכנסו (▲) מול קיצצו או יצאו (▼)</div>${D.acc.length?lst(D.acc,D.M,'bs',10):'<div class="empty">אין</div>'}</div><div><div class="sub" style="margin-bottom:6px">מצטמצמות</div>${D.sel.length?lst(D.sel,D.M,'bs',10):'<div class="empty">אין</div>'}</div></div></div>
+ <div class="foot">"מחזיק" פירושו שהמניה בין האחזקות הגדולות שנשמרו למשקיע: עד 400 לקרן או משקיע פעיל, ועד 100 לענקיות האינדקס ולבנקים. שינוי נספר כשהכמות השתנתה ב-10% לפחות. דוחות 13F מאחרים בעד 45 יום, ולכן זו תמונה של הרבעון שהסתיים ולא של היום. אין כאן תחזית, ולא ייעוץ השקעות.</div></div>`;
+ document.querySelectorAll('.cr .bar i').forEach(e=>setTimeout(()=>e.style.width=e.dataset.w+'%',60));scrollTo(0,0)}
 async function load(){const J=async u=>{try{const r=await fetch(u+'?t='+Date.now());return r.ok?await r.json():null}catch{return null}};
  [INV,SITE]=await Promise.all([J('investors.json'),J('data.json')]);
- home();const q=new URLSearchParams(location.search).get('i');if(q&&INV?.list.some(x=>x.id===q))openI(q)}
+ home();const p=new URLSearchParams(location.search),q=p.get('i');if(q&&INV?.list.some(x=>x.id===q))openI(q);else if(p.has('c')&&INV?.consensus)openConsensus()}
 load();
 </script></body></html>

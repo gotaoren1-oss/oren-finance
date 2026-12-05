@@ -1,6 +1,7 @@
 // Oren Finance · צינור הנתונים
 // איסוף כתמונת מצב אחת ← סינון מידע ישן ← שער איכות ← ניתוח טכני (2 מודלים) ← ניתוח בעברית ← בקרה ← שמירה
 // כלל ברזל: או שמתפרסמת תמונת מצב חדשה ושלמה, או שנשארת הקודמת כמות שהיא. אין ערבוב ישן עם חדש.
+import { CRYPTO_FEEDS, buildHeadlines } from './headlines.mjs';
 import fs from 'fs';
 import { bars, analyzeFull, weeklyCross } from './engine.mjs';
 import { collectEvents } from './events.mjs';
@@ -139,9 +140,15 @@ const { ctrl, done } = updateControl(old.control, B, S, (analysis?.picks || []).
 const op = ctrl.open[0]; if (op && !op.thesis) op.thesis = analysis?.picks?.find(p => norm(p.ticker) === op.ticker)?.thesis || 'נבחרה כי עמדה בשני המודלים הטכניים';
 for (const c of done) c.lesson = postMortem(c);
 step('בקרה', `${ctrl.open.length ? 'עסקת מעקב פעילה: ' + op.ticker : 'אין מניה מתאימה לעסקת בקרה'}${done.length ? ` · נסגרו ${done.length} עסקאות והופקו דוחות` : ''}`);
+// כותרות בזמן אמת, בנפרד מהניתוח: שוק אמריקאי (ממקורות החדשות הקיימים) וקריפטו (מקורות ייעודיים). אם מקור נפל, נשמרות כותרות קודמות עד 48 שעות
+const cryptoRaw = (await Promise.all(CRYPTO_FEEDS.map(([n, u]) => rss(n, u, 'news', 20)))).flat(), isCT = i => /Cointelegraph/.test(i.src);
+const keepOld = (k) => (old.headlines?.[k] || []).filter(h => (T0 - new Date(h.date)) / 36e5 <= 48);
+const hMkt = buildHeadlines(news.filter(i => !isCT(i)), 'market'), hCry = buildHeadlines([...cryptoRaw, ...news.filter(isCT)], 'crypto');
+const headlines = { at: ISO, market: hMkt.length ? hMkt : keepOld('market'), crypto: hCry.length ? hCry : keepOld('crypto') };
+HL('כותרות שוק וקריפטו', headlines.market.length > 0 && headlines.crypto.length > 0, `${headlines.market.length} שוק · ${headlines.crypto.length} קריפטו`);
 // שער דולר-שקל לתיק האישי: אם נכשל, נשמר הקודם
 let fx = old.fx || null; try { const r = await bars('ILS=X'); const l = r?.bars?.at(-1); if (l && l.c > 1 && l.c < 10) fx = { rate: +l.c.toFixed(4), date: l.d }; } catch {}
-const OUT = { updated: ISO, fx, lastRun: { ok: true, at: ISO }, chan, crypto, prices, whales, news, yt, filings, events: EV.events, signals: S, market, macro: mItems.length ? macro : old.macro, analysis, control: ctrl, health, meta: { steps, seconds: Math.round((Date.now() - T0) / 1000) } };
+const OUT = { updated: ISO, fx, headlines, lastRun: { ok: true, at: ISO }, chan, crypto, prices, whales, news, yt, filings, events: EV.events, signals: S, market, macro: mItems.length ? macro : old.macro, analysis, control: ctrl, health, meta: { steps, seconds: Math.round((Date.now() - T0) / 1000) } };
  // התראות במייל: לא זורק שגיאות, ובלי הגדרות לא עושה כלום
 fs.writeFileSync('data.json', JSON.stringify(OUT));
 console.log('data.json עודכן');

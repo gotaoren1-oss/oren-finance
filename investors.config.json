@@ -42,8 +42,7 @@
     "he": "דניאל לוב",
     "cat": "ind",
     "cik": 1040273,
-    "match": "third point",
-    "domain": "thirdpoint.com"
+    "match": "third point"
   },
   {
     "id": "lonepine",
@@ -96,7 +95,8 @@
     "cat": "fund",
     "cik": 2012383,
     "match": "blackrock",
-    "domain": "blackrock.com"
+    "domain": "blackrock.com",
+    "broad": true
   },
   {
     "id": "vanguard",
@@ -105,7 +105,8 @@
     "cat": "fund",
     "cik": 102909,
     "match": "vanguard",
-    "domain": "vanguard.com"
+    "domain": "vanguard.com",
+    "broad": true
   },
   {
     "id": "statestreet",
@@ -114,7 +115,8 @@
     "cat": "fund",
     "cik": 93751,
     "match": "state street",
-    "domain": "ssga.com"
+    "domain": "ssga.com",
+    "broad": true
   },
   {
     "id": "fidelity",
@@ -132,7 +134,8 @@
     "cat": "fund",
     "cik": 1374170,
     "match": "norges",
-    "domain": "nbim.no"
+    "domain": "nbim.no",
+    "broad": true
   },
   {
     "id": "citadel",
@@ -258,7 +261,8 @@
     "cat": "bank",
     "cik": 19617,
     "match": "jpmorgan",
-    "domain": "jpmorganchase.com"
+    "domain": "jpmorganchase.com",
+    "broad": true
   },
   {
     "id": "bofa",
@@ -267,7 +271,8 @@
     "cat": "bank",
     "cik": 70858,
     "match": "bank of america",
-    "domain": "bankofamerica.com"
+    "domain": "bankofamerica.com",
+    "broad": true
   },
   {
     "id": "goldman",
@@ -276,7 +281,8 @@
     "cat": "bank",
     "cik": 886982,
     "match": "goldman",
-    "domain": "goldmansachs.com"
+    "domain": "goldmansachs.com",
+    "broad": true
   },
   {
     "id": "morganstanley",
@@ -285,7 +291,8 @@
     "cat": "bank",
     "cik": 895421,
     "match": "morgan stanley",
-    "domain": "morganstanley.com"
+    "domain": "morganstanley.com",
+    "broad": true
   },
   {
     "id": "wells",
@@ -294,7 +301,8 @@
     "cat": "bank",
     "cik": 72971,
     "match": "wells fargo",
-    "domain": "wellsfargo.com"
+    "domain": "wellsfargo.com",
+    "broad": true
   },
   {
     "id": "citi",
@@ -303,7 +311,8 @@
     "cat": "bank",
     "cik": 831001,
     "match": "citigroup",
-    "domain": "citigroup.com"
+    "domain": "citigroup.com",
+    "broad": true
   },
   {
     "id": "ubs",
@@ -312,7 +321,8 @@
     "cat": "bank",
     "q": "UBS Group",
     "match": "ubs",
-    "domain": "ubs.com"
+    "domain": "ubs.com",
+    "broad": true
   },
   {
     "id": "harvard",

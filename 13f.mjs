@@ -6,7 +6,7 @@ import fs from 'fs';
 const EMAIL = process.env.CONTACT_EMAIL || 'contact@example.com';
 const UA = { 'User-Agent': `FaliloFinance ${EMAIL}`, 'Accept-Encoding': 'gzip, deflate' };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const TOP = 10, MAXCH = 10;
+const TOP = 10, MAXCH = 10, POS = 400, POS_BROAD = 100; // כמה אחזקות גדולות נשמרות לצורך הקונצנזוס: משקיע פעיל עד 400, ענקיות אינדקס ובנקים עד 100
 
 // ---------- רשת ----------
 export async function sget(url, type = 'text', tries = 3) {
@@ -32,12 +32,19 @@ export function parseInfoTable(xml) {
 export function aggregate(rows, filed) {
   const k = filed >= '2023-01-03' ? 1 : 1000, M = new Map();
   for (const r of rows) { const e = M.get(r.cusip) || { cusip: r.cusip, name: r.name, sh: 0, v: 0 }; e.sh += r.sh; e.v += r.v * k; M.set(r.cusip, e); }
+  return fixUnits(M);
+}
+// חלק מהמגישים מדווחים באלפי דולרים גם אחרי 2023, ואז הסכום נמוך פי 1000 (למשל $4M במקום $4B). מזהים לפי מחיר המניה המשוקלל לפי ערך: מחיר חציוני מתחת ל-$1 אינו סביר למניות רגילות, ולכן מתקנים.
+export function fixUnits(M) {
+  const a = [...M.values()].filter(e => e.sh > 0 && e.v > 0).map(e => ({ p: e.v / e.sh, v: e.v })).sort((x, y) => x.p - y.p), tot = a.reduce((s, x) => s + x.v, 0); let c = 0, med = null;
+  for (const x of a) { c += x.v; if (c >= tot / 2) { med = x.p; break; } }
+  if (med != null && med < 1) { for (const e of M.values()) e.v *= 1000; M.fixed = true; }
   return M;
 }
 // שינוי בין שני רבעונים לפי מספר מניות (לא לפי מחיר, שמושפע מהשוק)
 export function diff(cur, prev, top = MAXCH) {
   const all = [], thr = 0.1;
-  for (const [c, e] of cur) { const p = prev.get(c); if (!p) all.push({ c, name: e.name, type: 'new', dsh: e.sh, dval: e.v, pct: null }); else { const pct = (e.sh - p.sh) / p.sh; if (Math.abs(pct) >= thr) all.push({ c, name: e.name, type: pct > 0 ? 'up' : 'down', pct: +(pct * 100).toFixed(1), dsh: e.sh - p.sh, dval: (e.sh - p.sh) * (e.v / e.sh) }); } }
+  for (const [c, e] of cur) { const p = prev.get(c); if (!p) all.push({ c, name: e.name, type: 'new', dsh: e.sh, dval: e.v, pct: null }); else { const pct = (e.sh - p.sh) / p.sh; if (Math.abs(pct) >= thr - 1e-9) all.push({ c, name: e.name, type: pct > 0 ? 'up' : 'down', pct: +(pct * 100).toFixed(1), dsh: e.sh - p.sh, dval: (e.sh - p.sh) * (e.v / e.sh) }); } }
   for (const [c, p] of prev) if (!cur.has(c)) all.push({ c, name: p.name, type: 'exit', dsh: -p.sh, dval: -p.v, pct: -100 });
   return all.sort((a, b) => Math.abs(b.dval) - Math.abs(a.dval)).slice(0, top);
 }
@@ -91,15 +98,42 @@ export async function buildOne(cfg, deps = { loadFilings, loadTable, mapCusips, 
   const need = expectedQe(); if (F.list[0].qe < need) throw new Error(`אין דוח לרבעון ${qLabel(need)} (האחרון: ${qLabel(F.list[0].qe)}). לא מציגים מידע ישן`); // רק הרבעון העדכני ביותר שכבר אמור להיות מדווח
   const [c0, c1] = F.list, cur = await deps.loadTable(cik, c0), prev = c1 ? await deps.loadTable(cik, c1).catch(() => null) : null;
   const total = [...cur.values()].reduce((a, e) => a + e.v, 0), ptotal = prev ? [...prev.values()].reduce((a, e) => a + e.v, 0) : null;
-  const top = [...cur.values()].sort((a, b) => b.v - a.v).slice(0, TOP), ch = prev ? diff(cur, prev) : [];
-  await deps.mapCusips([...top.map(x => x.cusip), ...ch.map(x => x.c)]);
+  const byV = m => [...m.values()].sort((a, b) => b.v - a.v), sorted = byV(cur), top = sorted.slice(0, TOP), ch = prev ? diff(cur, prev) : [];
+  const N = cfg.broad ? POS_BROAD : POS, posE = sorted.slice(0, N), inPos = new Set(posE.map(e => e.cusip)); // אחזקות גדולות ברבעון הנוכחי
+  const prevTop = prev ? byV(prev).slice(0, N) : [], gone = prevTop.filter(e => !cur.has(e.cusip)); // gone: היה בין הגדולות ברבעון הקודם ויצא לגמרי
+  const lo = prevTop.filter(e => cur.has(e.cusip) && !inPos.has(e.cusip)).map(e => cur.get(e.cusip)); // היה גדול ועדיין מוחזק אבל ירד מתחת לגבול: הקיצוץ שלו נספר, אך הוא לא נספר כמחזיק
+  await deps.mapCusips([...top.map(x => x.cusip), ...ch.map(x => x.c), ...posE.map(x => x.cusip), ...gone.map(x => x.cusip), ...lo.map(x => x.cusip)]);
   const tk = c => FIGI[c]?.t || null;
   return {
     id: cfg.id, name: cfg.name, he: cfg.he || null, cat: cfg.cat, cik, secName: F.name, domain: cfg.domain || null, filed: c0.filed, qe: c0.qe, q: qLabel(c0.qe), prevQe: c1?.qe || null, acc: c0.acc,
     url: `https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${cik}&type=13F-HR`, total: Math.round(total), dTotal: ptotal ? +((total / ptotal - 1) * 100).toFixed(1) : null, n: cur.size,
     top: top.map(e => ({ t: tk(e.cusip), n: e.name, sh: e.sh, v: Math.round(e.v), p: +(e.v / total * 100).toFixed(2), ch: prev?.get(e.cusip) ? +(((e.sh / prev.get(e.cusip).sh) - 1) * 100).toFixed(1) : (prev ? null : undefined), isNew: !!prev && !prev.has(e.cusip) })),
+    broad: !!cfg.broad,
+    pos: [...posE.map(e => [e, 0]), ...lo.map(e => [e, 1])].map(([e, l]) => ({ t: tk(e.cusip), p: +(e.v / total * 100).toFixed(2), sh: e.sh, psh: prev ? (prev.get(e.cusip)?.sh ?? 0) : null, ...(l ? { lo: 1 } : {}) })).filter(x => x.t),
+    unmapped: +(posE.filter(e => !tk(e.cusip)).reduce((a, e) => a + e.v, 0) / total * 100).toFixed(1), // אחוז מערך האחזקות הנספרות שלא נמצא לו טיקר
+    gone: gone.map(e => ({ t: tk(e.cusip), psh: e.sh })).filter(x => x.t),
     changes: ch.map(x => ({ t: tk(x.c), n: x.name, type: x.type, pct: x.pct, dsh: Math.round(x.dsh), dval: Math.round(x.dval) })),
   };
+}
+
+
+// ---------- קונצנזוס: מניות שחוזרות אצל כמה משקיעים, ושינויים מול הרבעון הקודם ----------
+// נספרים רק משקיעים שהגישו את הרבעון העדכני ביותר. "מחזיק" = המניה בין האחזקות הגדולות שלו (עד 400 למשקיע פעיל ועד 100 לענקית אינדקס או בנק).
+export const kind = (sh, psh) => psh == null ? null : psh === 0 ? 'new' : sh / psh - 1 >= 0.1 - 1e-9 ? 'up' : sh / psh - 1 <= -0.1 + 1e-9 ? 'down' : 'flat';
+const ALIAS = { GOOG: 'GOOGL', 'BRK-A': 'BRK-B', FOX: 'FOXA', NWS: 'NWSA' }; // סדרות מניה של אותה חברה נספרות כחברה אחת
+export function consensus(list, maxRows = 600) {
+  const withPos = list.filter(x => x.pos); if (!withPos.length) return null;
+  const qe = withPos.reduce((m, x) => x.qe > m ? x.qe : m, ''), L = withPos.filter(x => x.qe === qe), R = new Map();
+  const row = t => R.get(t) || (R.set(t, { t, h: [] }), R.get(t));
+  for (const inv of L) {
+    const seen = new Set(), a = inv.broad ? 0 : 1;
+    for (const p of inv.pos) { const t = ALIAS[p.t] || p.t; if (seen.has(t)) continue; seen.add(t); row(t).h.push({ id: inv.id, a, p: p.p, k: kind(p.sh, p.psh), lo: p.lo ? 1 : 0 }); }
+    for (const g of inv.gone || []) { const t = ALIAS[g.t] || g.t; if (!seen.has(t)) { seen.add(t); row(t).h.push({ id: inv.id, a, p: 0, k: 'exit', lo: 0 }); } }
+  }
+  const rows = [...R.values()].map(r => { const hold = r.h.filter(x => x.k !== 'exit' && !x.lo); return { t: r.t, n: hold.length, nA: hold.filter(x => x.a).length, avgP: hold.length ? +(hold.reduce((s, x) => s + x.p, 0) / hold.length).toFixed(2) : 0, h: r.h.map(x => [x.id, x.a, x.k, x.p, x.lo]) }; })
+    .filter(r => r.n + r.h.filter(x => x[2] === 'exit' || x[2] === 'down').length >= 2).sort((a, b) => b.n - a.n || b.nA - a.nA).slice(0, maxRows);
+  const um = L.map(x => x.unmapped || 0);
+  return { qe, q: qLabel(qe), total: L.length, active: L.filter(x => !x.broad).length, excluded: withPos.length - L.length, unmapped: +(um.reduce((s, x) => s + x, 0) / (um.length || 1)).toFixed(1), rows };
 }
 
 // ---------- ריצה ----------
@@ -107,7 +141,7 @@ async function main() {
   const cfg = JSON.parse(fs.readFileSync('investors.config.json', 'utf8')), old = (() => { try { return JSON.parse(fs.readFileSync('investors.json', 'utf8')); } catch { return { list: [] }; } })();
   const list = [], health = [], T0 = Date.now();
   for (const c of cfg) {
-    if (Date.now() - T0 > 25 * 60 * 1000) { health.push({ id: c.id, ok: false, why: 'חריגה מזמן הריצה' }); const o = old.list.find(x => x.id === c.id); if (o) list.push(o); continue; }
+    if (Date.now() - T0 > 100 * 60 * 1000) { health.push({ id: c.id, ok: false, why: 'חריגה מזמן הריצה' }); const o = old.list.find(x => x.id === c.id); if (o) list.push(o); continue; }
     try { const r = await buildOne(c); list.push(r); health.push({ id: c.id, ok: true, name: c.name, filed: r.filed }); console.log('✔', c.name, r.filed, r.qe, r.n, 'אחזקות'); }
     catch (e) { console.error('✘', c.name, e.message); health.push({ id: c.id, ok: false, name: c.name, why: e.message.slice(0, 120) }); const o = old.list.find(x => x.id === c.id); if (o && /HTTP|ECONN|timeout|fetch/i.test(e.message)) list.push(o); }
   }
@@ -115,7 +149,11 @@ async function main() {
   const heldBy = {};
   for (const r of list) for (const h of r.top) if (h.t) (heldBy[h.t] ||= []).push({ id: r.id, name: r.name, cat: r.cat, p: h.p, ch: h.ch ?? null, isNew: h.isNew || false, filed: r.filed });
   for (const r of list) for (const c of r.changes) if (c.t && (c.type === 'new' || c.type === 'exit')) { const a = (heldBy[c.t] ||= []); if (!a.some(x => x.id === r.id)) a.push({ id: r.id, name: r.name, cat: r.cat, p: 0, ch: c.type === 'exit' ? -100 : null, isNew: c.type === 'new', exit: c.type === 'exit', filed: r.filed }); }
-  fs.writeFileSync('investors.json', JSON.stringify({ updated: new Date().toISOString(), list, heldBy, health }));
+  const oldPos = (() => { try { return JSON.parse(fs.readFileSync('positions.json', 'utf8')); } catch { return {}; } })();
+  for (const r of list) if (!r.pos && oldPos[r.id]?.qe === r.qe) Object.assign(r, { pos: oldPos[r.id].pos, gone: oldPos[r.id].gone, unmapped: oldPos[r.id].unmapped }); // משקיע שההורדה שלו נכשלה הפעם: משתמשים בנתוני אותו רבעון מהריצה הקודמת
+  const cons = consensus(list), posOut = {}; for (const r of list) if (r.pos) { posOut[r.id] = { qe: r.qe, pos: r.pos, gone: r.gone, unmapped: r.unmapped }; delete r.pos; delete r.gone; delete r.unmapped; } // הקובץ הראשי נשאר קל, כי האתר טוען אותו בכל כניסה
+  fs.writeFileSync('positions.json', JSON.stringify(posOut));
+  fs.writeFileSync('investors.json', JSON.stringify({ updated: new Date().toISOString(), list, heldBy, consensus: cons, health }));
   console.log(`investors.json: ${list.length}/${cfg.length} משקיעים`);
   if (!list.length) process.exitCode = 1;
 }
