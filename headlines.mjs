@@ -16,6 +16,7 @@ const MARKET = [
   ['inflation', 'אינפלציה', /\b(CPI|PPI|PCE|inflation|consumer prices?)\b/i, 'נתוני אינפלציה משפיעים על ציפיות הריבית: מספר גבוה מהצפוי מקשה על הפד להוריד ריבית, ונמוך מהצפוי מקל.'],
   ['jobs', 'תעסוקה', /\b(jobs report|payrolls?|unemployment|jobless claims|labor market|hiring)\b/i, 'שוק עבודה חזק תומך בצריכה אבל מקשה על הורדת ריבית. חולשה מעלה חשש מהאטה ומחזקת ציפיות להורדת ריבית.'],
   ['tariff', 'סחר ומכסים', /\b(tariffs?|trade (war|deal|talks)|export controls?|sanctions?)\b/i, 'מכסים וסנקציות מעלים עלויות ופוגעים בחברות עם שרשרת אספקה בינלאומית. הסיכון נוגע בעיקר לשבבים, תעשייה וקמעונאות.'],
+  ['filing', 'דיווחים ורגולציה', /\b(10-Q|10-K|8-K|SEC (filing|probe|investigation|charges)|restat\w+|delayed? (its )?(filing|report)|accounting|auditor|subpoena|probe|investigation)\b/i, 'עיכוב או תיקון של דוחות כספיים, וחקירות רגולטוריות, נחשבים דגל אדום כי הם פוגעים באמון המשקיעים. כדאי לעקוב אם המסמך פורסם בסוף ומה נכתב בו.'],
   ['ai', 'בינה מלאכותית ושבבים', /\b(AI|artificial intelligence|Nvidia|chips?|semiconductors?|data centers?|OpenAI)\b/i, 'שוק ה-AI והשבבים מוביל חלק גדול ממדדי המניות. חדשות כאן משפיעות על חברות הטכנולוגיה הגדולות ועל המדדים שמהן מורכבים.'],
   ['earn', 'דוחות חברות', /\b(earnings|quarterly results|revenue|guidance|profit|EPS|forecast|outlook)\b/i, 'דוחות והנחיות של חברות גדולות משפיעים על מניית החברה ולעיתים על כל הסקטור. מה שחשוב הוא ההנחיה קדימה, לא רק התוצאה.'],
   ['oil', 'נפט ואנרגיה', /\b(oil|crude|OPEC|natural gas|brent|WTI)\b/i, 'מחירי אנרגיה משפיעים על אינפלציה ועל רווחי חברות האנרגיה. עלייה חדה מייקרת את הכלכלה כולה.'],
@@ -38,6 +39,11 @@ const CRYPTO = [
 ];
 const FALLBACK = { market: ['general', 'חדשות שוק', 'כותרת כללית. אי אפשר לקבוע ממנה השפעה ישירה, ולכן היא מוצגת למידע בלבד.'], crypto: ['general', 'חדשות קריפטו', 'כותרת כללית. אי אפשר לקבוע ממנה השפעה ישירה, ולכן היא מוצגת למידע בלבד.'] };
 
+const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', rsquo: '\u2019', lsquo: '\u2018', rdquo: '\u201d', ldquo: '\u201c', mdash: '\u2014', ndash: '\u2013', hellip: '\u2026' };
+export const decode = s => String(s || '').replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d)).replace(/&([a-z]+);/gi, (m, n) => ENT[n.toLowerCase()] ?? m).replace(/&amp;/g, '&');
+// כותרות שלא שייכות לחדשות שוק: שאלות אישיות (טורי עצות), פשע וחדשות כלליות
+export const OFFTOPIC = /^(I|I'm|I've|We|My|Our)\b|\b(my (husband|wife|sister|brother|dad|mom|father|mother|parents?|in-laws?|son|daughter|boss)|should (I|we)|can (I|we)|am I|evict\w*|inherit\w*|estate plan\w*|firing squad|executed|murder\w*|shooting|killed|sentenced|dies|obituary|horoscope|recipe)\b/i;
+
 export function classify(item, kind) {
   const text = `${item.title || ''} ${item.desc || ''}`.slice(0, 600), t = item.title || '';
   const rule = (kind === 'crypto' ? CRYPTO : MARKET).find(r => r[2].test(t)) || (kind === 'crypto' ? CRYPTO : MARKET).find(r => r[2].test(text));
@@ -49,7 +55,7 @@ export function classify(item, kind) {
 // בניית רשימה: טריות, בלי כפילויות, מגבלה למקור אחד כדי שלא יציף, ממוין מהחדש לישן
 export function buildHeadlines(items, kind, { maxAgeH = 24, perSrc = 4, max = 12 } = {}) {
   const seen = new Set(), cnt = {}, out = [];
-  for (const i of [...items].filter(x => x.title && x.url && x.ageH != null && x.ageH <= maxAgeH).sort((a, b) => new Date(b.date) - new Date(a.date))) {
+  for (const i of [...items].map(x => ({ ...x, title: decode(x.title), desc: decode(x.desc) })).filter(x => x.title && x.url && x.ageH != null && x.ageH <= maxAgeH && !OFFTOPIC.test(x.title) && (kind === 'crypto' || classify(x, kind).key !== 'general')).sort((a, b) => new Date(b.date) - new Date(a.date))) {
     const k = i.title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); if (seen.has(k)) continue;
     const src = i.src.replace(/ ·.*$/, ''); if ((cnt[src] || 0) >= perSrc) continue;
     seen.add(k); cnt[src] = (cnt[src] || 0) + 1;
