@@ -2,6 +2,7 @@
 // איסוף כתמונת מצב אחת ← סינון מידע ישן ← שער איכות ← ניתוח טכני (2 מודלים) ← ניתוח בעברית ← בקרה ← שמירה
 // כלל ברזל: או שמתפרסמת תמונת מצב חדשה ושלמה, או שנשארת הקודמת כמות שהיא. אין ערבוב ישן עם חדש.
 import { CRYPTO_FEEDS, buildHeadlines } from './headlines.mjs';
+import { buildCalendar } from './mktcal.mjs';
 import fs from 'fs';
 import { bars, analyzeFull, weeklyCross } from './engine.mjs';
 import { collectEvents } from './events.mjs';
@@ -148,7 +149,9 @@ const headlines = { at: ISO, market: hMkt.length ? hMkt : keepOld('market'), cry
 HL('כותרות שוק וקריפטו', headlines.market.length > 0 && headlines.crypto.length > 0, `${headlines.market.length} שוק · ${headlines.crypto.length} קריפטו`);
 // שער דולר-שקל לתיק האישי: אם נכשל, נשמר הקודם
 let fx = old.fx || null; try { const r = await bars('ILS=X'); const l = r?.bars?.at(-1); if (l && l.c > 1 && l.c < 10) fx = { rate: +l.c.toFixed(4), date: l.d }; } catch {}
-const OUT = { updated: ISO, fx, headlines, lastRun: { ok: true, at: ISO }, chan, crypto, prices, whales, news, yt, filings, events: EV.events, signals: S, market, macro: mItems.length ? macro : old.macro, analysis, control: ctrl, health, meta: { steps, seconds: Math.round((Date.now() - T0) / 1000) } };
+const calendar = await buildCalendar(get);
+HL('לוח מסחר Nasdaq', true, calendar.verified ? calendar.note : 'לא אומת מול Nasdaq, נשאר לוח מחושב');
+const OUT = { updated: ISO, fx, headlines, calendar, lastRun: { ok: true, at: ISO }, chan, crypto, prices, whales, news, yt, filings, events: EV.events, signals: S, market, macro: mItems.length ? macro : old.macro, analysis, control: ctrl, health, meta: { steps, seconds: Math.round((Date.now() - T0) / 1000) } };
  // התראות במייל: לא זורק שגיאות, ובלי הגדרות לא עושה כלום
 fs.writeFileSync('data.json', JSON.stringify(OUT));
 console.log('data.json עודכן');

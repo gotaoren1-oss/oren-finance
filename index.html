@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FALILO FINANCE</title>
-<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#135029"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="FALILO FINANCE">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script src="calendar.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('ft')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch{document.documentElement.dataset.theme='light'}</script>
 <style>
 :root{--bg:#0b0d12;--card:rgba(255,255,255,.035);--bd:rgba(255,255,255,.08);--tx:#f1f3f7;--mut:#8b919d;--g1:#e6e9f0;--g2:#a7afc0;--g3:#6d7587;--gold:#c9a96e;--brand:#135029;--brand2:#1d7a40;--brandtx:#6fcf9a;--up:#3ecf8e;--dn:#f0616d;--am:#d9b25f}
@@ -113,6 +114,7 @@ nav{background:color-mix(in srgb,var(--bg) 78%,transparent)!important;backdrop-f
 nav a{color:var(--mut);font-weight:500}nav a:hover{color:var(--brandtx)}
 .clock .ny{font:800 26px Inter,sans-serif;letter-spacing:.01em}
 .sess{border-radius:99px;background:color-mix(in srgb,var(--c) 10%,transparent);border-color:color-mix(in srgb,var(--c) 55%,transparent)}.sess[data-s=open]{--c:var(--up)}.sess[data-s=pre]{--c:var(--am)}.sess[data-s=post]{--c:#4a82c4}.sess[data-s=closed]{--c:var(--mut)}.sess i{box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent)}
+.sess[data-s=night]{--c:#8b7cf6}.sess[data-s=pause]{--c:#8c97b2}.nb{padding:9px 16px;text-align:center;font-size:13.5px;background:#8b7cf620;color:var(--tx);border-bottom:1px solid #8b7cf655}.nb button{margin-right:10px;border:0;background:none;color:var(--mut);cursor:pointer;font-size:15px}
 .live i{animation:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--up) 25%,transparent)}
 .tape{background:var(--tapebg);color:#eaf4ee;border:0}.tape .up{color:#6fe0a3}.tape .dn{color:#ff9d93}.tape span{margin:0 16px}
 .warn.mid{background:color-mix(in srgb,var(--am) 13%,var(--bg))}.warn.bad{background:color-mix(in srgb,var(--dn) 11%,var(--bg))}
@@ -201,7 +203,7 @@ body.lock{overflow:hidden}
 <div class="aur"><i></i><i></i><i></i></div>
 <div class="topbar"><span id="tbd">NEW YORK</span><span>FALILO FINANCE · <b>MARKET INTELLIGENCE</b></span></div>
 <nav><div class="logo"><svg viewBox="0 0 64 64"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d7a40"/><stop offset=".55" stop-color="#135029"/><stop offset="1" stop-color="#0a2f18"/></linearGradient></defs><rect width="64" height="64" fill="url(#lg)"/><rect x="4.5" y="4.5" width="55" height="55" rx="13" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.2"/><path d="M19 14h7v36h-7zM19 14h27v7H19zM19 29h18v7H19z" fill="#f1f3f7"/><path d="M49 14h7v7h-7z" fill="#c9a96e"/></svg><div><span>FALILO</span><small>FINANCE</small></div></div><div class="nl"><a href="#markets">שווקים</a><a href="#brief">המסקנה</a><a href="#macro">מאקרו</a><a href="#crypto">קריפטו</a><a href="#earn">דוחות</a><a href="#control">בקרה</a><a href="#picks">פירוט מניות</a><a href="#signals">סורק</a><a href="investors.html">משקיעים</a><a href="portfolio.html">התיק שלי</a><a href="#behind">מאחורי הקלעים</a></div><div class="sp"></div><div class="clock"><div class="ny" id="ny">--:--:--</div><small id="nyd"></small></div><div class="sess" id="sess" data-s="closed"><i></i><b id="sl"></b><small id="sc"></small></div><div class="live"><i></i><span id="upd">טוען…</span></div><button class="tgl" id="tg" title="מצב יום או ערב">◐</button><button class="rbtn" id="rb" title="רענן עכשיו"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg><span>רענן</span></button></nav>
-<div class="tape"><div id="tape"></div></div><div id="warn"></div>
+<div class="tape"><div id="tape"></div></div><div id="nb"></div><div id="warn"></div>
 <main id="m"><div class="sk"></div></main>
 <footer>כלי מחקר המבוסס על מקורות חיצוניים ולא ייעוץ השקעות. ניתוח אוטומטי עלול לטעות, ויש לבדוק בעצמך לפני כל החלטה.</footer>
 <script>
@@ -383,16 +385,23 @@ function anim(){const io=new IntersectionObserver(e=>e.forEach(x=>{if(!x.isInter
     el.querySelectorAll('[data-n]').forEach(n=>{const to=+n.dataset.n,$$=n.textContent.startsWith('$'),t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/1400),v=to*(1-Math.pow(1-k,3));n.textContent=($$?'$':'')+Math.round(v).toLocaleString();k<1&&requestAnimationFrame(f)})(t0)})}),{threshold:.15});
   document.querySelectorAll('.rv:not(.on)').forEach(e=>io.observe(e))}
 document.addEventListener('pointermove',e=>{const c=e.target.closest?.('.card');if(c){const r=c.getBoundingClientRect();c.style.setProperty('--mx',e.clientX-r.left+'px');c.style.setProperty('--my',e.clientY-r.top+'px')}});
-const NYH=new Set(['2026-01-01','2026-01-19','2026-02-16','2026-04-03','2026-05-25','2026-06-19','2026-07-03','2026-09-07','2026-11-26','2026-12-25','2027-01-01','2027-01-18','2027-02-15','2027-03-26','2027-05-31','2027-06-18','2027-07-05','2027-09-06','2027-11-25','2027-12-24']),EARLY=new Set(['2026-11-27','2026-12-24']);
+let NYH=new Set(),EARLY=new Set(),CALNOTE='';const setCal=c=>{NYH=new Set(c.holidays);EARLY=new Set(c.early)};try{setCal(MKT.build(2025,2032))}catch(e){}
+const LAUNCH='2026-12-06';
 const trading=ds=>{const w=new Date(ds+'T12:00:00Z').getUTCDay();return w>0&&w<6&&!NYH.has(ds)},addD=(ds,n)=>new Date(new Date(ds+'T12:00:00Z').getTime()+n*864e5).toISOString().slice(0,10);
 function nyNow(){const p={};new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);p.ds=`${p.year}-${p.month}-${p.day}`;p.sec=+p.hour*3600+ +p.minute*60+ +p.second;return p}
-function session(){const n=nyNow(),t=trading(n.ds),cl=(EARLY.has(n.ds)?13:16)*3600,pe=(EARLY.has(n.ds)?17:20)*3600;let s,l,tg,k;
- if(t&&n.sec>=14400&&n.sec<34200){s='pre';l='טרום מסחר';tg='פתיחה';k=34200}
- else if(t&&n.sec>=34200&&n.sec<cl){s='open';l='המסחר פתוח';tg='סגירה';k=cl}
- else if(t&&n.sec>=cl&&n.sec<pe){s='post';l='מסחר מאוחר';tg='סיום';k=pe}
- else{s='closed';l=t?'השוק סגור':'סגור (סוף שבוע או חג)';tg='טרום מסחר';let d=t&&n.sec<14400?0:1;while(!trading(addD(n.ds,d)))d++;k=d*86400+14400}
- const L=k-n.sec,dd=Math.floor(L/86400),r=L%86400,p2=x=>String(x).padStart(2,'0');
+// מ-6.12.2026 נאסד"ק ו-NYSE Arca במסחר 23/5: מסחר לילה 21:00-4:00 ET (ראשון 21:00 עד שישי 20:00), הפסקה טכנית 20:00-21:00.
+const NIGHT=21*3600,quiet=s=>s==='closed'||s==='night'||s==='pause';
+function sessionAt(n){const t=trading(n.ds),nx=trading(addD(n.ds,1))&&n.ds>=LAUNCH,E=EARLY.has(n.ds),cl=(E?13:16)*3600,pe=(E?17:20)*3600;let s,l,tg,L,j=0;
+ if(t&&n.ds>LAUNCH&&n.sec<14400){s='night';l='מסחר לילה';tg='טרום מסחר';L=14400-n.sec}
+ else if(t&&n.sec<34200){s='pre';l='טרום מסחר';tg='פתיחה';L=34200-n.sec}
+ else if(t&&n.sec<cl){s='open';l='המסחר פתוח';tg='סגירה';L=cl-n.sec}
+ else if(t&&n.sec<pe){s='post';l='מסחר מאוחר';tg=nx?'הפסקה טכנית':'סגירת היום';L=pe-n.sec}
+ else if(nx&&n.sec>=NIGHT){s='night';l='מסחר לילה';tg='טרום מסחר';L=86400+14400-n.sec}
+ else if(nx&&t&&n.sec>=pe){s='pause';l='הפסקה טכנית';tg='מסחר לילה';L=NIGHT-n.sec}
+ else{s='closed';l=t?'השוק סגור':'סגור (סוף שבוע או חג)';tg='מסחר לילה';j=n.sec>=NIGHT?1:0;while(!(trading(addD(n.ds,j+1))&&addD(n.ds,j)>=LAUNCH))j++;L=j*86400+NIGHT-n.sec}
+ const dd=Math.floor(L/86400),r=L%86400,p2=x=>String(x).padStart(2,'0');
  return{s,l,tg,txt:(dd?dd+' ימים ':'')+`${p2(Math.floor(r/3600))}:${p2(Math.floor(r%3600/60))}:${p2(r%60)}`}}
+const session=()=>sessionAt(nyNow());
 function tick(){try{$('#tbd').textContent='NEW YORK · '+new Date().toLocaleDateString('en-US',{timeZone:'America/New_York',weekday:'long',year:'numeric',month:'long',day:'numeric'}).toUpperCase()}catch{}const n=nyNow(),s=session();$('#ny').textContent=`${n.hour}:${n.minute}:${n.second}`;$('#nyd').textContent='ניו יורק · '+n.ds+' · ישראל '+new Date().toLocaleTimeString('he-IL',{timeZone:'Asia/Jerusalem',hour:'2-digit',minute:'2-digit'});const e=$('#sess');e.dataset.s=s.s;$('#sl').textContent=s.l;$('#sc').textContent=s.tg+' בעוד '+s.txt}
 
 let D=null,INV=null;const star=t=>{try{return JSON.parse(localStorage.getItem('falilo_pf')||'[]').includes(t)?' <span class="pfs" title="בתיק שלך (נראה רק במכשיר הזה)">★ בתיק שלך</span>':''}catch{return''}};
@@ -402,16 +411,17 @@ function fresh(){if(!D)return;const lr=D.lastRun||{},bad=(D.health||[]).filter(h
   $('#upd').textContent='עודכן '+new Date(D.updated).toLocaleString('he-IL',{timeZone:'America/New_York',dateStyle:'short',timeStyle:'short'})+' ET · לפני '+ago;
   if(lr.ok===false)w=`<div class="warn bad">⚠ ההרצה האחרונה (${esc(fmt(lr.at))}) נדחתה בשער האיכות: ${esc((lr.reasons||[]).join(', '))}. מוצגת תמונת המצב המלאה האחרונה, מלפני ${ago}, בלי ערבוב נתונים חדשים</div>`;
   else if(m>240)w=`<div class="warn bad">⚠ הנתונים לא התעדכנו כבר ${ago}. ההרצה האוטומטית כנראה נעצרה, בדוק ב-GitHub Actions</div>`;
-  else if(m>(session().s==='closed'?150:45))w=`<div class="warn mid">העדכון האחרון היה לפני ${ago}, והשוק ${session().s==='closed'?'סגור':'פעיל'}. GitHub מאחר לפעמים בהרצות אוטומטיות. אפשר להפעיל עדכון ידני ב-Actions</div>`;
+  else if(m>(quiet(session().s)?150:45))w=`<div class="warn mid">העדכון האחרון היה לפני ${ago}, והשוק ${quiet(session().s)?'שקט':'פעיל'}. GitHub מאחר לפעמים בהרצות אוטומטיות. אפשר להפעיל עדכון ידני ב-Actions</div>`;
   else if(bad.length)w=`<div class="warn mid">חלק מהמקורות לא זמינים כרגע: ${bad.map(h=>esc(h.name)).join(', ')}. הניתוח מבוסס על המקורות שכן נטענו</div>`;
-  $('#warn').innerHTML=w;$('.live i').style.background=lr.ok===false||m>240?'var(--dn)':bad.length||m>(session().s==='closed'?150:45)?'var(--am)':'var(--up)'}
+  $('#warn').innerHTML=w;$('.live i').style.background=lr.ok===false||m>240?'var(--dn)':bad.length||m>(quiet(session().s)?150:45)?'var(--am)':'var(--up)'}
 function tape(d){const SG=d.signals||{},ks=['SPY','QQQ','^VIX','BTC-USD','ETH-USD',...Object.keys(SG).filter(k=>!['SPY','QQQ','^VIX','BTC-USD','ETH-USD'].includes(k)&&!/^XL/.test(k)).slice(0,7)].filter(k=>SG[k]),h=ks.map(k=>[k,SG[k]]).map(([k,v0])=>{const lv=LIVE[k],v=lv?{price:lv.p,chg:lv.ch??v0.chg}:v0;return`<span>${esc({'^VIX':'VIX','BTC-USD':'BTC','ETH-USD':'ETH'}[k]||k)} ${n2(v.price)} <b class="${cls(v.chg)}">${v.chg>=0?'▲':'▼'}${Math.abs(v.chg).toFixed(2)}%</b></span>`}).join('');$('#tape').innerHTML=h+h}
 function bind(d){const tabs=(sel,fn)=>$(sel)?.querySelectorAll('button').forEach(b=>b.onclick=()=>{$(sel).querySelectorAll('button').forEach(x=>x.classList.remove('a'));b.classList.add('a');fn(b)});
   tabs('#ft',b=>feed(d,b.dataset.t));tabs('#sf',b=>{$('#sg').innerHTML=sgrid(d,b.dataset.f)});feed(d,'news')}
 (()=>{const t=document.querySelector('.tape');if(!t||matchMedia('(prefers-reduced-motion:reduce)').matches)return;let hold=false;['touchstart','mouseenter'].forEach(e=>t.addEventListener(e,()=>hold=true));['touchend','mouseleave'].forEach(e=>t.addEventListener(e,()=>setTimeout(()=>hold=false,1500)));let x=0;(function f(){if(!hold){x+=.6;const half=t.scrollWidth/2;if(half>0){if(x>=half)x=0;t.scrollLeft=x}}requestAnimationFrame(f)})()})();
+(function(){try{if(localStorage.getItem('nb_night')||new Date()>new Date('2027-02-01'))return;const e=document.getElementById('nb');e.innerHTML='<div class="nb">🌙 מ-6.12.2026 נאסד"ק במסחר 23 שעות, 5 ימים בשבוע: מסחר לילה 21:00-4:00 שעון ניו יורק, והפסקה טכנית 20:00-21:00. אין מסחר לילה בערב לפני יום חג סגור (למשל 24.12, חוזרים ב-27.12 ב-21:00). הניתוח שלנו מבוסס על נרות סגירה יומיים ולכן לא משתנה, אבל מחירי הלילה דלילים ופחות אמינים לקבלת החלטות.<button title="הסתר" onclick="localStorage.setItem(\'nb_night\',1);this.parentNode.remove()">✕</button></div>'}catch(e){}})();
 setInterval(tick,1000);tick();setInterval(fresh,30000);
 let last='';
-async function load(force){try{const d=await(await fetch('data.json?'+Date.now(),{cache:'no-store'})).json();D=d;fresh();if(!INV)try{const r=await fetch('investors.json?'+Date.now(),{cache:'no-store'});if(r.ok)INV=await r.json()}catch{}
+async function load(force){try{const d=await(await fetch('data.json?'+Date.now(),{cache:'no-store'})).json();D=d;if(d.calendar&&d.calendar.holidays&&d.calendar.holidays.length>8){setCal(d.calendar);CALNOTE=d.calendar.note||''}fresh();if(!INV)try{const r=await fetch('investors.json?'+Date.now(),{cache:'no-store'});if(r.ok)INV=await r.json()}catch{}
   if(!d.updated){$('#m').innerHTML='<div class="card"><h2>עוד אין נתונים</h2><p class="mut">הרץ את update-data ב-GitHub Actions. אחרי ההרצה הראשונה הדף יתמלא לבד.</p></div>';return}
   tape(d);const sig=d.updated+(d.lastRun?.at||'');if(sig===last&&!force)return;last=sig;
   $('#m').innerHTML=view(d);anim();bind(d);tvInit()
