@@ -206,6 +206,7 @@ body.lock{overflow:hidden}
 <div class="tape"><div id="tape"></div></div><div id="nb"></div><div id="warn"></div>
 <main id="m"><div class="sk"></div></main>
 <footer>כלי מחקר המבוסס על מקורות חיצוניים ולא ייעוץ השקעות. ניתוח אוטומטי עלול לטעות, ויש לבדוק בעצמך לפני כל החלטה.</footer>
+<script src="skyline.js"></script>
 <script>
 // פתיחה: שמי מנהטן נבנים מחדש בכל כניסה (בניינים, שעה ביום ואורות אקראיים) ולוח מניות מתהפך עד שמופיע FALILO FINANCE
 (()=>{const I=document.getElementById('intro');if(!I)return;const end=()=>{if(I.dataset.x)return;I.dataset.x=1;I.classList.add('out');document.body.classList.remove('lock');setTimeout(()=>I.remove(),1000)};
@@ -214,14 +215,11 @@ document.body.classList.add('lock');I.addEventListener('click',end);setTimeout(e
 const R=Math.random,ri=(a,b)=>a+Math.floor(R()*(b-a+1)),rs=(a,b)=>a+R()*(b-a);
 const SKY=[['#0a2d17','#135029','#e7c778'],['#07150d','#0f3d20','#c9a96e'],['#0d3a21','#1d6b3c','#f3d9a0'],['#050d09','#0a2415','#8fd3ab']],sk=SKY[ri(0,SKY.length-1)];I.style.setProperty('--sky',`linear-gradient(${sk[0]},${sk[1]} 62%,${sk[2]})`);
 const cv=document.getElementById('ic'),c=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);let W=innerWidth,Hh=innerHeight;cv.width=W*dpr;cv.height=Hh*dpr;
-const B=[];{let x=-10;while(x<W+10){const w=rs(16,42),tall=R()<.12,h=tall?rs(Hh*.32,Hh*.5):rs(Hh*.08,Hh*.3);B.push({x,w,h,spire:tall&&R()<.7,step:tall&&R()<.6,dl:R()*.9,wins:R()});x+=w+rs(0,5)}}
 const stars=sk[0]==='#050d09'||sk[0]==='#07150d'?Array.from({length:60},()=>[R()*W,R()*Hh*.5,R()*1.3]):[];
 const T0=performance.now();let sh=0;
 function draw(now){if(I.dataset.x)return;const t=(now-T0)/1000;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,Hh);
  c.fillStyle='#f3eddc';for(const s of stars){c.globalAlpha=.4+.4*Math.sin(t*2+s[0]);c.fillRect(s[0],s[1],s[2],s[2])}c.globalAlpha=1;
- for(const b of B){const q=Math.max(0,Math.min(1,(t-b.dl*1.1)/.9)),e=1-Math.pow(1-q,3),h=b.h*e,y=Hh-h;c.fillStyle='#06140b';c.fillRect(b.x,y,b.w,h+2);
-  if(b.step&&e>.9){c.fillRect(b.x+b.w*.2,y-b.h*.12,b.w*.6,b.h*.12+1);c.fillRect(b.x+b.w*.35,y-b.h*.2,b.w*.3,b.h*.1)}if(b.spire&&e>.95){c.fillRect(b.x+b.w/2-1,y-b.h*(b.step?.34:.15),2,b.h*(b.step?.14:.15))}
-  if(e>.6){c.fillStyle='#e7c778';for(let wy=y+6;wy<Hh-4;wy+=7)for(let wx=b.x+3;wx<b.x+b.w-3;wx+=6){const k=Math.sin(wx*12.9+wy*78.2+b.wins*43)*.5+.5;if(k<.38+.2*Math.sin(t*.9+wx)){c.globalAlpha=.35+.5*k;c.fillRect(wx,wy,2,3)}}c.globalAlpha=1}}
+ if(window.NYSKY)NYSKY.scene(c,W,Hh,t,{glow:sk[2],planeEvery:99,planeDur:4.2});
  requestAnimationFrame(draw)}requestAnimationFrame(draw);
 // לוח מתהפך
 const mk=(el,txt,gap)=>{el.innerHTML='';return[...txt].map(ch=>{const s=document.createElement('span');if(ch===' '){s.style.cssText='width:.4em;display:inline-block'}else{s.className='fc';s.textContent=ch=== '&'?'&':'A'}el.appendChild(s);return{s,ch}})};
