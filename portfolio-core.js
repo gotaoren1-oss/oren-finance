@@ -122,6 +122,33 @@
   const BUY = [['golden', 'חציית זהב (EMA 50 מעל 200)'], ['agree', 'המקורות מסכימים'], ['ema150', 'מעל EMA 150'], ['breakout', 'פריצה'], ['analysts', 'אנליסטים חיוביים'], ['smart', 'קרנות מגדילות (13F)'], ['personal', 'סיבה אישית'], ['custom', 'כתיבה חופשית']];
   const SELL = [['death', 'חציית מוות'], ['broke150', 'שבירת EMA 150'], ['target', 'הגעה ליעד'], ['caution', 'אצלנו זהירות'], ['analysts_down', 'אנליסטים שליליים'], ['smart_sell', 'קרנות מקצצות (13F)'], ['radar', 'אירוע הנהלה (רדאר)'], ['personal', 'סיבה אישית'], ['custom', 'כתיבה חופשית']];
   const RL = Object.fromEntries([...BUY, ...SELL]);
-  const api = { EPS, normalize, factor, calc, validate, fxCalc, positionFacts, insights, feeOf, byDate, BUY, SELL, RL };
+
+  // דוח: סיכום קניות, מכירות, עמלות ומס משוער לכל מניה ולכל התיק, לפי טווח תאריכים (ממוצע משוקלל, כמו ב-calc)
+  function report(DB, from = '', to = '9999-12-31', taxRate = 25) {
+    const H = {}, per = {}, sales = [], inR = d => d >= (from || '0000-00-00') && d <= to;
+    for (const tr of [...DB.trades].sort(byDate)) {
+      const h = H[tr.t] ||= { qty: 0, cost: 0 }, r = per[tr.t] ||= { t: tr.t, nBuy: 0, nSell: 0, buyQty: 0, sellQty: 0, buyGross: 0, sellGross: 0, buyFees: 0, sellFees: 0, real: 0 };
+      const f = factor(DB, tr.t, tr.date), q = tr.qty * f, fee = feeOf(tr, DB), gross = tr.px * tr.qty, rng = inR(tr.date);
+      if (tr.side === 'buy') {
+        h.cost += gross + fee; h.qty += q;
+        if (rng) { r.nBuy++; r.buyQty += tr.qty; r.buyGross += gross; r.buyFees += fee; }
+      } else {
+        const sq = Math.min(q, h.qty), avg = h.qty > 0 ? h.cost / h.qty : 0, net = gross * (q ? sq / q : 0) - fee, cb = avg * sq;
+        let pl = net - cb; h.cost -= cb; h.qty -= sq;
+        if (h.qty <= EPS) { pl -= h.cost; h.cost = 0; h.qty = 0; }
+        if (rng) { r.nSell++; r.sellQty += tr.qty; r.sellGross += gross; r.sellFees += fee; r.real += pl; sales.push({ id: tr.id, t: tr.t, date: tr.date, qty: tr.qty, px: tr.px, gross, fee, net, cost: net - pl, pl }); }
+      }
+    }
+    const rows = Object.values(per).filter(r => r.nBuy || r.nSell).sort((a, b) => a.t.localeCompare(b.t));
+    const sum = k => rows.reduce((s, r) => s + r[k], 0);
+    const years = {};
+    for (const x of sales) { const y = x.date.slice(0, 4); (years[y] ||= { y, gain: 0, loss: 0 })[x.pl >= 0 ? 'gain' : 'loss'] += x.pl; }
+    const yl = Object.values(years).sort((a, b) => a.y.localeCompare(b.y)).map(o => ({ ...o, net: o.gain + o.loss, tax: Math.max(0, o.gain + o.loss) * taxRate / 100 }));
+    const dep = DB.deposits.filter(d => inR(d.date)), money = { nIn: 0, nOut: 0, ilsIn: 0, ilsOut: 0, usdIn: 0, usdOut: 0 };
+    for (const d of dep) { const k = d.type === 'in' ? 'In' : 'Out'; money['n' + k]++; money['ils' + k] += d.ils; money['usd' + k] += d.ils / d.rate; }
+    return { rows, sales, years: yl, money, taxRate,
+      tot: { nBuy: sum('nBuy'), nSell: sum('nSell'), buyGross: sum('buyGross'), sellGross: sum('sellGross'), buyFees: sum('buyFees'), sellFees: sum('sellFees'), fees: sum('buyFees') + sum('sellFees'), real: sum('real'), tax: yl.reduce((s, y) => s + y.tax, 0) } };
+  }
+  const api = { report, EPS, normalize, factor, calc, validate, fxCalc, positionFacts, insights, feeOf, byDate, BUY, SELL, RL };
   g.PFC = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
