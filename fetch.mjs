@@ -4,6 +4,7 @@
 import { CRYPTO_FEEDS, buildHeadlines } from './headlines.mjs';
 import { buildCalendar } from './mktcal.mjs';
 import { collectCrisis } from './crisis.mjs';
+import { botSlim } from './botslim.mjs';
 import fs from 'fs';
 import { bars, analyzeFull, weeklyCross } from './engine.mjs';
 import { collectEvents } from './events.mjs';
@@ -158,4 +159,5 @@ HL('לוח מסחר Nasdaq', true, calendar.verified ? calendar.note : 'לא א�
 const OUT = { updated: ISO, fx, headlines, calendar, crisis, lastRun: { ok: true, at: ISO }, chan, crypto, prices, whales, news, yt, filings, events: EV.events, signals: S, market, macro: mItems.length ? macro : old.macro, analysis, control: ctrl, health, meta: { steps, seconds: Math.round((Date.now() - T0) / 1000) } };
  // התראות במייל: לא זורק שגיאות, ובלי הגדרות לא עושה כלום
 fs.writeFileSync('data.json', JSON.stringify(OUT));
+try { fs.writeFileSync('bot.json', JSON.stringify(botSlim(OUT))); } catch (e) { console.log('bot.json נכשל:', e.message); }
 console.log('data.json עודכן');
