@@ -95,6 +95,7 @@ export function hlLine(h) {
   const L = [`${e} <b>${a}</b>${who ? ' · ' + esc(who) : ''}`];
   if (h.sectors) L.push(`   נוגע: ${esc(h.sectors)}`);
   if (h.why) L.push(`   משמעות: ${esc(h.why)}`);
+  if (h.title) L.push(`   <i>${esc(short(h.title))}</i>`);
   return L.join('\n');
 }
 export function fNews(d, n = 5, mineSet) {
