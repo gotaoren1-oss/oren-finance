@@ -20,10 +20,29 @@ export function parseIcs(txt) {
   }
   return out;
 }
+const MON = { January: 1, February: 2, March: 3, April: 4, May: 5, June: 6, July: 7, August: 8, September: 9, October: 10, November: 11, December: 12 };
+// דף "List View" של BLS: "Thursday, November 20, 2025 08:30 AM Employment Situation for September 2025"
+export function parseList(html) {
+  const t = String(html || '').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
+  const re = /(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), (January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2}), (\d{4})\s*(?:(\d{1,2}:\d{2}) ([AP])M)?\s*(.*?)(?= (?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), (?:January|February|March|April|May|June|July|August|September|October|November|December) \d|NOTE:|$)/g, out = [];
+  let m;
+  while ((m = re.exec(t))) {
+    const hit = NAMES.find(([r]) => r.test(m[6])); if (!hit || !hit[1]) continue;
+    let hh = m[4] ? +m[4].split(':')[0] % 12 + (m[5] === 'P' ? 12 : 0) : null, tm = m[4] ? String(hh).padStart(2, '0') + ':' + m[4].split(':')[1] : '';
+    out.push({ date: `${m[3]}-${String(MON[m[1]]).padStart(2, '0')}-${String(+m[2]).padStart(2, '0')}`, time: tm, name: hit[1], imp: hit[2] });
+  }
+  return out;
+}
 export async function buildMacroCal(get, old = [], now = new Date()) {
   const today = now.toISOString().slice(0, 10), keep = ev => ev.date >= today;
   let ev = [];
   try { const t = await get('https://www.bls.gov/schedule/news_release/bls.ics'); ev = t ? parseIcs(t) : []; } catch { }
+  if (ev.filter(keep).length < 3) { // גיבוי: דפי "List View" החודשיים של BLS
+    for (let k = 0; k < 3; k++) {
+      const dt = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + k, 1));
+      try { const h = await get(`https://www.bls.gov/schedule/${dt.getUTCFullYear()}/${String(dt.getUTCMonth() + 1).padStart(2, '0')}_sched_list.htm`); if (h) ev = ev.concat(parseList(h)); } catch { }
+    }
+  }
   const bls = ev.filter(keep);
   if (bls.length < 3) { // פירוק כושל: משאירים את הקודם
     const prev = (old || []).filter(e => keep(e) && e.imp !== 3.5);
