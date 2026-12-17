@@ -5,7 +5,7 @@ export function botSlim(d) {
   const v = d.analysis?.brief?.verdict || {};
   const row = r => ({ ...pick(r, ['ticker', 'price', 'support', 'target', 'upside', 'rsi', 'combined', 'why', 'analyst']), pro: (r.pro || []).slice(0, 3), con: (r.con || []).slice(0, 2) });
   return {
-    updated: d.updated, calendar: { holidays: d.calendar?.holidays || [], early: d.calendar?.early || [] },
+    updated: d.updated, macroCal: (d.macroCal?.items || []).slice(0, 40), calendar: { holidays: d.calendar?.holidays || [], early: d.calendar?.early || [] },
     signals: Object.fromEntries(Object.entries(d.signals || {}).map(([k, s]) => [k, { ...pick(s, ['price', 'chg', 'date', 'e50', 'e150', 'e200', 'rsi', 'stop', 'stopPct', 'combined', 'status', 'verdict']), checks: s.checks ? pick(s.checks, ['above150', 'above50', 'rsi50', 'cross']) : undefined, cross: s.cross ? pick(s.cross, ['state', 'daysAgo']) : undefined }])),
     market: { rules: (d.market?.rules || []).map(r => pick(r, ['label', 'state', 'value'])) },
     crisis: d.crisis ? { ...pick(d.crisis, ['score', 'level', 'label', 'say', 'asof']), items: (d.crisis.items || []).map(i => pick(i, ['id', 'name', 'st'])) } : null,

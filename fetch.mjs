@@ -5,6 +5,7 @@ import { CRYPTO_FEEDS, buildHeadlines } from './headlines.mjs';
 import { buildCalendar } from './mktcal.mjs';
 import { collectCrisis } from './crisis.mjs';
 import { botSlim } from './botslim.mjs';
+import { buildMacroCal } from './macrocal.mjs';
 import fs from 'fs';
 import { bars, analyzeFull, weeklyCross } from './engine.mjs';
 import { collectEvents } from './events.mjs';
@@ -155,8 +156,10 @@ const calendar = await buildCalendar(get);
 // מד משבר: מדדי FRED. אם הטעינה נכשלת נשאר הערך הקודם, עם התאריך שלו
 let crisis = old.crisis || null;
 try { const c = await collectCrisis(get, S['^VIX']?.price ?? null); if (c && !c.error) { crisis = c; HL('מד משבר (FRED)', true, `ציון ${c.score} · ${c.label} · ${c.n}/7 מדדים${c.bad.length ? ' · חסרים: ' + c.bad.join(', ') : ''}`); } else HL('מד משבר (FRED)', false, 'מעט מדי מדדים, נשאר הערך הקודם'); } catch (e) { HL('מד משבר (FRED)', false, 'נכשל: ' + e.message); }
+let macroCal = old.macroCal || { items: [] };
+try { const m = await buildMacroCal(get, old.macroCal?.items || [], new Date(T0)); macroCal = { ...m, at: ISO }; HL('לוח מאקרו (BLS + הפד)', m.verified, m.verified ? `${m.items.length} אירועים קרובים` : 'לא נקרא, נשאר הלוח הקודם'); } catch (e) { console.log('macroCal:', e.message); }
 HL('לוח מסחר Nasdaq', true, calendar.verified ? calendar.note : 'לא אומת מול Nasdaq, נשאר לוח מחושב');
-const OUT = { updated: ISO, fx, headlines, calendar, crisis, lastRun: { ok: true, at: ISO }, chan, crypto, prices, whales, news, yt, filings, events: EV.events, signals: S, market, macro: mItems.length ? macro : old.macro, analysis, control: ctrl, health, meta: { steps, seconds: Math.round((Date.now() - T0) / 1000) } };
+const OUT = { updated: ISO, macroCal, fx, headlines, calendar, crisis, lastRun: { ok: true, at: ISO }, chan, crypto, prices, whales, news, yt, filings, events: EV.events, signals: S, market, macro: mItems.length ? macro : old.macro, analysis, control: ctrl, health, meta: { steps, seconds: Math.round((Date.now() - T0) / 1000) } };
  // התראות במייל: לא זורק שגיאות, ובלי הגדרות לא עושה כלום
 fs.writeFileSync('data.json', JSON.stringify(OUT));
 try { fs.writeFileSync('bot.json', JSON.stringify(botSlim(OUT))); } catch (e) { console.log('bot.json נכשל:', e.message); }
