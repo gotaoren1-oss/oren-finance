@@ -1,6 +1,6 @@
 // גרסה רזה של data.json עבור בוט הטלגרם (קטנה ומהירה לפענוח). אותו מבנה, רק השדות שהבוט צריך.
 const pick = (o, ks) => Object.fromEntries(ks.filter(k => o && o[k] !== undefined).map(k => [k, o[k]]));
-const H = h => ({ ...pick(h, ['title', 'url', 'src', 'topic', 'tone', 'date']) });
+const H = h => ({ ...pick(h, ['title', 'url', 'src', 'topic', 'tone', 'date', 'tk', 'sectors', 'verb', 'why', 'key']) });
 export function botSlim(d) {
   const v = d.analysis?.brief?.verdict || {};
   const row = r => ({ ...pick(r, ['ticker', 'price', 'support', 'target', 'upside', 'rsi', 'combined', 'why', 'analyst']), pro: (r.pro || []).slice(0, 3), con: (r.con || []).slice(0, 2) });

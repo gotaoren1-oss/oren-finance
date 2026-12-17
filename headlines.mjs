@@ -44,12 +44,61 @@ export const decode = s => String(s || '').replace(/&#x([0-9a-f]+);/gi, (_, h) =
 // כותרות שלא שייכות לחדשות שוק: שאלות אישיות (טורי עצות), פשע וחדשות כלליות
 export const OFFTOPIC = /^(I|I'm|I've|We|My|Our)\b|\b(my (husband|wife|sister|brother|dad|mom|father|mother|parents?|in-laws?|son|daughter|boss)|should (I|we)|can (I|we)|am I|evict\w*|inherit\w*|estate plan\w*|firing squad|executed|murder\w*|shooting|killed|sentenced|dies|obituary|horoscope|recipe)\b/i;
 
+
+// ===== תקציר בעברית: מניות וסקטורים שנוגעים בכותרת + משמעות קצרה (לפי כללים, בלי תחזית) =====
+const CO = [ // [regex, טיקר, סקטור]
+  [/\bNvidia\b/i,'NVDA','שבבים'],[/\bBroadcom\b/i,'AVGO','שבבים'],[/\bAMD\b/,'AMD','שבבים'],[/\bIntel\b/i,'INTC','שבבים'],[/\bMicron\b/i,'MU','שבבים'],[/\bTSMC|Taiwan Semiconductor\b/i,'TSM','שבבים'],[/\bQualcomm\b/i,'QCOM','שבבים'],[/\bASML\b/,'ASML','שבבים'],
+  [/\bApple\b/,'AAPL','טכנולוגיה'],[/\bMicrosoft\b/i,'MSFT','טכנולוגיה'],[/\bGoogle|Alphabet\b/i,'GOOGL','טכנולוגיה'],[/\bMeta\b|Facebook/,'META','טכנולוגיה'],[/\bAmazon|AWS\b/i,'AMZN','טכנולוגיה וצריכה'],[/\bTesla\b/i,'TSLA','רכב חשמלי'],[/\bNetflix\b/i,'NFLX','מדיה'],[/\bOracle\b/i,'ORCL','טכנולוגיה'],[/\bPalantir\b/i,'PLTR','טכנולוגיה'],[/\bSalesforce\b/i,'CRM','תוכנה'],[/\bAdobe\b/i,'ADBE','תוכנה'],[/\bOpenAI\b/i,'','בינה מלאכותית'],
+  [/\bModerna\b/i,'MRNA','בריאות'],[/\bMerck\b/i,'MRK','בריאות'],[/\bPfizer\b/i,'PFE','בריאות'],[/\bEli Lilly|Lilly\b/i,'LLY','בריאות'],[/\bNovo Nordisk\b/i,'NVO','בריאות'],[/\bUnitedHealth\b/i,'UNH','בריאות'],
+  [/\bLennar\b/i,'LEN','בנייה ונדל"ן'],[/\bD\.?R\.? Horton\b/i,'DHI','בנייה ונדל"ן'],
+  [/\bJPMorgan\b/i,'JPM','בנקים'],[/\bGoldman\b/i,'GS','בנקים'],[/\bMorgan Stanley\b/i,'MS','בנקים'],[/\bBank of America\b/i,'BAC','בנקים'],[/\bCitigroup|Citi\b/,'C','בנקים'],[/\bWells Fargo\b/i,'WFC','בנקים'],[/\bBlackRock\b/i,'BLK','פיננסים'],
+  [/\bExxon\b/i,'XOM','אנרגיה'],[/\bChevron\b/i,'CVX','אנרגיה'],[/\bBoeing\b/i,'BA','תעופה'],[/\bWalmart\b/i,'WMT','קמעונאות'],[/\bCostco\b/i,'COST','קמעונאות'],[/\bNike\b/i,'NKE','צריכה'],[/\bFedEx\b/i,'FDX','לוגיסטיקה'],[/\bMicroStrategy|Strategy\b/,'MSTR','קריפטו'],[/\bCoinbase\b/i,'COIN','קריפטו'],
+];
+const SEC = { fed:'מדדים, בנקים, נדל"ן, צמיחה', inflation:'מדדים, נדל"ן, צמיחה', jobs:'מדדים, צריכה', tariff:'שבבים, תעשייה, קמעונאות', ai:'שבבים, טכנולוגיה', oil:'אנרגיה', yield:'נדל"ן, צמיחה, בנקים', bank:'בנקים, פיננסים', geo:'אנרגיה, ביטחון, שבבים', mkt:'מדדים', deal:'החברה הנרכשת', earn:'החברה והסקטור שלה' };
+const TONE_VERB = { neg:'לחץ', pos:'חיובי', neu:'' };
+const SHORT = { // משמעות קצרה (שורה אחת). חלק מהנושאים עם גוון
+  fed:{ neg:'ריבית גבוהה לאורך זמן מכבידה על מניות צמיחה ונדל"ן', pos:'ריבית נמוכה יותר תומכת במניות צמיחה', neu:'הריבית משפיעה על כל הסקטורים, בעיקר צמיחה ונדל"ן' },
+  inflation:{ neg:'אינפלציה גבוהה מרחיקה הורדת ריבית', pos:'אינפלציה נמוכה מקרבת הורדת ריבית', neu:'משפיע על ציפיות הריבית' },
+  jobs:{ neg:'חולשה בתעסוקה מעלה חשש מהאטה', pos:'שוק עבודה חזק תומך בצריכה, אך מרחיק הורדת ריבית', neu:'משפיע על ציפיות הריבית והצריכה' },
+  tariff:{ neg:'מכסים מייקרים עלויות ופוגעים בחברות עם שרשרת אספקה עולמית', pos:'הקלה בסחר תומכת בשבבים ובתעשייה', neu:'סיכון בעיקר לשבבים, תעשייה וקמעונאות' },
+  filing:{ neg:'דגל אדום: עיכוב או חקירה פוגעים באמון המשקיעים', pos:'', neu:'כדאי לעקוב אם המסמך פורסם ומה נכתב בו' },
+  ai:{ neg:'לחץ על מניות ה-AI והשבבים, שמובילות את המדדים', pos:'תמיכה במניות ה-AI והשבבים, שמובילות את המדדים', neu:'משפיע על חברות ה-AI והשבבים ועל המדדים שהן מניעות' },
+  earn:{ neg:'הנחיה חלשה קדימה לוחצת על המניה, ולפעמים על הסקטור', pos:'תוצאות והנחיה טובות תומכות במניה ובסקטור', neu:'מה שחשוב הוא ההנחיה קדימה' },
+  oil:{ neg:'ירידת מחירי אנרגיה מקלה על אינפלציה אך פוגעת בחברות הנפט', pos:'עליית נפט מייקרת את הכלכלה ותומכת במניות אנרגיה', neu:'משפיע על אינפלציה ועל מניות אנרגיה' },
+  yield:{ neg:'', pos:'', neu:'תשואות גבוהות מכבידות על הערכות שווי, ירידה מקלה' },
+  bank:{ neg:'פגיעה ביציבות פיננסית משפיעה על כל השוק', pos:'', neu:'משקף את מצב האשראי והכלכלה' },
+  geo:{ neg:'אי ודאות מעלה תנודתיות', pos:'', neu:'משפיע לפי הקשר: אנרגיה, סחר או שבבים' },
+  deal:{ neg:'', pos:'', neu:'משפיע בעיקר על מניית החברה הנרכשת' },
+  mkt:{ neg:'מניות בלחץ היום. כדאי לבדוק אם אתה מחזיק', pos:'מניות בתנועה חיובית חריגה היום', neu:'מניות בתנועה חריגה היום. כדאי לבדוק אם אתה מחזיק' },
+  hack:{ neg:'פוגע באמון בפרוטוקול או בבורסה שנפגעו', pos:'', neu:'כדאי לבדוק אם הכסף שלך שם' },
+  etf:{ neg:'יציאות כספים מקרנות סל = לחץ', pos:'כניסות כספים מוסדיים = תמיכה', neu:'משקף ביקוש מוסדי' },
+  reg:{ neg:'הגבלות מגדילות סיכון', pos:'בהירות רגולטורית מקלה על כסף מוסדי', neu:'משפיע על אי הוודאות בענף' },
+  stable:{ neg:'', pos:'', neu:'סטייבלקוינס הם הנזילות של השוק' },
+  exch:{ neg:'', pos:'', neu:'משפיע על נזילות ונגישות' },
+  treasury:{ neg:'', pos:'', neu:'אימוץ מרחיב ביקוש לטווח ארוך' },
+  macro:{ neg:'', pos:'', neu:'קריפטו מגיב לריבית, לדולר ולמניות טכנולוגיה' },
+  defi:{ neg:'', pos:'', neu:'השפעה עקיפה ואיטית על המחיר' },
+  price:{ neg:'פירוק פוזיציות ממונפות מגדיל את התנודה', pos:'', neu:'מתאר מה שקרה, לא מה שיקרה' },
+  general:{ neg:'', pos:'', neu:'' },
+};
+const TK_RE = /\(([A-Z]{1,5})\)|\$([A-Z]{1,5})\b/g;
+function extras(title, key, tone) {
+  const tk = [], secs = new Set();
+  for (const [re, t, sec] of CO) if (re.test(title)) { if (t && !tk.includes(t)) tk.push(t); if (sec) secs.add(sec); }
+  let m; while ((m = TK_RE.exec(title))) { const t = m[1] || m[2]; if (t && !tk.includes(t)) tk.push(t) } TK_RE.lastIndex = 0;
+  const pct = (title.match(/(\d{1,3}(?:\.\d+)?)\s?%/) || [])[1];
+  const verb = pct ? ((tone === 'neg' ? 'ירידה' : tone === 'pos' ? 'עלייה' : 'תנועה') + ' של ' + pct + '%') : '';
+  const sectors = tk.length && secs.size ? [...secs].slice(0, 2).join(', ') : (SEC[key] || [...secs].join(', ') || '');
+  const short = (SHORT[key] || SHORT.general); const why = short[tone] || short.neu || '';
+  return { tk: tk.slice(0, 4), sectors, verb, why };
+}
+
 export function classify(item, kind) {
   const text = `${item.title || ''} ${item.desc || ''}`.slice(0, 600), t = item.title || '';
   const rule = (kind === 'crypto' ? CRYPTO : MARKET).find(r => r[2].test(t)) || (kind === 'crypto' ? CRYPTO : MARKET).find(r => r[2].test(text));
   const [key, topic, , meaning] = rule || FALLBACK[kind];
   const neg = NEG.test(t), pos = POS.test(t), tone = neg && !pos ? 'neg' : pos && !neg ? 'pos' : 'neu';
-  return { key, topic, tone, meaning };
+  return { key, topic, tone, meaning, ...extras(t, key, tone) };
 }
 
 // בניית רשימה: טריות, בלי כפילויות, מגבלה למקור אחד כדי שלא יציף, ממוין מהחדש לישן
