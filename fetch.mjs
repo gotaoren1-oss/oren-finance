@@ -1,7 +1,7 @@
 // Oren Finance · צינור הנתונים
 // איסוף כתמונת מצב אחת ← סינון מידע ישן ← שער איכות ← ניתוח טכני (2 מודלים) ← ניתוח בעברית ← בקרה ← שמירה
 // כלל ברזל: או שמתפרסמת תמונת מצב חדשה ושלמה, או שנשארת הקודמת כמות שהיא. אין ערבוב ישן עם חדש.
-import { CRYPTO_FEEDS, buildHeadlines } from './headlines.mjs';
+import { CRYPTO_FEEDS, buildHeadlines, translateHeadlines } from './headlines.mjs';
 import { buildCalendar } from './mktcal.mjs';
 import { collectCrisis } from './crisis.mjs';
 import { botSlim } from './botslim.mjs';
@@ -148,6 +148,7 @@ step('בקרה', `${ctrl.open.length ? 'עסקת מעקב פעילה: ' + op.tic
 const cryptoRaw = (await Promise.all(CRYPTO_FEEDS.map(([n, u]) => rss(n, u, 'news', 20)))).flat(), isCT = i => /Cointelegraph/.test(i.src);
 const keepOld = (k) => (old.headlines?.[k] || []).filter(h => (T0 - new Date(h.date)) / 36e5 <= 48);
 const hMkt = buildHeadlines(news.filter(i => !isCT(i)), 'market'), hCry = buildHeadlines([...cryptoRaw, ...news.filter(isCT)], 'crypto');
+await translateHeadlines(hMkt, old.headlines?.market, get); await translateHeadlines(hCry, old.headlines?.crypto, get);
 const headlines = { at: ISO, market: hMkt.length ? hMkt : keepOld('market'), crypto: hCry.length ? hCry : keepOld('crypto') };
 HL('כותרות שוק וקריפטו', headlines.market.length > 0 && headlines.crypto.length > 0, `${headlines.market.length} שוק · ${headlines.crypto.length} קריפטו`);
 // שער דולר-שקל לתיק האישי: אם נכשל, נשמר הקודם

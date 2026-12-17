@@ -113,3 +113,18 @@ export function buildHeadlines(items, kind, { maxAgeH = 24, perSrc = 4, max = 12
   }
   return out;
 }
+
+// תרגום כותרת לעברית ("מה קרה"): שירות תרגום חינמי ללא מפתח. אם נכשל, השדה לא נוצר והתצוגה חוזרת לכותרת המקור.
+// תרגום מכונה ולכן עלול להיות לא מדויק. כותרות שכבר תורגמו נלקחות מהריצה הקודמת (לפי כתובת), כדי לא להעמיס.
+export async function translateHeadlines(list, oldList, get) {
+  const cache = new Map((oldList || []).filter(h => h.he && h.url).map(h => [h.url, h.he]));
+  for (const h of list) {
+    if (cache.has(h.url)) { h.he = cache.get(h.url); continue; }
+    try {
+      const raw = await get('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=iw&dt=t&q=' + encodeURIComponent(h.title));
+      const j = JSON.parse(raw), he = (j[0] || []).map(x => x[0]).join('').replace(/\s+/g, ' ').trim();
+      if (he && /[\u0590-\u05FF]/.test(he)) h.he = he.slice(0, 220);
+    } catch { }
+  }
+  return list;
+}
