@@ -26,6 +26,8 @@ export const etNow = d => parts(d || new Date(), 'America/New_York');
 const addDays = (ds, n) => new Date(new Date(ds + 'T12:00:00Z').getTime() + n * 864e5).toISOString().slice(0, 10);
 export function tradingDay(d, ds) { const w = new Date(ds + 'T12:00:00Z').getUTCDay(); return w > 0 && w < 6 && !(d.calendar?.holidays || []).includes(ds) }
 const nextTrading = (d, ds) => { let x = addDays(ds, 1); for (let i = 0; i < 8 && !tradingDay(d, x); i++)x = addDays(x, 1); return x };
+const em = x => x == null || isNaN(x) ? '⚪' : x > 0.05 ? '🟢' : x < -0.05 ? '🔴' : '⚪';
+const pc = x => x == null || isNaN(x) ? '' : (x > 0 ? '+' : '') + (+x).toFixed(1) + '%';
 const HEDAY = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
 const dayOf = ds => /^\d{4}-\d{2}-\d{2}/.test(String(ds || '')) ? HEDAY[new Date(String(ds).slice(0, 10) + 'T12:00:00Z').getUTCDay()] : '';
 const dm = ds => /^\d{4}-\d{2}-\d{2}/.test(String(ds || '')) ? String(ds).slice(8, 10) + '/' + String(ds).slice(5, 7) : '';
@@ -56,11 +58,18 @@ export function asOfLine(d) {
   const a = sd ? `מניות: נתון אחרון ${dayOf(sd)} ${dm(sd)}` : '', b = up ? `עודכן ${hhmm(up.mins)}` : '';
   return '<i>🕒 ' + [a, 'קריפטו: 24 שעות', b].filter(Boolean).join(' · ') + '</i>';
 }
+export function fRiskLine(d, skipVix = false) {
+  const vx = d.signals?.['^VIX'], c = d.crisis, P = [];
+  if (!skipVix && vx && vx.price != null) P.push(`VIX ${n1(vx.price)} (${vixLabel(+vx.price)})`);
+  if (c && c.score != null) P.push(`משבר ${c.score}/100 (${esc(c.label)})`);
+  return P.length ? '😨 ' + P.join(' · ') : '';
+}
 export function fMarket(d) {
-  const S = d.signals || {}, c = conditions(d), st = d.analysis?.brief?.stance, mo = d.analysis?.mood, L = [`<b>${c.head}</b>`];
-  c.reasons.forEach(r => L.push('• ' + esc(r)));
-  if (st) L.push(`<b>מצב השוק:</b> ${esc(st.label)}${mo ? ` · מצב רוח בחדשות: ${esc(mo.label)} (${mo.score})` : ''}`);
-  const row = [['SPY', 'S&P 500'], ['QQQ', 'נאסד"ק 100'], ['BTC-USD', 'BTC (24ש׳)']].map(([k, n]) => S[k] ? `${n} ${sg(S[k].chg)}` : '').filter(Boolean).join(' · '); if (row) L.push(row);
+  const S = d.signals || {}, c = conditions(d), st = d.analysis?.brief?.stance, L = [`<b>${c.head}</b>`];
+  c.reasons.slice(0, 3).forEach(r => L.push('• ' + esc(r)));
+  const row = [['SPY', 'S&P 500'], ['QQQ', 'נאסד"ק'], ['BTC-USD', 'BTC']].map(([k, n]) => S[k] ? `${em(S[k].chg)} ${n} ${pc(S[k].chg)}` : '').filter(Boolean).join(' · '); if (row) L.push(row);
+  const rl = fRiskLine(d, c.reasons.some(r => /^VIX/.test(r))); if (rl) L.push(rl);
+  if (st) L.push(`מצב השוק: ${esc(st.label)}`);
   L.push(asOfLine(d));
   return L.join('\n');
 }
@@ -139,25 +148,58 @@ export function holdFlags(d, t) {
   const er = (d.analysis?.earnings || []).find(e => e.ticker === t); if (er) F.push(`📅 דוח רבעוני ${er.date}`);
   return F;
 }
+export function holdStatus(d, r) {
+  const p = r.p?.price, s = d.signals?.[r.t], v = d.analysis?.brief?.verdict || {};
+  if (p == null) return '⚠ אין מחיר זמין כרגע';
+  if (r.stop && p <= r.stop) return '🚫 מתחת לסטופ שהגדרת';
+  if (r.stop && p <= r.stop * 1.02) return '⚠ קרוב לסטופ (פחות מ-2%)';
+  if (r.tgt && p >= r.tgt) return '🎯 הגיע ליעד שהגדרת';
+  if ((v.beware || []).some(x => x.ticker === r.t)) return '⚠ ברשימת "היזהר" לפי הכללים';
+  if ((d.events || []).some(e => e.ticker === r.t && e.tone === 'neg' && e.ageH != null && e.ageH <= 72)) return '⚠ יש אזהרה על החברה בימים האחרונים';
+  if (s?.checks?.above150 === false) return '⚠ מתחת ל-EMA 150: מגמה שלילית';
+  if (r.pl != null && r.pl <= -20 && !r.stop) return '⚠ הפסד עמוק ואין סטופ מוגדר';
+  if (s?.checks?.above150 === true) return '✅ מעל EMA 150: מגמה חיובית';
+  return 'ℹ️ אין מספיק נתונים טכניים';
+}
 export async function fPortfolio(d, env, cfg, f, opt = {}) {
   if (!(cfg.holdings || []).length) return 'עדיין לא הוגדרו מניות. הוסיפו בדף הבוט באתר:\n' + SITE + 'bot.html\nאו בפקודה: /hold NVDA 120.5';
   let rows = await holdingsRows(d, env, cfg, f); if (opt.sort) rows = rows.sort((a, b) => (b.p?.chg ?? -99) - (a.p?.chg ?? -99));
   const L = [`<b>${opt.title || '💼 התיק שלי'}</b>`];
   rows.forEach(r => {
-    const p = r.p?.price, dist = x => p && x ? ` (${sg((x / p - 1) * 100)} ממחיר)` : '';
-    L.push(`\n<b>${esc(r.t)}</b> ${r.p ? usd(p) : '⚠ אין מחיר זמין כרגע'}${r.p?.chg != null ? ` (${isCry(r.t) ? 'יממה' : 'נתון אחרון'} ${sg(r.p.chg)})` : ''}`);
-    const l2 = [r.px ? `קניתי ב-${usd(r.px)}${r.pl != null ? ` → <b>${sg(r.pl)}</b>` : ''}` : '', r.stop ? `סטופ ${usd(r.stop)}${dist(r.stop)}` : '', r.tgt ? `יעד ${usd(r.tgt)}${dist(r.tgt)}` : ''].filter(Boolean);
-    if (l2.length) L.push('   ' + l2.join(' · '));
-    if (!opt.brief) holdFlags(d, r.t).forEach(x => L.push('   ' + x));
+    const p = r.p?.price, away = x => p && x ? ` (${pc((x / p - 1) * 100)})` : '';
+    L.push(`\n${em(r.pl ?? r.p?.chg)} <b>${esc(r.t)}</b> ${p != null ? usd(p) : '—'}${r.p?.chg != null ? ` · ${isCry(r.t) ? 'יממה' : 'היום'} ${pc(r.p.chg)}` : ''}`);
+    if (!opt.brief) { const l2 = [r.pl != null ? `מהקנייה ${pc(r.pl)}` : '', r.stop ? `סטופ ${usd(r.stop)}${away(r.stop)}` : '', r.tgt ? `יעד ${usd(r.tgt)}${away(r.tgt)}` : ''].filter(Boolean); if (l2.length) L.push('   ' + l2.join(' · ')) }
+    else if (r.pl != null) L.push(`   מהקנייה ${pc(r.pl)}`);
+    L.push('   ' + holdStatus(d, r));
+    if (!opt.brief) holdFlags(d, r.t).filter(x => /^📅/.test(x)).slice(0, 1).forEach(x => L.push('   ' + x));
   });
   return L.join('\n');
 }
-export function fEarn(d, cfg) {
-  const E = d.analysis?.earnings || [], mine = new Set((cfg.holdings || []).map(h => h.t)), L = ['<b>📅 דוחות קרובים</b>'];
-  const m = E.filter(e => mine.has(e.ticker)), o = E.filter(e => !mine.has(e.ticker)).slice(0, 8);
-  if (m.length) { L.push('\n<b>בתיק שלך:</b>'); m.forEach(e => L.push(`• <b>${esc(e.ticker)}</b> ${e.date} · ${esc(short(e.note, 110))}`)) }
-  if (o.length) { L.push('\n<b>שאר השוק:</b>'); o.forEach(e => L.push(`• ${esc(e.ticker)} ${e.date}`)) }
-  return E.length ? L.join('\n') : 'אין דוחות קרובים ברשימה כרגע.';
+export function macroList(d, from, to) { return (d.macroCal || []).filter(e => e.date >= from && e.date <= to) }
+export function fMacroCal(d, days = 10, now = new Date()) {
+  const il = ilNow(now), ev = macroList(d, il.ds, addDays(il.ds, days)), L = ['<b>🗓 אירועי מאקרו אמריקאי</b>'];
+  if (!ev.length) return L[0] + `\nאין אירועים רשומים ב-${days} הימים הקרובים (המקור: לוח BLS והפד).`;
+  ev.forEach(e => L.push(`• ${dayOf(e.date)} ${dm(e.date)}${e.time ? ' ' + e.time + ' ET' : ''} · <b>${esc(e.name)}</b>${e.imp >= 3 ? ' ⭐' : ''}`));
+  return L.join('\n');
+}
+export function fUS(d, now = new Date()) {
+  const S = d.signals || {}, c = conditions(d), st = d.analysis?.brief?.stance, L = ['<b>🇺🇸 ניתוח שוק אמריקאי</b>', `<b>${c.head}</b>`];
+  c.reasons.slice(0, 3).forEach(r => L.push('• ' + esc(r)));
+  for (const [k, n] of [['SPY', 'S&P 500'], ['QQQ', 'נאסד"ק 100']]) { const x = S[k]; if (!x) continue; const t = x.checks?.above150 === true ? 'מעל EMA 150' : x.checks?.above150 === false ? 'מתחת ל-EMA 150' : ''; L.push(`\n${em(x.chg)} <b>${n}</b> ${pc(x.chg)}${t ? ' · ' + t : ''}${x.rsi != null ? ' · RSI ' + n1(x.rsi, 0) : ''}`); const lv = [x.e50 && 'EMA50 ' + usd(x.e50), x.e150 && 'EMA150 ' + usd(x.e150), x.e200 && 'EMA200 ' + usd(x.e200)].filter(Boolean); if (lv.length) L.push('   רמות תמיכה לפי ממוצעים: ' + lv.join(' · ')) }
+  const rl = fRiskLine(d); if (rl) L.push('\n' + rl);
+  if (st) L.push(`מצב השוק: ${esc(st.label)}`);
+  const sc = fSectors(d, false); if (sc) L.push('\n' + sc);
+  const il = ilNow(now), ev = macroList(d, il.ds, addDays(il.ds, 7));
+  L.push('\n<b>🗓 אירועי מאקרו ב-7 ימים</b>'); if (ev.length) ev.forEach(e => L.push(`• ${dayOf(e.date)} ${dm(e.date)} · ${esc(e.name)}${e.imp >= 3 ? ' ⭐' : ''}`)); else L.push('אין אירועים רשומים (הלוח נטען מ-BLS והפד).');
+  const m = (d.macro || []).slice(0, 4); if (m.length) { L.push('\n<b>נתוני מאקרו אחרונים</b>'); m.forEach(x => L.push(`• ${esc(x.name)}: ${esc(String(x.value ?? ''))}${x.status ? ' · ' + esc(x.status) : ''}`)) }
+  const e = earnLine(d, { holdings: [] }, il.ds, addDays(il.ds, 7), 'דוחות חברות השבוע'); if (e) L.push('\n' + e);
+  L.push(asOfLine(d)); return L.join('\n');
+}
+export function fEarn(d, cfg, now = new Date()) {
+  const il = ilNow(now), mine = new Set((cfg.holdings || []).map(h => h.t)), E = (d.analysis?.earnings || []).filter(e => e.date >= il.ds);
+  const x = earnLine(d, cfg, il.ds, addDays(il.ds, 14), 'דוחות ב-14 הימים הקרובים'), later = E.filter(e => mine.has(e.ticker) && e.date > addDays(il.ds, 14));
+  if (!x && !later.length) return 'אין דוחות קרובים ברשימה כרגע.';
+  return [x, later.length ? '\nבתיק שלך, בהמשך: ' + later.map(e => `<b>${esc(e.ticker)}</b> ${dm(e.date)}`).join(', ') : ''].filter(Boolean).join('\n');
 }
 export function earnLine(d, cfg, from, to, title) {
   const mine = new Set((cfg.holdings || []).map(h => h.t)), E = (d.analysis?.earnings || []).filter(e => e.date >= from && e.date <= to).sort((a, b) => a.date < b.date ? -1 : 1); if (!E.length) return '';
@@ -179,33 +221,33 @@ export async function fStock(d, env, t, f) {
 // ---------- הודעות מתוזמנות ----------
 const warnBlock = (d, short_ = true, title = '⚠ לשים לב') => { const dg = fDanger(d, short_); return /^לא זוהו/.test(dg) ? '' : `<b>${title}</b>\n${dg}` };
 export async function build(kind, d, env, cfg, f, now = new Date()) {
-  const il = ilNow(now), et = etNow(now), mine = new Set((cfg.holdings || []).map(h => h.t)), has = mine.size > 0, c = conditions(d), L = [];
-  const dayHe = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'][il.dow];
+  const il = ilNow(now), et = etNow(now), mine = new Set((cfg.holdings || []).map(h => h.t)), has = mine.size > 0, L = [];
+  const dayHe = HEDAY[il.dow], W = (short_ = true, t = '⚠ לשים לב') => { const w = warnBlock(d, short_, t); return w ? '\n' + w : '' };
+  const mac = (from, to, title) => { const ev = macroList(d, from, to); return ev.length ? `\n<b>🗓 ${title}</b>\n` + ev.map(e => `• ${dayOf(e.date)} ${dm(e.date)}${e.time ? ' ' + e.time : ''} · ${esc(e.name)}${e.imp >= 3 ? ' ⭐' : ''}`).join('\n') : '' };
   if (kind === 'morning') {
     const closed = !tradingDay(d, il.ds);
-    L.push(`<b>☀️ בוקר טוב · FALILO · יום ${dayHe}</b>${closed ? '\nשוק המניות האמריקאי סגור היום. הקריפטו פעיל.' : ''}`, fMarket(d)); { const w = warnBlock(d, false, '⚠ סכנות וחששות'); if (w) L.push('\n' + w) } L.push('\n' + fRisk(d));
-    const sc = fSectors(d); if (sc) L.push('\n' + sc); const nw = fNews(d, 6, mine); if (nw) L.push('\n' + nw); const cr = fCrypto(d); if (cr) L.push('\n' + cr);
-    L.push('\n' + fOpps(d));
-    if (has) { L.push('\n' + await fPortfolio(d, env, cfg, f)); }
-    const e7 = earnLine(d, cfg, il.ds, addDays(il.ds, 7), 'דוחות היום ובשבוע הקרוב'); if (e7) L.push('\n' + e7);
+    L.push(`<b>☀️ בוקר טוב · יום ${dayHe}</b>${closed ? '\nשוק המניות האמריקאי סגור היום. הקריפטו פעיל.' : ''}`, fMarket(d), W(true, '⚠ לשים לב'), mac(il.ds, addDays(il.ds, 3), 'מאקרו בימים הקרובים'));
+    if (has) L.push('\n' + await fPortfolio(d, env, cfg, f, { brief: true }));
+    const e7 = earnLine(d, cfg, il.ds, addDays(il.ds, 3), 'דוחות היום ובימים הקרובים'); if (e7) L.push('\n' + e7);
+    const sc = fSectors(d, false); if (sc) L.push('\n' + sc); const cr = fCrypto(d, false); if (cr) L.push('\n' + cr);
+    const op = topOpps(d, 5).map(r => r.ticker).join(', '); if (op) L.push(`\n🎯 בולטות לפי הכללים: ${esc(op)} (פירוט: /opps)`);
+    const nw = fNews(d, 3, mine); if (nw) L.push('\n' + nw);
     if (d.crisis?.score >= 40) L.push('\n' + fPension(d));
   } else if (kind === 'pre') {
-    L.push(`<b>🌅 טרום מסחר · פתיחה בעוד כשעה</b>`, fMarket(d)); { const w = warnBlock(d); if (w) L.push('\n' + w) } L.push(fRisk(d));
+    L.push(`<b>🌅 טרום מסחר · פתיחה בעוד כשעה</b>`, fMarket(d), W(), mac(et.ds, et.ds, 'מאקרו היום'));
     const e0 = earnLine(d, cfg, et.ds, et.ds, 'דוחות היום'); if (e0) L.push('\n' + e0);
-    if (has) L.push('\n' + await fPortfolio(d, env, cfg, f, { title: '💼 התיק לפני הפתיחה' }));
-    const nw = fNews(d, 4, mine); if (nw) L.push('\n' + nw);
+    if (has) L.push('\n' + await fPortfolio(d, env, cfg, f, { title: '💼 התיק לפני הפתיחה', brief: true }));
   } else if (kind === 'open') {
     L.push(`<b>🔔 פתיחת מסחר</b>`, fMarket(d));
     if (has) L.push('\n' + await fPortfolio(d, env, cfg, f, { title: '💼 התיק בפתיחה', brief: true, sort: true }));
-    const sc = fSectors(d, false); if (sc) L.push('\n' + sc);
   } else if (kind === 'close') {
-    L.push(`<b>🌙 סגירת מסחר · סיכום היום</b>`, fMarket(d)); { const w = warnBlock(d); if (w) L.push('\n' + w) } L.push(fRisk(d));
+    L.push(`<b>🌙 סגירת מסחר · סיכום היום</b>`, fMarket(d), W());
     if (has) L.push('\n' + await fPortfolio(d, env, cfg, f, { title: '💼 התיק בסגירה', sort: true }));
-    const sc = fSectors(d); if (sc) L.push('\n' + sc); const nx = nextTrading(d, et.ds), e1 = earnLine(d, cfg, et.ds, nx, 'דוחות הערב ומחר'); if (e1) L.push('\n' + e1);
-    const nw = fNews(d, 4, mine); if (nw) L.push('\n' + nw); const cr = fCrypto(d, false); if (cr) L.push('\n' + cr);
+    const sc = fSectors(d, false); if (sc) L.push('\n' + sc);
+    const nx = nextTrading(d, et.ds); L.push(mac(nx, nx, 'מאקרו מחר')); const e1 = earnLine(d, cfg, et.ds, nx, 'דוחות הערב ומחר'); if (e1) L.push('\n' + e1);
   } else if (kind === 'weekly') {
-    L.push(`<b>📆 מבט לשבוע הקרוב</b>`, fMarket(d)); { const w = warnBlock(d); if (w) L.push('\n' + w) } L.push(fRisk(d)); const e = earnLine(d, cfg, il.ds, addDays(il.ds, 7), 'דוחות בשבוע הקרוב'); if (e) L.push('\n' + e);
-    const sc = fSectors(d); if (sc) L.push('\n' + sc); const cr = fCrypto(d, false); if (cr) L.push('\n' + cr);
+    L.push(`<b>📆 מבט לשבוע הקרוב</b>`, fMarket(d), W(), mac(il.ds, addDays(il.ds, 7), 'אירועי מאקרו השבוע')); const e = earnLine(d, cfg, il.ds, addDays(il.ds, 7), 'דוחות בשבוע הקרוב'); if (e) L.push('\n' + e);
+    const sc = fSectors(d, false); if (sc) L.push('\n' + sc); const cr = fCrypto(d, false); if (cr) L.push('\n' + cr);
     if (has) L.push('\n' + await fPortfolio(d, env, cfg, f, { title: '💼 התיק', brief: true }));
   }
   L.push(stale(d)); return L.filter(Boolean).join('\n');
@@ -213,7 +255,7 @@ export async function build(kind, d, env, cfg, f, now = new Date()) {
 export const fDaily = (d, env, cfg, f) => build('morning', d, env, cfg, f);
 
 const HELP = `<b>פקודות</b>
-/menu תפריט · /market מצב שוק · /risk VIX ומשבר · /sectors סקטורים · /news חדשות · /crypto קריפטו
+/menu תפריט · /market מצב שוק · /us ניתוח שוק ארה"ב · /macro אירועי מאקרו (CPI, ריבית, תעסוקה) · /risk VIX ומשבר · /sectors סקטורים · /news חדשות · /crypto קריפטו
 /opps חמש בולטות · /danger סכנות · /portfolio התיק · /earn דוחות · /pension פנסיה וגמל
 כתבו סמל מניה (למשל NVDA) או /stock NVDA לכרטיס מנייה מלא
 /hold NVDA 120.5 · /hold NVDA 120.5 stop 110 tgt 150 · /unhold NVDA
@@ -222,8 +264,9 @@ const HELP = `<b>פקודות</b>
 /mute 2h השתקת הודעות לא דחופות · /unmute
 /daily on|off · /digest on|off (פתיחה, טרום וסגירה) · /riskpush on|off
 עריכה נוחה: ${SITE}bot.html`;
-const MENU = { inline_keyboard: [[{ text: '📊 מצב שוק', callback_data: 'm' }, { text: '😨 VIX ומשבר', callback_data: 'v' }], [{ text: '🎯 5 בולטות', callback_data: 'o' }, { text: '⚠ סכנות', callback_data: 'd' }], [{ text: '🏭 סקטורים', callback_data: 's' }, { text: '📰 חדשות', callback_data: 'w' }], [{ text: '₿ קריפטו', callback_data: 'c' }, { text: '💼 התיק שלי', callback_data: 'p' }], [{ text: '📅 דוחות', callback_data: 'e' }, { text: '🏦 פנסיה וגמל', callback_data: 'n' }], [{ text: '🔔 התראות', callback_data: 'a' }, { text: '❓ עזרה', callback_data: 'h' }]] };
-const CB = { m: '/market', v: '/risk', o: '/opps', d: '/danger', p: '/portfolio', e: '/earn', n: '/pension', a: '/alerts', s: '/sectors', w: '/news', c: '/crypto', h: '/help' };
+const B = (t, c) => ({ text: t, callback_data: c });
+const MENU = { inline_keyboard: [[B('💼 התיק שלי', 'p'), B('📊 מצב שוק', 'm')], [B('🇺🇸 ניתוח שוק ארה"ב', 'u'), B('🗓 אירועי מאקרו', 'k')], [B('📅 דוחות חברות', 'e'), B('⚠ סכנות', 'd')], [B('🏭 סקטורים', 's'), B('₿ קריפטו', 'c')], [B('🎯 5 בולטות', 'o'), B('📰 חדשות', 'w')], [B('🏦 פנסיה וגמל', 'n'), B('🔔 התראות', 'a')], [B('❓ עזרה', 'h')]] };
+const CB = { u: '/us', k: '/macro', m: '/market', v: '/risk', o: '/opps', d: '/danger', p: '/portfolio', e: '/earn', n: '/pension', a: '/alerts', s: '/sectors', w: '/news', c: '/crypto', h: '/help' };
 
 // ---------- אחסון ----------
 const loadCfg = async env => (await env.KV.get('cfg', 'json')) || { chat: null, holdings: [], alerts: [], daily: true, digests: true, riskPush: true };
@@ -263,7 +306,7 @@ export async function handleText(env, cfg, text, f, st = {}) {
   if (cmd === '/riskpush') return { t: onoff(a[0], 'riskPush', 'התראות סיכון'), save: true };
   if (cmd === '/mute') { const m = /^(\d+)(h|m)?$/i.exec(a[0] || ''); if (!m) return { t: 'שימוש: /mute 2h או /mute 30m' }; const ms = +m[1] * (m[2] && m[2].toLowerCase() === 'm' ? 60e3 : 36e5); return { t: `הודעות לא דחופות מושתקות עד ${new Date(Date.now() + ms).toLocaleTimeString('he-IL', { timeZone: 'Asia/Jerusalem', hour: '2-digit', minute: '2-digit' })}. התראות סיכון חמורות, stop ויעד והתראות המחיר שלך ימשיכו להישלח.`, mute: Date.now() + ms } }
   if (cmd === '/unmute') return { t: 'ההשתקה בוטלה.', mute: 0 };
-  const d = await getData(env, f), K = { '/market': () => fMarket(d) + stale(d), '/risk': () => fRisk(d), '/opps': () => fOpps(d), '/danger': () => fDanger(d), '/pension': () => fPension(d), '/earn': () => fEarn(d, cfg), '/sectors': () => fSectors(d) || 'אין נתוני סקטורים כרגע.', '/news': () => fNews(d, 8, new Set((cfg.holdings || []).map(h => h.t))) || 'אין חדשות כרגע.', '/crypto': () => fCrypto(d) || 'אין נתוני קריפטו כרגע.' };
+  const d = await getData(env, f), K = { '/market': () => fMarket(d) + stale(d), '/us': () => fUS(d), '/macro': () => fMacroCal(d, 14), '/risk': () => fRisk(d), '/opps': () => fOpps(d), '/danger': () => fDanger(d), '/pension': () => fPension(d), '/earn': () => fEarn(d, cfg), '/sectors': () => fSectors(d) || 'אין נתוני סקטורים כרגע.', '/news': () => fNews(d, 8, new Set((cfg.holdings || []).map(h => h.t))) || 'אין חדשות כרגע.', '/crypto': () => fCrypto(d) || 'אין נתוני קריפטו כרגע.' };
   if (cmd === '/portfolio') return { t: await fPortfolio(d, env, cfg, f) + stale(d), kb: MENU };
   if (cmd === '/week') return { t: await build('weekly', d, env, cfg, f), kb: MENU };
   if (cmd === '/stock') { const t = sym(a[0]); if (!t) return { t: 'שימוש: /stock NVDA' }; return { t: await fStock(d, env, t, f), kb: MENU } }
