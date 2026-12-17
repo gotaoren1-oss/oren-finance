@@ -13,7 +13,7 @@ const CRYPTO_ALIAS = new Set(['BTC', 'ETH', 'SOL', 'XRP', 'ADA', 'DOGE', 'LTC', 
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const n1 = (x, d = 1) => x == null || isNaN(x) ? '?' : (+x).toFixed(d);
-const sg = x => x == null || isNaN(x) ? '' : (x > 0 ? '+' : '') + (+x).toFixed(2) + '%';
+const sg = x => x == null || isNaN(x) ? '' : LR((x > 0 ? '+' : '') + (+x).toFixed(2) + '%');
 const usd = x => x == null ? '?' : (+x >= 1000 ? '$' + Math.round(+x).toLocaleString('en-US') : '$' + (+x).toFixed(2));
 const toMin = hm => { const [h, m] = hm.split(':').map(Number); return h * 60 + m };
 const isCry = t => /-USD$/.test(t);
@@ -27,7 +27,8 @@ const addDays = (ds, n) => new Date(new Date(ds + 'T12:00:00Z').getTime() + n * 
 export function tradingDay(d, ds) { const w = new Date(ds + 'T12:00:00Z').getUTCDay(); return w > 0 && w < 6 && !(d.calendar?.holidays || []).includes(ds) }
 const nextTrading = (d, ds) => { let x = addDays(ds, 1); for (let i = 0; i < 8 && !tradingDay(d, x); i++)x = addDays(x, 1); return x };
 const em = x => x == null || isNaN(x) ? '⚪' : x > 0.05 ? '🟢' : x < -0.05 ? '🔴' : '⚪';
-const pc = x => x == null || isNaN(x) ? '' : (x > 0 ? '+' : '') + (+x).toFixed(1) + '%';
+const LR = s => '\u200E' + s + '\u200E';
+const pc = x => x == null || isNaN(x) ? '' : LR((x > 0 ? '+' : '') + (+x).toFixed(1) + '%');
 const HEDAY = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
 const dayOf = ds => /^\d{4}-\d{2}-\d{2}/.test(String(ds || '')) ? HEDAY[new Date(String(ds).slice(0, 10) + 'T12:00:00Z').getUTCDay()] : '';
 const dm = ds => /^\d{4}-\d{2}-\d{2}/.test(String(ds || '')) ? String(ds).slice(8, 10) + '/' + String(ds).slice(5, 7) : '';
@@ -87,17 +88,28 @@ export function fSectors(d, withThemes = true) {
   if (withThemes) { const th = (d.analysis?.themes || []).slice(0, 4); if (th.length) L.push('נושאים בחדשות: ' + th.map(t => `${esc(t.topic)}${t.sentiment ? ' (' + esc(t.sentiment) + ')' : ''}`).join(' · ')) }
   return L.join('\n');
 }
-export function fNews(d, n = 6, mineSet) {
-  const H = (d.headlines?.market || []).filter(h => h.title), L = [`<b>📰 חדשות מרכזיות</b>`];
-  const pri = mineSet ? H.filter(h => [...mineSet].some(t => new RegExp('\\b' + t.replace(/[.\-]/g, '\\$&') + '\\b').test(h.title))) : [];
-  [...new Set([...pri, ...H])].slice(0, n).forEach(h => L.push(`• ${link(h.url, short(h.title))} <i>(${esc(h.src)}${h.topic && h.topic !== 'חדשות שוק' ? ' · ' + esc(h.topic) : ''})</i>`));
-  return L.length > 1 ? L.join('\n') : '';
+export function hlLine(h) {
+  const e = h.tone === 'neg' ? '🔴' : h.tone === 'pos' ? '🟢' : '⚪';
+  const who = (h.tk || []).length ? h.tk.join(', ') : '';
+  const a = [esc(h.topic || ''), h.verb ? esc(h.verb) : ''].filter(Boolean).join(' · ');
+  const L = [`${e} <b>${a}</b>${who ? ' · ' + esc(who) : ''}`];
+  if (h.sectors) L.push(`   נוגע: ${esc(h.sectors)}`);
+  if (h.why) L.push(`   משמעות: ${esc(h.why)}`);
+  return L.join('\n');
+}
+export function fNews(d, n = 5, mineSet) {
+  const H = (d.headlines?.market || []).filter(h => h.title && h.key !== 'general'), L = [`<b>📰 חדשות שוק – תקציר</b>`];
+  const hit = h => mineSet && (h.tk || []).some(t => mineSet.has(t));
+  const pri = H.filter(hit);
+  const seen = new Set(); let c = 0;
+  for (const h of [...pri, ...H]) { const k = h.key + (h.tk || []).join(); if (seen.has(k)) continue; seen.add(k); L.push((hit(h) ? '⭐ בתיק שלך\n' : '') + hlLine(h)); if (++c >= n) break }
+  return c ? L.join('\n\n') : '';
 }
 export function fCrypto(d, withNews = true) {
   const C = d.crypto?.coins || [], L = ['<b>₿ קריפטו (פעיל גם בסופ"ש)</b>'];
   C.slice(0, 4).forEach(c => L.push(`${esc(c.sym)} ${usd(c.price)} · יממה ${sg(c.ch24)} · שבוע ${sg(c.ch7)}`));
   const f = d.crypto?.fng; if (f) L.push(`פחד וחמדנות: ${f.value} (${esc(f.label)})`);
-  if (withNews) (d.headlines?.crypto || []).slice(0, 3).forEach(h => L.push(`• ${link(h.url, short(h.title))} <i>(${esc(h.src)})</i>`));
+  if (withNews) (d.headlines?.crypto || []).filter(h => h.key !== 'general').slice(0, 2).forEach(h => L.push('\n' + hlLine(h)));
   return C.length ? L.join('\n') : '';
 }
 export function topOpps(d, n = 5) { const v = d.analysis?.brief?.verdict || {}, by = (a, b) => (b.combined || 0) - (a.combined || 0); return [...[...(v.buy || [])].sort(by).map(r => ({ ...r, grp: 'buy' })), ...[...(v.wait || [])].sort(by).map(r => ({ ...r, grp: 'wait' }))].slice(0, n) }
@@ -105,7 +117,7 @@ export function fOpps(d) {
   const o = topOpps(d, 5), c = conditions(d);
   if (!o.length) return 'אין כרגע מניות שעוברות את הכללים. זה מצב לגיטימי, לא חייבים להיות בשוק.';
   const L = ['<b>🎯 חמש מניות בולטות לפי הכללים</b>' + (c.lv ? `\n${c.head}: ייתכן שהזמן לא מתאים לכניסות חדשות.` : '')];
-  o.forEach((r, i) => L.push(`\n${i + 1}. <b>${esc(r.ticker)}</b> ${usd(r.price)} · ${r.grp === 'buy' ? 'מקורות מסכימים' : 'עדיף להמתין'}${r.target ? ` · יעד אנליסטים ${usd(r.target)} (${r.upside > 0 ? '+' : ''}${r.upside}%)` : ''}${r.support ? ` · תמיכה ${usd(r.support)}` : ''}${r.rsi != null ? ` · RSI ${n1(r.rsi, 0)}` : ''}\n   ${esc(r.grp === 'wait' && r.why ? r.why : (r.pro || [])[0] || '')}${(r.con || [])[0] ? '\n   ⚠ ' + esc(r.con[0]) : ''}`));
+  o.forEach((r, i) => L.push(`\n${i + 1}. <b>${esc(r.ticker)}</b> ${usd(r.price)} · ${r.grp === 'buy' ? 'מקורות מסכימים' : 'עדיף להמתין'}${r.target ? ` · יעד אנליסטים ${usd(r.target)} (${pc(r.upside)})` : ''}${r.support ? ` · תמיכה ${usd(r.support)}` : ''}${r.rsi != null ? ` · RSI ${n1(r.rsi, 0)}` : ''}\n   ${esc(r.grp === 'wait' && r.why ? r.why : (r.pro || [])[0] || '')}${(r.con || [])[0] ? '\n   ⚠ ' + esc(r.con[0]) : ''}`));
   L.push('\n' + NOTE); return L.join('\n');
 }
 export function fDanger(d, short_ = false) {
@@ -214,7 +226,7 @@ export async function fStock(d, env, t, f) {
   if (row) { if (row.target) L.push(`יעד אנליסטים ${usd(row.target)} (${row.upside > 0 ? '+' : ''}${row.upside}%)${row.support ? ' · תמיכה ' + usd(row.support) : ''}`); (row.pro || []).slice(0, 2).forEach(x => L.push('✔ ' + esc(short(x, 120)))); (row.con || []).slice(0, 2).forEach(x => L.push('⚠ ' + esc(short(x, 120)))) }
   (d.events || []).filter(e => e.ticker === t).slice(0, 3).forEach(e => L.push(`${e.tone === 'neg' ? '⚠' : e.tone === 'pos' ? '✔' : '•'} <b>${esc(e.kindHe)}</b>: ${link(e.links?.[0]?.url, short(e.links?.[0]?.title, 90))}`));
   const er = (d.analysis?.earnings || []).find(e => e.ticker === t); if (er) L.push(`📅 דוח רבעוני ${er.date}`);
-  const re = new RegExp('(\\$' + t.replace(/[.\-]/g, '\\$&') + '\\b|\\b' + t.replace(/[.\-]/g, '\\$&') + '\\b)'), nw = (d.news || []).filter(n => re.test(n.title)).slice(0, 3); if (nw.length) { L.push('<b>חדשות:</b>'); nw.forEach(n => L.push(`• ${link(n.url, short(n.title))} <i>(${esc(n.src)})</i>`)) }
+  const re = new RegExp('(\\$' + t.replace(/[.\-]/g, '\\$&') + '\\b|\\b' + t.replace(/[.\-]/g, '\\$&') + '\\b)'), nw = (d.news || []).filter(n => re.test(n.title)).slice(0, 3); if (nw.length) { L.push('<b>חדשות:</b>'); nw.forEach(n => L.push(`• ${esc(short(n.title))} <i>(${esc(n.src)})</i>`)) }
   L.push('\n' + NOTE); return L.join('\n');
 }
 
