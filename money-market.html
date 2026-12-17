@@ -1,0 +1,90 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="favicon-32.png" type="image/png"><title>FALILO · קרן כספית: ריבית דריבית, משיכות ומס</title><link rel="stylesheet" href="fin.css"><script src="mm-core.js"></script>
+<style>
+.hero{background:linear-gradient(135deg,#123d25,#0a2314);border:1px solid #2a6a45;border-radius:22px;padding:18px;margin-bottom:14px}
+.hero h2{margin:0 0 4px;font-size:15px;color:var(--mut);font-weight:600}.hero .big{font-size:34px;font-weight:800;direction:ltr;text-align:right}.hero .row{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px}.hero .row div{font-size:12.5px;color:var(--mut)}.hero .row b{display:block;font-size:17px;color:var(--ink);direction:ltr;text-align:right}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}.sg>div{border:1px solid var(--line);border-radius:16px;padding:13px 14px;background:#ffffff06}.sg b{display:block;font-size:14px;color:var(--gold);margin-bottom:5px}.sg p{margin:3px 0;font-size:13px;line-height:1.7}.sg .v{font-size:20px;font-weight:800;direction:ltr;text-align:right;color:var(--ink)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1;min-width:110px}.seg .tab{padding:8px 10px;font-size:13px}
+.warn{background:#ff7a6e18;border:1px solid #ff7a6e66;color:#ffb3aa;border-radius:12px;padding:9px 13px;font-size:13px;margin:10px 0}
+details>summary{cursor:pointer;font-weight:700;padding:6px 0}table input{padding:5px 7px;font-size:13px;min-width:70px}
+.bars{display:flex;align-items:flex-end;gap:4px;height:90px;margin-top:8px;direction:ltr}.bars i{flex:1;background:linear-gradient(180deg,var(--gold),#7a5f1f);border-radius:5px 5px 0 0;position:relative;min-height:2px}.bars i span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font:600 9px Inter,Arial;color:var(--mut);white-space:nowrap}.bl{display:flex;gap:4px;direction:ltr}.bl span{flex:1;text-align:center;font:600 9.5px Inter,Arial;color:var(--mut)}
+</style></head><body><div class="w">
+<a class="home" href="index.html">‹ חזרה לדף הראשי</a>
+<div class="top"><div class="logo">F</div><div><h1>קרן כספית: ריבית דריבית, משיכות ומס</h1><div class="sub">כמה יצטבר, כמה אפשר למשוך כל שנה, וכמה מס ישולם בפועל</div></div></div>
+<div class="note">כלי חישוב ולימוד בלבד, לא ייעוץ מס או השקעות. התשואה, האינפלציה ודמי הניהול הם הנחות שאת/ה קובע/ת, לא תחזית. המס מחושב לפי כללי הפקודה לקרן נאמנות פטורה (25% על הרווח הריאלי), והבנק עשוי לחשב בהבדלים קלים. מומלץ לאמת מול הבנק או רואה חשבון לפני החלטה.</div>
+
+<div class="card"><h2>⚙️ נתוני ההשקעה</h2>
+<div class="fg">
+<div><label>סכום התחלתי (₪)</label><input id="P" type="number" min="0" step="1000" inputmode="decimal"></div>
+<div><label>מספר שנים</label><input id="years" type="number" min="1" max="40" step="1" inputmode="numeric"></div>
+<div><label>תשואה שנתית ברוטו (%)</label><input id="ret" type="number" step="0.1" inputmode="decimal"></div>
+<div><label>דמי ניהול שנתיים (%)</label><input id="fee" type="number" step="0.01" min="0" inputmode="decimal"></div>
+<div><label>אינפלציה שנתית משוערת (%)</label><input id="infl" type="number" step="0.1" inputmode="decimal"></div>
+<div><label>שיעור מס רווח הון (%)</label><input id="rate" type="number" step="1" min="0" max="60" inputmode="decimal"></div>
+</div>
+<div class="hint">התשואה היא הנחה. אפשר גם להגדיר תשואה שונה לכל שנה בטבלה למטה. דמי הניהול יורדים מהיתרה מדי שנה.</div>
+<div class="fg" style="margin-top:12px">
+<div><label>בסיס חישוב המס</label><select id="real"><option value="1">ריאלי: אחרי ניכוי האינפלציה (לפי החוק)</option><option value="0">נומינלי: על כל הרווח (שמרני)</option></select></div>
+<div><label>מס יסף (אומדן)</label><select id="surtax"><option value="0">לא רלוונטי</option><option value="1">לחשב מס יסף</option></select></div>
+<div id="othBox" style="display:none"><label>הכנסה חייבת אחרת בשנה (₪)</label><input id="other" type="number" min="0" step="1000" inputmode="decimal"></div>
+</div>
+<div class="hint">מס יסף חל על הכנסה חייבת מעל כ-721,560 ₪ בשנה: 3%, ועוד 2% על החלק ההוני שמעל הסף. רלוונטי בעיקר לסכומים גדולים מאוד.</div>
+</div>
+
+<div class="card"><h2>💸 תוכנית משיכה</h2>
+<div class="seg" id="modeSeg"><button class="tab" data-m="net">סכום נטו קבוע לשנה</button><button class="tab" data-m="gross">סכום ברוטו קבוע לשנה</button></div>
+<div class="fg" style="margin-top:12px">
+<div><label id="amtL">כמה אני רוצה לקבל נטו כל שנה (₪)</label><input id="amt" type="number" min="0" step="500" inputmode="decimal"></div>
+<div><label>להתחיל במשיכה משנה מספר</label><input id="from" type="number" min="1" step="1" inputmode="numeric"></div>
+</div>
+<div class="hint">המשיכה מתבצעת בסוף כל שנה, אחרי הוספת הרווח. הכנס 0 אם אין משיכה. במצב נטו, האתר מחשב כמה צריך למשוך ברוטו כדי שיישאר לך הסכום שביקשת אחרי המס.</div>
+<details style="margin-top:10px"><summary>התאמה לפי שנה (תשואה ומשיכה שונות לכל שנה)</summary><div style="overflow:auto"><table id="ovT"></table></div><div class="hint">שדה ריק = לפי ההגדרות הכלליות. בעמודת המשיכה: הסכום באותו סוג (נטו/ברוטו) שבחרת למעלה, ו-0 = בלי משיכה באותה שנה.</div><button class="btn" id="clr" style="margin-top:6px">נקה התאמות</button></details>
+</div>
+
+<div id="out"></div>
+<div class="card"><h2>📘 איך המס מחושב (לפי החוק)</h2>
+<p style="font-size:13.5px;line-height:1.85;margin:0">קרן כספית היא בדרך כלל קרן נאמנות פטורה: הקרן עצמה לא משלמת מס על מה שהיא צוברת, והמס נוצר רק כשאת/ה <b>פודה</b> יחידות, בשיעור 25% על הרווח <b>הריאלי</b>.<br>
+רווח ריאלי = רווח נומינלי פחות "הסכום האינפלציוני", שהוא העלות של היחידות שנמכרו כפול עליית המדד מיום הקנייה. החלק האינפלציוני פטור ממס.<br>
+המס חל רק על החלק היחסי של הרווח בתוך הסכום שנמשך. אם 20% מהיתרה הם רווח, כל משיכה כוללת כ-20% רווח (בניכוי האינפלציה), וגם אותו המס יחול עליה.<br>
+המס מנוכה מתמורת הפדיון, ולכן מה שנשאר בקרן אחרי משיכה הוא היתרה פחות הסכום ברוטו שנמשך.<br>
+<span class="m">החישוב מניח קנייה אחת בתחילת התקופה ומדד מצטבר לפי האינפלציה שהזנת. בפועל הבנק משתמש במדד בפועל ובשיטת חישוב העלות שלו, ולכן יתכנו הפרשים קטנים. אין כאן התחשבות בקיזוז הפסדים או בהכנסות אחרות, למעט מס יסף כשבחרת בו.</span></p></div>
+</div>
+<script>
+const $=id=>document.getElementById(id),nf=(x,d=0)=>(+x).toLocaleString('he-IL',{maximumFractionDigits:d,minimumFractionDigits:d}),M=x=>(x<0?'-':'')+'₪'+nf(Math.abs(x)<.5?0:Math.abs(x)),pc=x=>nf(x*100,1)+'%';
+const K='falilo_mm_v1',DEF={P:100000,years:10,ret:4,fee:0.1,infl:2.5,rate:25,real:1,surtax:0,other:0,mode:'net',amt:0,from:1,yields:{},wd:{}};
+let S;try{S={...DEF,...JSON.parse(localStorage.getItem(K)||'{}')}}catch{S={...DEF}}S.yields=S.yields||{};S.wd=S.wd||{};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch{}};
+const num=(id,d)=>{const v=parseFloat($(id).value);return isFinite(v)?v:d};
+function read(){S.P=Math.max(0,num('P',0));S.years=Math.min(40,Math.max(1,Math.round(num('years',10))));S.ret=num('ret',0);S.fee=Math.max(0,num('fee',0));S.infl=num('infl',0);S.rate=Math.min(60,Math.max(0,num('rate',25)));S.real=+$('real').value;S.surtax=+$('surtax').value;S.other=Math.max(0,num('other',0));S.amt=Math.max(0,num('amt',0));S.from=Math.max(1,Math.round(num('from',1)))}
+function fill(){for(const k of['P','years','ret','fee','infl','rate','other','amt','from'])$(k).value=S[k];$('real').value=S.real;$('surtax').value=S.surtax}
+function opts(){return{P:S.P,years:S.years,ret:S.ret,fee:S.fee,infl:S.infl,rate:S.rate,real:!!S.real,surtax:!!S.surtax,other:S.other,yields:S.yields,wd:S.wd,plan:{mode:S.mode,amt:S.amt,from:S.from}}}
+function ovTable(){let h='<tr><th>שנה</th><th>תשואה ברוטו (%)</th><th>משיכה ('+(S.mode==='net'?'נטו':'ברוטו')+')</th></tr>';for(let t=1;t<=S.years;t++)h+=`<tr><td>${t}</td><td><input data-k="y" data-t="${t}" type="number" step="0.1" placeholder="${S.ret}" value="${S.yields[t]??''}"></td><td><input data-k="w" data-t="${t}" type="number" min="0" step="500" placeholder="${t>=S.from?S.amt:0}" value="${S.wd[t]??''}"></td></tr>`;$('ovT').innerHTML=h;$('ovT').querySelectorAll('input').forEach(i=>i.oninput=()=>{const t=i.dataset.t,v=i.value===''?undefined:+i.value,m=i.dataset.k==='y'?S.yields:S.wd;if(v===undefined)delete m[t];else m[t]=v;save();run(true)})}
+function chart(a,b,w=640,h=230){const n=a.length,pad=44,mx=Math.max(...a,...b)*1.05||1,X=i=>pad+(w-pad-10)*i/(n-1||1),Y=v=>h-26-(h-40)*v/mx,pl=(arr)=>arr.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ');let g='';for(let k=0;k<=4;k++){const v=mx*k/4,y=Y(v);g+=`<line x1="${pad}" x2="${w-10}" y1="${y}" y2="${y}" stroke="#ffffff14"/><text x="${pad-6}" y="${y+3}" text-anchor="end">${nf(v/1000)}K</text>`}const step=Math.max(1,Math.ceil(n/10));for(let i=0;i<n;i+=step)g+=`<text x="${X(i)}" y="${h-8}" text-anchor="middle">${i}</text>`;return`<svg class="chart" viewBox="0 0 ${w} ${h}">${g}<polyline fill="none" stroke="#7a8f84" stroke-width="2" stroke-dasharray="5 4" points="${pl(b)}"/><polyline fill="none" stroke="#38d27f" stroke-width="3" points="${pl(a)}"/></svg>`}
+function run(keep){if(!keep)read();save();const o=opts(),r=MM.simulate(o),base=MM.simulate({...o,plan:{mode:'net',amt:0},wd:{}});
+ $('othBox').style.display=S.surtax?'':'none';$('amtL').textContent=S.mode==='net'?'כמה אני רוצה לקבל נטו כל שנה (₪)':'כמה אני מושך ברוטו כל שנה (₪)';
+ document.querySelectorAll('#modeSeg .tab').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));
+ const I=Math.pow(1+S.infl/100,S.years),last=r.rows[r.rows.length-1],wdYears=r.rows.filter(x=>x.W>0).length,short=r.rows.filter(x=>x.short);
+ let h='';
+ if(!(S.P>0)){$('out').innerHTML='<div class="card note">הכנס סכום התחלתי.</div>';return}
+ h+=`<div class="hero"><h2>היתרה שנשארת בכספית בסוף ${S.years} שנים</h2><div class="big ${r.end>0?'u':'d'}">${M(r.end)}</div><div class="row"><div>בערך של היום (אחרי אינפלציה)<b>${M(r.end/I)}</b></div><div>סה"כ התקבל נטו<b class="u">${M(r.net)}</b></div><div>סה"כ מס ששולם<b class="d">${M(r.taxAll)}</b></div><div>סה"כ נמשך ברוטו<b>${M(r.gross)}</b></div></div></div>`;
+ if(short.length)h+=`<div class="warn">⚠ בשנה ${short[0].t} היתרה לא מספיקה כדי לקבל ${M(short[0].wanted)} נטו (נמשך כל מה שנשאר: ${M(short[0].net)} נטו). משיכה נטו שנתית כזו לא ניתנת להמשכה עד סוף התקופה.</div>`;
+ h+=`<div class="card"><h2>📈 התפתחות היתרה</h2>${chart([S.P,...r.rows.map(x=>x.end)],[S.P,...base.rows.map(x=>x.end)])}<div class="lgd"><span><i style="background:#38d27f"></i>עם תוכנית המשיכה</span><span><i style="background:#7a8f84"></i>בלי משיכות (צבירה בלבד)</span><span>ציר X: שנים · Y: אלפי ₪</span></div></div>`;
+ h+=`<div class="card"><h2>🗓 פירוט לפי שנה</h2><div style="overflow:auto"><table><tr><th>שנה</th><th>תשואה</th><th>יתרה לפני משיכה</th><th>נמשך ברוטו</th><th>רווח ריאלי בו</th><th>מס</th>${S.surtax?'<th>מס יסף</th>':''}<th>נטו לידיים</th><th>מס אפקטיבי</th><th>יתרה בכספית</th></tr>`+r.rows.map(x=>`<tr><td>${x.t}</td><td class="n">${nf(x.ret,2)}%</td><td class="n">${M(x.bal0)}</td><td class="n">${x.W>0?M(x.W):'-'}</td><td class="n">${x.W>0?M(x.rg):'-'}</td><td class="n d">${x.W>0?M(x.tax):'-'}</td>${S.surtax?`<td class="n d">${x.W>0?M(x.sur):'-'}</td>`:''}<td class="n u">${x.W>0?M(x.net):'-'}</td><td class="n">${x.W>0?pc(x.eff):'-'}</td><td class="n"><b>${M(x.end)}</b></td></tr>`).join('')+`</table></div><div class="hint">"מס אפקטיבי" הוא המס מתוך הסכום שנמשך, ולא מתוך הרווח. הוא קטן מ-25% כי חלק מהמשיכה הוא קרן וחלק מהרווח הוא אינפלציה.</div></div>`;
+ // הצעות
+ const sg=[];
+ const tgtN=S.P,tgtR=S.P*I,sN=MM.sustainable(o,tgtN,S.from),sR=MM.sustainable(o,tgtR,S.from),sZ=(()=>{let lo=0,hi=S.P*3;for(let i=0;i<50;i++){const m=(lo+hi)/2,x=MM.simulate({...o,wd:{},plan:{mode:'net',amt:m,from:S.from}});if(x.end>1&&!x.rows.some(y=>y.short))lo=m;else hi=m}return lo})();
+ sg.push(`<div><b>💡 משיכה שנתית שלא פוגעת בקרן</b><p>כדי שהקרן הנומינלית תישאר לפחות ${M(S.P)} בסוף התקופה, אפשר למשוך נטו בערך:</p><div class="v">${M(sN)} <small class="m" style="font-size:12px">לשנה (${M(sN/12)} לחודש)</small></div><p>כדי שהקרן תשמור על כוח הקנייה (${M(tgtR)} בסוף), הסכום הוא:</p><div class="v">${M(sR)} <small class="m" style="font-size:12px">לשנה (${M(sR/12)} לחודש)</small></div><p class="m" style="font-size:12px">מחושב משנה ${S.from}, לפי התשואה, דמי הניהול והאינפלציה שהזנת.</p></div>`);
+ sg.push(`<div><b>🎯 משיכה שמרוקנת את הקרן בסוף</b><p>אם המטרה היא לסיים את התקופה עם בערך אפס בכספית, אפשר למשוך נטו מדי שנה:</p><div class="v">${M(sZ)} <small class="m" style="font-size:12px">לשנה (${M(sZ/12)} לחודש)</small></div><p class="m" style="font-size:12px">כל סכום גבוה מזה ייגמר לפני סוף התקופה.</p></div>`);
+ const eff=MM.firstWithdrawEff(o),mxe=Math.max(...eff.map(x=>x.eff),1e-9);
+ sg.push(`<div style="grid-column:1/-1"><b>⏱ מתי המס הכי נמוך? שיעור המס על כל שקל שנמשך, לפי השנה של המשיכה הראשונה</b><div class="bars">${eff.map(x=>`<i style="height:${Math.max(3,x.eff/mxe*100)}%"><span>${nf(x.eff*100,1)}%</span></i>`).join('')}</div><div class="bl">${eff.map(x=>`<span>${x.t}</span>`).join('')}</div><p>ככל שהקרן צוברת רווח, חלק גדול יותר מכל משיכה הוא רווח ממוסה. לכן משיכה מוקדמת יותר חייבת בפחות מס לכל שקל, אבל מוציאה כסף מהצבירה ופוגעת בריבית דריבית העתידית. מה שחשוב הוא לא למשוך יותר מהצורך: כל שקל שנשאר בקרן ממשיך לצבור לפני מס.</p></div>`);
+ if(wdYears>0){const allEnd=MM.simulate({...o,plan:{mode:'net',amt:0},wd:{}}),afterTaxAll=(()=>{const L=allEnd.rows[allEnd.rows.length-1],x=MM.taxOn(L.end,L.end,S.P,Math.pow(1+S.infl/100,S.years),o,S.other);return x.net})();
+  sg.push(`<div><b>⚖ משיכה מדי שנה לעומת דחייה</b><p>בתוכנית שלך התקבל נטו בסך הכול <b>${M(r.net)}</b>, ונשארו ${M(r.end)} (שווי נטו אחרי מס אם תימשך הכול בסוף: ${M(r.end>0?MM.taxOn(r.end,r.end,last.cost,I,o,S.other).net:0)}).</p><p>אם לא היית מושך כלום ומוכר הכול רק בסוף התקופה, היית מקבל נטו <b>${M(afterTaxAll)}</b>, כי המס משולם פעם אחת והכסף צובר לפני מס לכל התקופה.</p><p class="m" style="font-size:12px">ההשוואה אינה בין שוות: בתוכנית שלך הכסף הגיע לידיך במהלך השנים.</p></div>`)}
+ const sur=r.rows.filter(x=>x.sur>1);
+ if(S.surtax&&sur.length){const x=sur[0];sg.push(`<div><b>🧾 מס יסף</b><p>בשנה ${x.t} המשיכה כוללת מס יסף של ${M(x.sur)}. פיצול המשיכה בין שתי שנות מס (למשל דצמבר וינואר) מחלק את הרווח בין שנתיים ועלול להקטין את מס היסף, כל עוד כל חצי נשאר מתחת לסף. כדאי לבדוק עם רואה חשבון.</p></div>`)}
+ if(!S.surtax)sg.push(`<div><b>ℹ️ מס יסף</b><p>אם סכום המשיכה הרווחי השנתי שלך יחד עם הכנסות אחרות עובר כ-721,560 ₪ בשנה, יתווסף מס יסף. אפשר לבחור "לחשב מס יסף" למעלה.</p></div>`);
+ h+=`<div class="card"><h2>💡 הצעות ותובנות לפי החישוב</h2><div class="sg">${sg.join('')}</div><div class="hint" style="margin-top:10px">ההצעות הן חישוב מתמטי לפי ההנחות שהזנת, לא המלצה ולא תחזית. תשואות בפועל משתנות עם הריבית, והמס בפועל נקבע על ידי הבנק.</div></div>`;
+ $('out').innerHTML=h}
+document.querySelectorAll('#modeSeg .tab').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;save();ovTable();run(true)});
+document.querySelectorAll('.card input[id],.card select[id]').forEach(i=>{if(!i.closest('table'))i.oninput=i.onchange=()=>{read();ovTable();run(true)}});
+$('clr').onclick=()=>{S.yields={};S.wd={};save();ovTable();run(true)};
+fill();ovTable();run(false);
+</script></body></html>
