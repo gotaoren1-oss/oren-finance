@@ -93,9 +93,9 @@ export function hlLine(h) {
   const who = (h.tk || []).length ? h.tk.join(', ') : '';
   const a = [esc(h.topic || ''), h.verb ? esc(h.verb) : ''].filter(Boolean).join(' · ');
   const L = [`${e} <b>${a}</b>${who ? ' · ' + esc(who) : ''}`];
+  if (h.he) L.push(`   מה קרה: ${esc(short(h.he, 130))}`); else if (h.title) L.push(`   <i>${esc(short(h.title))}</i>`);
   if (h.sectors) L.push(`   נוגע: ${esc(h.sectors)}`);
   if (h.why) L.push(`   משמעות: ${esc(h.why)}`);
-  if (h.title) L.push(`   <i>${esc(short(h.title))}</i>`);
   return L.join('\n');
 }
 export function fNews(d, n = 5, mineSet) {
