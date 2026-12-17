@@ -32,22 +32,19 @@ details.g{border:1px solid var(--line);border-radius:16px;padding:12px 14px;marg
 <div style="margin-top:12px"><button class="btn" id="sv" style="background:#1d7a40;border-color:#2f8a53">שמירה</button> <span class="hint" id="sm"></span></div></div>
 </div>
 
-<div class="card"><h2>💬 מה אפשר לשאול את הבוט</h2><div class="cmd"><code>/menu</code><span>תפריט כפתורים</span><code>/market</code><span>מצב שוק ותנאי מסחר</span><code>/risk</code><span>VIX ומד משבר</span><code>/opps</code><span>חמש מניות בולטות לפי הכללים</span><code>/danger</code><span>סכנות וחששות</span><code>/portfolio</code><span>התיק שלי, רווח והפסד באחוזים, חדשות</span><code>/earn</code><span>דוחות קרובים (בתיק ובשוק)</span><code>/pension</code><span>פנסיה, השתלמות וגמל: האם כדאי לבדוק מסלול</span><code>NVDA</code><span>כרטיס מנייה: מחיר, מצב טכני, יעד אנליסטים, חדשות ודוחות</span><code>/sectors /news /crypto</code><span>סקטורים, חדשות וקריפטו</span><code>/hold NVDA 120.5 stop 110 tgt 150</code><span>הוספת נכס לתיק</span><code>/mute 2h</code><span>השתקת הודעות לא דחופות. התראות חמורות ממשיכות</span><code>/alert NVDA above 150</code><span>התראת מחיר (above / below / move)</span></div></div>
-<div class="card"><h2>👀 דוגמה להודעה</h2><div class="msg">☀️ בוקר טוב · FALILO
-⚠️ זהירות במסחר
-• VIX 26.4: תנודתיות מוגברת
+<div class="card"><h2>💬 מה אפשר לשאול את הבוט</h2><div class="cmd"><code>/menu</code><span>תפריט כפתורים</span><code>/market</code><span>מצב שוק ותנאי מסחר</span><code>/risk</code><span>VIX ומד משבר</span><code>/opps</code><span>חמש מניות בולטות לפי הכללים</span><code>/danger</code><span>סכנות וחששות</span><code>/portfolio</code><span>התיק שלי, רווח והפסד באחוזים, חדשות</span><code>/us</code><span>ניתוח שוק ארה"ב: מדדים, VIX, סקטורים ואירועים</span><code>/macro</code><span>לוח מאקרו: CPI, תעסוקה, ריבית הפד</span><code>/earn</code><span>דוחות חברות קרובים (בתיק ובשוק)</span><code>/pension</code><span>פנסיה, השתלמות וגמל: האם כדאי לבדוק מסלול</span><code>NVDA</code><span>כרטיס מנייה: מחיר, מצב טכני, יעד אנליסטים, חדשות ודוחות</span><code>/sectors /news /crypto</code><span>סקטורים, חדשות וקריפטו</span><code>/hold NVDA 120.5 stop 110 tgt 150</code><span>הוספת נכס לתיק</span><code>/mute 2h</code><span>השתקת הודעות לא דחופות. התראות חמורות ממשיכות</span><code>/alert NVDA above 150</code><span>התראת מחיר (above / below / move)</span></div></div>
+<div class="card"><h2>👀 דוגמה להודעה</h2><div class="msg">💼 התיק שלי
 
-מצב השוק: שוק מעורב
-S&amp;P 500 -0.8% · נאסד"ק 100 -1.1%
+🟢 AAA $50.00 · היום ‎+2.1%
+   מהקנייה ‎+11.1% · סטופ $44 (‎-12.0%) · יעד $60 (‎+20.0%)
+   ✅ מעל EMA 150
 
-חמש מניות בולטות לפי הכללים
-1. XXX $100.00 · מקורות מסכימים · יעד אנליסטים $110 · תמיכה $92
-…
-
-💼 התיק שלי
-AAA $50.00 (היום -2.1%) · קניתי ב-$45 → +11.1%
+🔴 BBB $30.00 · היום ‎-3.4%
+   מהקנייה ‎-20.0% · אין סטופ
+   ⚠ הפסד עמוק ואין סטופ מוגדר
    📅 דוח רבעוני בשבוע הבא
-(הודעה לדוגמה בלבד. המספרים אינם אמיתיים)</div></div>
+
+(הודעה לדוגמה בלבד. המספרים אינם אמיתיים. הסטטוס נקבע לפי כללים קבועים ואינו ייעוץ)</div></div>
 </div>
 <script>
 const $=id=>document.getElementById(id),K=k=>{try{return localStorage.getItem('falilo_bot_'+k)||''}catch{return''}},Sv=(k,v)=>{try{localStorage.setItem('falilo_bot_'+k,v)}catch{}},esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
