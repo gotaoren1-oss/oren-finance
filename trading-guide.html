@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FALILO · בקרה למסחר</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;700;900&display=swap');
+
+body {
+font-family: 'Heebo', sans-serif;
+background-color: #0f172a; /* Slate 900 */
+color: #e2e8f0;
+}
+
+.glass-panel {
+background: rgba(30, 41, 59, 0.7);
+backdrop-filter: blur(10px);
+border: 1px solid rgba(148, 163, 184, 0.1);
+box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+}
+
+.gradient-text {
+background: linear-gradient(to right, #38bdf8, #818cf8);
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+}
+
+.fib-level {
+position: relative;
+border-bottom: 1px dashed rgba(255,255,255,0.2);
+}
+
+.fib-level::after {
+content: '';
+position: absolute;
+right: 0;
+bottom: -1px;
+width: 10px;
+height: 1px;
+background: #fff;
+}
+
+.pulse-buy {
+animation: pulse-green 2s infinite;
+}
+@keyframes pulse-green {
+0% { transform: scale(1); opacity: 1; }
+70% { transform: scale(2); opacity: 0; }
+100% { transform: scale(1); opacity: 0; }
+}
+</style>
+</head>
+<body class="p-4 md:p-8 min-h-screen">
+<div style="max-width:80rem;margin:0 auto 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:14px"><a href="index.html" style="color:#4ade80;text-decoration:none;font-weight:700">‹ חזרה ל-FALILO FINANCE</a><span style="opacity:.5">|</span><a href="trading-guide.html" style="color:inherit;opacity:.8">בקרה למסחר</a><a href="us-market-guide.html" style="color:inherit;opacity:.8">מדריך שוק אמריקאי</a></div>
+
+<!-- Message Box for copy confirmation -->
+<div id="messageBox" class="fixed top-4 right-4 bg-green-600 text-white px-4 py-2 rounded-lg shadow-xl transition-opacity duration-300 opacity-0 z-50">
+הקישור הועתק בהצלחה!
+</div>
+
+<!-- Header -->
+<header class="max-w-7xl mx-auto flex justify-between items-center mb-8 border-b border-slate-700 pb-4">
+<div>
+<h1 class="text-3xl md:text-5xl font-black uppercase tracking-tight text-white">בקרה למסחר <i class="fas fa-chart-line text-blue-400 ml-2"></i></h1>
+<p class="text-slate-400 mt-1 text-lg">כללי עבודה וניתוח טכני: דף לימוד והבנה</p>
+</div>
+<div class="flex items-center space-x-4 space-x-reverse">
+<button id="shareButton" class="p-3 rounded-full text-slate-300 hover:bg-slate-700 transition-colors" title="העתק קישור לשיתוף">
+<i class="fas fa-share-alt"></i>
+</button>
+<div class="text-left hidden md:block"><div class="text-2xl font-bold gradient-text">FALILO</div><div class="text-sm text-slate-500 font-mono">עודכן 17.12.2026</div></div>
+</div>
+</header>
+
+<div class="max-w-7xl mx-auto mb-6 bg-amber-900/20 border border-amber-500/30 rounded-xl p-3 text-sm text-amber-200">דף לימוד כללי. אלה כללי עבודה והסברים טכניים, לא ייעוץ השקעות ולא תחזית. אף כלל לא מבטיח תוצאה, ובכל כלל יש מקרים שבהם הוא נכשל. למצב השוק העדכני: <a href="index.html" class="underline">הדף הראשי</a>.</div>
+<!-- Main Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 max-w-7xl mx-auto">
+
+<!-- Section 1: Instruments -->
+<div class="lg:col-span-12">
+<div class="glass-panel rounded-2xl p-6">
+<h2 class="text-xl font-bold mb-4 flex items-center"><i class="fas fa-layer-group text-emerald-400 ml-2"></i> סוגי נכסים נפוצים ורמת הסיכון שלהם</h2>
+<div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+<div class="bg-slate-800 rounded-xl p-4 border-t-4 border-purple-500"><div class="flex justify-between items-start"><div><h3 class="font-bold text-2xl">QQQ</h3><p class="text-xs text-slate-400">נאסד"ק 100</p></div><span class="bg-purple-900 text-purple-200 text-xs px-2 py-1 rounded">סיכון גבוה</span></div><p class="text-xs text-slate-400 mt-3">מרוכז בחברות טכנולוגיה גדולות. תנודתי יותר ממדד רחב.</p></div>
+<div class="bg-slate-800 rounded-xl p-4 border-t-4 border-blue-500"><div class="flex justify-between items-start"><div><h3 class="font-bold text-2xl">VOO / SPY</h3><p class="text-xs text-slate-400">S&P 500</p></div><span class="bg-blue-900 text-blue-200 text-xs px-2 py-1 rounded">סיכון בינוני-גבוה</span></div><p class="text-xs text-slate-400 mt-3">500 החברות הגדולות בארה"ב. פיזור רחב בתוך שוק המניות.</p></div>
+<div class="bg-slate-800 rounded-xl p-4 border-t-4 border-cyan-500"><div class="flex justify-between items-start"><div><h3 class="font-bold text-2xl">VTI</h3><p class="text-xs text-slate-400">כלל השוק</p></div><span class="bg-cyan-900 text-cyan-200 text-xs px-2 py-1 rounded">סיכון בינוני-גבוה</span></div><p class="text-xs text-slate-400 mt-3">גם חברות קטנות ובינוניות. פיזור רחב עוד יותר.</p></div>
+<div class="bg-slate-800 rounded-xl p-4 border-t-4 border-slate-400"><div class="flex justify-between items-start"><div><h3 class="font-bold text-2xl">קרן כספית</h3><p class="text-xs text-slate-400">למשל VMFXX</p></div><span class="bg-slate-700 text-slate-200 text-xs px-2 py-1 rounded">סולידי</span></div><p class="text-xs text-slate-400 mt-3">תשואה קרובה לריבית, תנודתיות נמוכה מאוד. אינה מובטחת.</p></div>
+</div>
+<p class="text-xs text-slate-500 mt-3">הסרנו מכאן אחוזי תשואה קבועים מ-2025, כי הם התיישנו. תשואות מתעדכנות בדף הראשי ובדף התיק.</p>
+</div>
+</div>
+
+<!-- Left Column: Technical & Fundamentals -->
+<div class="lg:col-span-7 space-y-6 mt-6">
+<!-- Fundamental -->
+<div class="glass-panel rounded-2xl p-6">
+<h2 class="text-xl font-bold mb-4 text-amber-400"><i class="fas fa-shield-alt ml-2"></i> בסיס (Fundamental)</h2>
+<div class="grid grid-cols-2 gap-4">
+<div class="bg-slate-800/50 p-4 rounded-lg flex items-center">
+<div class="bg-amber-500/20 p-3 rounded-full ml-3">
+<i class="fas fa-building text-amber-400 text-xl"></i>
+</div>
+<div>
+<div class="text-xs text-slate-400">שווי שוק מינימלי</div>
+<div class="font-bold text-lg" dir="ltr">&gt; $1 Billion</div>
+</div>
+</div>
+<div class="bg-slate-800/50 p-4 rounded-lg flex items-center">
+<div class="bg-amber-500/20 p-3 rounded-full ml-3">
+<i class="fas fa-file-invoice-dollar text-amber-400 text-xl"></i>
+</div>
+<div>
+<div class="text-xs text-slate-400">דוח כספי</div>
+<div class="font-bold text-lg">צמיחה + רווח</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Technical Triggers -->
+<div class="glass-panel rounded-2xl p-6">
+<h2 class="text-xl font-bold mb-4 text-sky-400"><i class="fas fa-crosshairs ml-2"></i> תזמון טכני (Technical)</h2>
+<div class="space-y-3">
+<div class="flex items-center justify-between bg-slate-800/50 p-3 rounded-lg border-r-4 border-green-500">
+<span class="font-bold text-white">EMA 150</span>
+<span class="text-sm bg-green-500/10 text-green-400 px-2 py-1 rounded font-bold">מחיר מעל הממוצע</span>
+</div>
+
+<!-- Resistance Breakout Section -->
+<div class="bg-slate-800/80 rounded-xl p-4 border border-emerald-500/30">
+<div class="flex justify-between items-center mb-3">
+<span class="font-bold text-lg text-emerald-400">פריצת התנגדות (Breakout)</span>
+<i class="fas fa-bolt text-emerald-400"></i>
+</div>
+<div class="flex flex-col md:flex-row gap-4 items-center">
+<div class="w-full md:w-1/3 bg-slate-900 rounded-lg p-2 border border-slate-700">
+<svg viewBox="0 0 100 60" class="w-full h-auto">
+<line x1="0" y1="20" x2="100" y2="20" stroke="#ef4444" stroke-width="1" stroke-dasharray="2" />
+<path d="M 5,50 L 15,45 L 25,25 L 35,35 L 50,22 L 60,30 L 75,10 L 95,5" fill="none" stroke="#10b981" stroke-width="2" />
+<path d="M 90,10 L 95,5 L 90,2" fill="none" stroke="#10b981" stroke-width="2" />
+<rect x="70" y="50" width="4" height="10" fill="#10b981" opacity="0.6" />
+<rect x="76" y="45" width="4" height="15" fill="#10b981" opacity="0.8" />
+<rect x="82" y="40" width="4" height="20" fill="#10b981" />
+</svg>
+</div>
+<div class="flex-1 text-sm space-y-2">
+<p class="text-slate-200">קונים כשהמחיר חוצה כלפי מעלה רף היסטורי שבלם אותו.</p>
+<p class="text-emerald-300 font-bold italic border-r-2 border-emerald-500 pr-2">הפריצה אמינה רק בגידול משמעותי בנפח המסחר.</p>
+</div>
+</div>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+<div class="bg-slate-800/50 p-3 rounded-lg border-r-4 border-blue-500 flex justify-between items-center">
+<span class="font-bold text-white">גרף שבועי</span>
+<span class="text-xs text-slate-400">מגמה ראשית</span>
+</div>
+<div class="bg-slate-800/50 p-3 rounded-lg border-r-4 border-red-500 flex justify-between items-center">
+<span class="font-bold text-white">Stop Loss</span>
+<span class="text-xs text-red-300">ATR x 2</span>
+</div>
+</div>
+
+<!-- RSI Section -->
+<div class="bg-slate-800 rounded-xl p-4 border-t-4 border-purple-500/50">
+<div class="flex justify-between items-center mb-2">
+<span class="font-bold text-lg text-purple-400">RSI (מדד עוצמת המסחר)</span>
+<i class="fas fa-gauge-high text-purple-400"></i>
+</div>
+<div class="grid grid-cols-2 gap-3 text-sm">
+<div class="p-2 bg-slate-700/50 rounded text-center">
+<span class="text-green-400 font-bold">לונג:</span>
+<p class="text-xs mt-1">עליה מ-30</p>
+</div>
+<div class="p-2 bg-slate-700/50 rounded text-center">
+<span class="text-red-400 font-bold">שורט:</span>
+<p class="text-xs mt-1">ירידה מ-70</p>
+</div>
+</div>
+<div class="mt-3 p-2 bg-purple-900/30 rounded border border-purple-500/50 text-center">
+<span class="text-sm font-bold text-purple-200">אישור מגמה:</span>
+<span class="text-sm text-green-300 ml-1">חיובי מעל 50.</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Right Column: Fibonacci & EMA -->
+<div class="lg:col-span-5 space-y-6 mt-6">
+<!-- Fibonacci Section -->
+<div class="glass-panel rounded-2xl p-6 relative overflow-hidden flex flex-col">
+<div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-yellow-400 to-orange-500"></div>
+<div class="flex justify-between items-center mb-4">
+<h2 class="text-xl font-bold text-yellow-400"><i class="fas fa-ruler-combined ml-2"></i> פיבונאצ'י (Fibonacci)</h2>
+</div>
+
+<div class="flex gap-2 mb-4 text-[10px] md:text-xs text-slate-400">
+<div class="bg-slate-800 px-2 py-1 rounded border border-slate-600 flex items-center"><i class="fas fa-clock ml-1"></i> 1H</div>
+<div class="bg-slate-800 px-2 py-1 rounded border border-slate-600 flex items-center"><i class="fas fa-calendar-day ml-1"></i> 1D</div>
+<div class="bg-slate-800 px-2 py-1 rounded border border-slate-600 flex items-center"><i class="fas fa-calendar-week ml-1"></i> 1W</div>
+</div>
+
+<div class="relative h-48 bg-slate-800 rounded-lg p-4 flex flex-col justify-between border border-slate-700 mb-4">
+<div class="fib-level flex justify-between items-center text-slate-500 text-xs">
+<span>התחלה/סוף</span>
+<span>0%</span>
+</div>
+<div class="fib-level flex justify-between items-center text-yellow-200">
+<span class="bg-yellow-900/30 px-2 rounded border border-yellow-700/50">אזור היפוך</span>
+<span class="font-bold font-mono text-yellow-400">50.0%</span>
+</div>
+<div class="fib-level flex justify-between items-center text-orange-200">
+<span class="bg-orange-900/30 px-2 rounded border border-orange-700/50">Golden Ratio</span>
+<span class="font-black font-mono text-orange-400 text-lg">61.8%</span>
+</div>
+<div class="flex justify-between items-center text-slate-500 text-xs mt-2">
+<span>סוף/התחלה</span>
+<span>100%</span>
+</div>
+</div>
+
+<div class="grid grid-cols-2 gap-3 mt-auto">
+<div class="bg-green-900/20 border border-green-500/30 p-3 rounded-lg text-xs">
+<div class="text-green-400 font-bold mb-1 italic">לונג:</div>
+<p>משפל לשיא. כניסה בתיקון לתמיכה ב-50-61.8</p>
+</div>
+<div class="bg-red-900/20 border border-red-500/30 p-3 rounded-lg text-xs">
+<div class="text-red-400 font-bold mb-1 italic">שורט:</div>
+<p>משיא לשפל. כניסה בתיקון לבלימה ב-50-61.8</p>
+</div>
+</div>
+</div>
+
+<!-- EMA 50/200 Section -->
+<div class="glass-panel rounded-2xl p-6 relative overflow-hidden mt-6">
+<div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-400 to-indigo-500"></div>
+<h2 class="text-xl font-bold text-blue-400 mb-4"><i class="fas fa-wave-square ml-2"></i> ממוצעים נעים (EMA 50/200)</h2>
+
+<div class="grid grid-cols-2 gap-2 mb-4">
+<div class="bg-slate-800/80 p-2 rounded border border-blue-500/30 text-center">
+<div class="text-[10px] text-blue-400 font-bold uppercase">חציית זהב</div>
+<div class="text-xs">50 מעל 200</div>
+</div>
+<div class="bg-slate-800/80 p-2 rounded border border-red-500/30 text-center">
+<div class="text-[10px] text-red-400 font-bold uppercase">צלב מוות</div>
+<div class="text-xs">50 מתחת 200</div>
+</div>
+</div>
+
+<div class="bg-slate-900 rounded-xl p-3 border border-slate-700 relative h-32 overflow-hidden">
+<svg viewBox="0 0 100 50" class="w-full h-full" preserveAspectRatio="none">
+<path d="M0,40 Q50,38 100,32" stroke="#475569" stroke-width="1.5" fill="none" opacity="0.5" />
+<path d="M0,48 Q40,45 60,35 T100,15" stroke="#3b82f6" stroke-width="1.5" fill="none" />
+<path d="M60,35 L70,25 L80,32 L100,10" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.2" />
+<circle cx="80" cy="32" r="2" fill="#10b981" />
+</svg>
+<!-- Buy Pulse Animation -->
+<div class="absolute bg-green-500/40 rounded-full w-4 h-4 pulse-buy" style="left: 17%; bottom: 30%;"></div>
+<div class="absolute left-4 bottom-2 bg-slate-800 px-2 py-0.5 rounded text-[10px] border border-green-500/50 text-green-400 font-bold">קנייה בתיקון לממוצע 50</div>
+</div>
+<p class="text-[11px] text-slate-400 mt-3 italic leading-tight">המגמה נקבעת לפי החצייה. נקודת הכניסה האידיאלית היא כאשר המחיר חוזר "לבקר" את ממוצע 50 וממשיך למעלה.</p>
+</div>
+</div>
+
+<!-- --- קניית דיפים --- -->
+<div class="lg:col-span-12 mt-4 clear-both">
+<div class="glass-panel rounded-2xl p-6 border-r-4 border-rose-500">
+<h2 class="text-2xl font-black mb-6 flex items-center text-white">
+<i class="fas fa-arrow-trend-down ml-3 text-rose-500"></i> כללים לקנייה בתיקוני שוק ("דיפים")
+</h2>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+
+<!-- Rule 1: Fear & Greed -->
+<div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700 hover:border-rose-500/50 transition-all">
+<div class="flex items-center justify-between mb-2">
+<h3 class="font-bold text-white text-sm">מדד הפחד והתאוות</h3>
+<span class="bg-rose-900/50 text-rose-300 text-[10px] px-2 py-1 rounded font-bold uppercase"><i class="fas fa-thermometer-empty ml-1"></i> מתחת ל-10</span>
+</div>
+<p class="text-xs text-slate-400 leading-relaxed">המדד (CNN Fear & Greed) נחשב "Extreme Fear" מתחת ל-25. ערך חד-ספרתי נדיר, ומסמן פאניקה קיצונית. לעיתים קרובות זה קרוב לתחתית, אך לא תמיד.</p>
+</div>
+
+<!-- Rule 2: VIX -->
+<div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700 hover:border-rose-500/50 transition-all">
+<div class="flex items-center justify-between mb-2">
+<h3 class="font-bold text-white text-sm">מדד ה-VIX</h3>
+<span class="bg-rose-900/50 text-rose-300 text-[10px] px-2 py-1 rounded font-bold uppercase"><i class="fas fa-arrow-up ml-1"></i> מעל 30</span>
+</div>
+<p class="text-xs text-slate-400 leading-relaxed">קונים כשהמדד (המכונה "מדד הפחד") חוצה את רמת ה-30. בעבר רמות כאלה הופיעו לעיתים קרובות בסמוך לתחתיות, אבל השוק יכול להמשיך לרדת גם אחריהן.</p>
+</div>
+
+<!-- Rule 3: S5FI -->
+<div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700 hover:border-rose-500/50 transition-all">
+<div class="flex items-center justify-between mb-2">
+<h3 class="font-bold text-white text-sm">אינדיקטור S5FI</h3>
+<span class="bg-rose-900/50 text-rose-300 text-[10px] px-2 py-1 rounded font-bold uppercase"><i class="fas fa-percentage ml-1"></i> מתחת ל-20</span>
+</div>
+<p class="text-xs text-slate-400 leading-relaxed">קונים כאשר פחות מ-20% מהמניות ב-S&P 500 נסחרות מעל הממוצע הנע שלהן ל-50 יום. זהו סימן טכני למכירת יתר חריפה.</p>
+</div>
+
+<!-- Rule 4: 3 Red Days -->
+<div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700 hover:border-rose-500/50 transition-all">
+<div class="flex items-center justify-between mb-2">
+<h3 class="font-bold text-white text-sm">כלל 3 הימים האדומים</h3>
+<span class="bg-rose-900/50 text-rose-300 text-[10px] px-2 py-1 rounded font-bold uppercase"><i class="fas fa-calendar-times ml-1"></i> 3 ברצף</span>
+</div>
+<p class="text-xs text-slate-400 leading-relaxed">קונים את המדד לקראת סגירת יום המסחר האדום השלישי ברציפות. לפי נתוני עבר, רצף כזה מופיע לעיתים לפני היפוך, אך אין בכך ודאות.</p>
+</div>
+
+</div>
+
+<!-- Bottom Line Summary -->
+<div class="bg-emerald-900/20 border border-emerald-500/30 p-4 rounded-lg flex items-start md:items-center">
+<div class="bg-emerald-500/20 p-2 rounded-full ml-3 mt-1 md:mt-0 flex-shrink-0">
+<i class="fas fa-bullseye text-emerald-400"></i>
+</div>
+<div>
+<span class="text-emerald-400 font-bold text-sm">השורה התחתונה:</span>
+<span class="text-slate-300 text-sm ml-1">המטרה היא לפעול לפי כללים מוגדרים מראש ולא לפי רגש. הכללים הם כלי עזר להחלטה, ואינם מבטיחים תוצאה.</span>
+</div>
+</div>
+</div>
+</div>
+
+<!-- --- תוספת: McClellan Oscillator --- -->
+<div class="lg:col-span-12 mt-4 clear-both">
+<div class="glass-panel rounded-2xl p-6 border-r-4 border-cyan-400">
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-2">
+<div>
+<h2 class="text-2xl font-black flex items-center text-white">
+<i class="fas fa-chart-area text-cyan-400 ml-3"></i> McClellan Oscillator
+</h2>
+<p class="text-slate-400 text-xs mt-1">אינדיקטור לבדיקת עוצמת ורוחב השוק (Market Breadth)</p>
+</div>
+</div>
+
+<!-- Zero Line Section -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+<!-- Above Zero Line -->
+<div class="bg-slate-800/70 p-5 rounded-xl border border-emerald-500/30 hover:border-emerald-500 transition-all flex items-start">
+<div class="bg-emerald-500/20 p-3 rounded-xl ml-4 text-emerald-400 flex-shrink-0">
+<i class="fas fa-arrow-up text-2xl"></i>
+</div>
+<div>
+<h3 class="font-black text-white text-lg mb-1">מעל קו האפס</h3>
+<p class="text-sm text-slate-300 leading-relaxed">
+יש לשוק <span class="text-emerald-400 font-bold">"דלק"</span> – המגמה חיובית והשוק חזק.
+</p>
+</div>
+</div>
+
+<!-- Below Zero Line -->
+<div class="bg-slate-800/70 p-5 rounded-xl border border-rose-500/30 hover:border-rose-500 transition-all flex items-start">
+<div class="bg-rose-500/20 p-3 rounded-xl ml-4 text-rose-400 flex-shrink-0">
+<i class="fas fa-arrow-down text-2xl"></i>
+</div>
+<div>
+<h3 class="font-black text-white text-lg mb-1">מתחת לקו האפס</h3>
+<p class="text-sm text-slate-300 leading-relaxed">
+נגמר <span class="text-rose-400 font-bold">"הדלק"</span> – המגמה שלילית והשוק חלש.
+</p>
+</div>
+</div>
+</div>
+
+<!-- Critical Divergence Section -->
+<div class="bg-slate-900/90 rounded-xl p-5 border border-amber-500/40 relative overflow-hidden">
+<div class="absolute top-0 right-0 left-0 h-1 bg-gradient-to-r from-amber-500 via-rose-500 to-emerald-500"></div>
+
+<div class="flex items-center gap-3 mb-4">
+<div class="bg-amber-500/20 p-2.5 rounded-lg text-amber-400">
+<i class="fas fa-exclamation-triangle text-xl"></i>
+</div>
+<div>
+<h3 class="text-xl font-black text-amber-400">מתי השוק עובד עלינו? <span class="text-white text-sm font-bold bg-amber-900/50 px-2 py-0.5 rounded ml-2">(הכי חשוב לבדוק)</span></h3>
+</div>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<!-- Bearish Divergence -->
+<div class="bg-slate-800/90 p-4 rounded-xl border-r-4 border-rose-500 flex flex-col">
+<div class="flex items-center justify-between mb-3">
+<span class="text-sm text-rose-400 font-bold bg-rose-500/10 px-2 py-1 rounded">אזהרה</span>
+</div>
+<p class="text-sm font-bold text-white mb-2 leading-relaxed">
+הבורסה ממשיכה לעלות, אבל המתנד כבר יורד:
+</p>
+<p class="text-sm text-slate-300 leading-relaxed bg-slate-900/60 p-3 rounded-lg border border-slate-700/50">
+העליות <span class="text-rose-400 font-bold">"חלשות"</span> ולקונים נגמר הכוח. זה סימן אזהרה לתיקון אפשרי, לא ודאות.
+</p>
+</div>
+
+<!-- Bullish Divergence -->
+<div class="bg-slate-800/90 p-4 rounded-xl border-r-4 border-emerald-500 flex flex-col">
+<div class="flex items-center justify-between mb-3">
+<span class="text-sm text-emerald-400 font-bold bg-emerald-500/10 px-2 py-1 rounded">הזדמנות</span>
+</div>
+<p class="text-sm font-bold text-white mb-2 leading-relaxed">
+הבורסה ממשיכה לרדת, אבל המתנד כבר עולה:
+</p>
+<p class="text-sm text-slate-300 leading-relaxed bg-slate-900/60 p-3 rounded-lg border border-slate-700/50">
+המוכרים מתעייפים. זה סימן אפשרי להיפוך, לא ודאות.
+</p>
+</div>
+</div>
+</div>
+
+</div>
+</div>
+
+<!-- חמשת כללי הברזל (הועבר לסוף הדף) -->
+<div class="lg:col-span-12 mt-4 clear-both">
+<div class="glass-panel rounded-2xl p-6 border-r-4 border-amber-500">
+<h2 class="text-2xl font-black mb-6 flex items-center text-white">
+<i class="fas fa-gavel ml-3 text-amber-500"></i> חמשת כללי הברזל למסחר מנצח
+</h2>
+<div class="grid grid-cols-1 md:grid-cols-5 gap-6">
+
+<!-- Rule 1 -->
+<div class="bg-slate-800/60 p-5 rounded-xl border border-slate-700 hover:border-amber-500/50 transition-all group">
+<div class="flex items-center mb-3">
+<span class="text-2xl font-black text-amber-500/50 group-hover:text-amber-500 ml-3">01</span>
+<i class="fas fa-chart-line text-slate-400 group-hover:text-amber-400"></i>
+</div>
+<h3 class="font-bold mb-2 text-white text-sm">סחר עם המגמה</h3>
+<p class="text-xs text-slate-400 leading-relaxed italic">קנה רק כשהמניה והסקטור במגמה עולה ("The trend is your friend").</p>
+</div>
+
+<!-- Rule 2 -->
+<div class="bg-slate-800/60 p-5 rounded-xl border border-slate-700 hover:border-amber-500/50 transition-all group">
+<div class="flex items-center mb-3">
+<span class="text-2xl font-black text-amber-500/50 group-hover:text-amber-500 ml-3">02</span>
+<i class="fas fa-map-marked-alt text-slate-400 group-hover:text-amber-400"></i>
+</div>
+<h3 class="font-bold mb-2 text-white text-sm">תוכנית לפני כניסה</h3>
+<p class="text-xs text-slate-400 leading-relaxed italic">דע מראש למה אתה נכנס ומתי אתה יוצא (ביעד רווח או בעצירת הפסד).</p>
+</div>
+
+<!-- Rule 3 -->
+<div class="bg-slate-800/60 p-5 rounded-xl border border-slate-700 hover:border-amber-500/50 transition-all group">
+<div class="flex items-center mb-3">
+<span class="text-2xl font-black text-amber-500/50 group-hover:text-amber-500 ml-3">03</span>
+<i class="fas fa-scissors text-slate-400 group-hover:text-amber-400"></i>
+</div>
+<h3 class="font-bold mb-2 text-white text-sm">חיתוך הפסדים מהיר</h3>
+<p class="text-xs text-slate-400 leading-relaxed italic">מגדירים מראש נקודת יציאה בהפסד, ולא מוסיפים כסף לפוזיציה שיורדת.</p>
+</div>
+
+<!-- Rule 4 -->
+<div class="bg-slate-800/60 p-5 rounded-xl border border-slate-700 hover:border-amber-500/50 transition-all group">
+<div class="flex items-center mb-3">
+<span class="text-2xl font-black text-amber-500/50 group-hover:text-amber-500 ml-3">04</span>
+<i class="fas fa-book-open text-slate-400 group-hover:text-amber-400"></i>
+</div>
+<h3 class="font-bold mb-2 text-white text-sm">ניהול יומן מסחר</h3>
+<p class="text-xs text-slate-400 leading-relaxed italic">תעד כל טרייד כדי לנתח טעויות ולהבין היכן אתה מרוויח הכי הרבה.</p>
+</div>
+
+<!-- Rule 5 -->
+<div class="bg-slate-800/60 p-5 rounded-xl border border-slate-700 hover:border-amber-500/50 transition-all group border-b-4 border-b-blue-500">
+<div class="flex items-center mb-3">
+<span class="text-2xl font-black text-blue-500/50 group-hover:text-blue-400 ml-3">05</span>
+<i class="fas fa-crown text-slate-400 group-hover:text-blue-400"></i>
+</div>
+<h3 class="font-bold mb-2 text-white text-sm">ממוצע 150 הוא מסנן המגמה המרכזי</h3>
+<p class="text-xs text-slate-400 leading-relaxed italic">מעדיפים מניות מעל ממוצע 150 ונזהרים מאלו שמתחתיו. זה מסנן מגמה, לא הבטחה לרווח.</p>
+</div>
+
+</div>
+</div>
+</div>
+
+</div>
+
+<!-- Footer -->
+<footer class="mt-8 text-center text-slate-600 text-sm max-w-7xl mx-auto pb-8">
+<p>FALILO FINANCE · דף לימוד. אין כאן ייעוץ השקעות או תחזיות.</p>
+</footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+const shareButton = document.getElementById('shareButton');
+const messageBox = document.getElementById('messageBox');
+
+if (shareButton) {
+shareButton.addEventListener('click', () => {
+const linkToCopy = window.location.href;
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(linkToCopy).then(() => showMessage("הקישור הועתק!"));
+} else {
+const tempInput = document.createElement('textarea');
+tempInput.value = linkToCopy;
+document.body.appendChild(tempInput);
+tempInput.select();
+document.execCommand('copy');
+document.body.removeChild(tempInput);
+showMessage("הקישור הועתק!");
+}
+});
+}
+
+function showMessage(text) {
+messageBox.textContent = text;
+messageBox.classList.remove('opacity-0');
+messageBox.classList.add('opacity-100');
+setTimeout(() => {
+messageBox.classList.remove('opacity-100');
+messageBox.classList.add('opacity-0');
+}, 3000);
+}
+});
+</script>
+</body>
+</html>

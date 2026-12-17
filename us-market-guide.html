@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FALILO · מדריך לשוק האמריקאי</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@200;400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Assistant', sans-serif; background-color: #f8fafc; color: #1e293b; }
+        .chart-container { position: relative; width: 100%; max-width: 700px; margin: auto; height: 350px; }
+        .interactive-card { transition: all 0.3s ease; border: 1px solid #e2e8f0; }
+        .interactive-card:hover { transform: translateY(-3px); border-color: #3b82f6; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1); }
+        .fomc-step { position: relative; padding-right: 2rem; border-right: 2px solid #e2e8f0; }
+        .fomc-step::after { content: ''; position: absolute; right: -9px; top: 0; width: 16px; height: 16px; background: #3b82f6; border-radius: 50%; }
+        .metric-badge { background: #eff6ff; color: #1e40af; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 0.8rem; }
+        .macro-detail-card { border-right: 4px solid #3b82f6; }
+    </style>
+</head>
+<body class="p-4 md:p-10">
+<div style="max-width:80rem;margin:0 auto 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:14px"><a href="index.html" style="color:#15803d;text-decoration:none;font-weight:700">‹ חזרה ל-FALILO FINANCE</a><span style="opacity:.5">|</span><a href="trading-guide.html" style="color:#1e293b;opacity:.8">בקרה למסחר</a><a href="us-market-guide.html" style="color:#1e293b;opacity:.8">מדריך שוק אמריקאי</a></div>
+
+    <!-- Chosen Palette: Slate, Azure & Emerald (Professional & Action-Oriented) -->
+    
+    <!-- Application Structure Plan:
+         1. Executive Overview: Context of the US Market power structures.
+         2. The Regulators (The "Who"): Interactive deep-dive into FED, SEC, Treasury.
+         3. The Calendar (The "When"): FOMC cycle and Earnings Seasons structure.
+         4. Financial Reports Deep-Dive: Detailed look at the 5 key metrics for stock analysis (Revenue, EPS, Guidance etc).
+         5. The Economic Pulse (Macro): Visual chart AND detailed breakdown of reports (CPI, NFP, GDP, PCE).
+         6. Market Psychology: Risk-on/off simulator and the "Chain Reaction".
+         The structure is designed to guide the user from the government level down to the individual report level. -->
+
+    <!-- Visualization & Content Choices:
+         - Regulators: Interactive grid cards for UI exploration.
+         - Earnings Metrics: Comparison cards with tooltips.
+         - Macro Reports: Bar Chart for impact levels + Detail Grid for descriptions.
+         - Market Sentiment: State-based UI switch.
+         Confirming: NO SVG/Mermaid. Pure HTML/CSS and Chart.js. -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <div class="max-w-5xl mx-auto">
+        <!-- Hero Section -->
+        <header class="mb-12 text-center">
+            <h1 class="text-4xl md:text-5xl font-bold text-slate-900 mb-4">האנציקלופדיה האינטראקטיבית לשוק האמריקאי</h1>
+            <p class="text-lg text-slate-600 max-w-3xl mx-auto">מפת הדרכים להבנת הגופים, הדוחות והמנגנונים שמניעים את הכלכלה האמריקאית. דף לימוד כללי, לא ייעוץ השקעות ולא תחזית.</p>
+        </header>
+
+        <!-- Section 1: The Titans -->
+        <section class="mb-16">
+            <div class="bg-white p-6 rounded-2xl shadow-sm mb-8 border-r-4 border-blue-600">
+                <h2 class="text-2xl font-bold mb-2">1. מוקדי הכוח: מי מנהל את ההצגה?</h2>
+                <p class="text-slate-600">השוק האמריקאי נשלט על ידי משולש כוחות: הכסף (הפד), החוק (ה-SEC) והחוב (האוצר). הבנת התפקיד שלהם היא הצעד הראשון של כל משקיע.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="interactive-card bg-white p-6 rounded-xl cursor-pointer" onclick="showDetail('fed')">
+                    <div class="bg-blue-100 w-12 h-12 rounded-lg flex items-center justify-center text-2xl mb-4">🏛️</div>
+                    <h3 class="font-bold text-xl mb-1">Federal Reserve</h3>
+                    <p class="text-sm text-slate-500">הבנק המרכזי (הפד)</p>
+                </div>
+                <div class="interactive-card bg-white p-6 rounded-xl cursor-pointer" onclick="showDetail('sec')">
+                    <div class="bg-emerald-100 w-12 h-12 rounded-lg flex items-center justify-center text-2xl mb-4">🛡️</div>
+                    <h3 class="font-bold text-xl mb-1">SEC</h3>
+                    <p class="text-sm text-slate-500">הרשות לניירות ערך</p>
+                </div>
+                <div class="interactive-card bg-white p-6 rounded-xl cursor-pointer" onclick="showDetail('treasury')">
+                    <div class="bg-amber-100 w-12 h-12 rounded-lg flex items-center justify-center text-2xl mb-4">💰</div>
+                    <h3 class="font-bold text-xl mb-1">Treasury</h3>
+                    <p class="text-sm text-slate-500">משרד האוצר</p>
+                </div>
+            </div>
+
+            <div id="detail-box" class="mt-6 bg-slate-900 text-white p-8 rounded-2xl hidden transition-all">
+                <h4 id="detail-title" class="text-2xl font-bold mb-4"></h4>
+                <p id="detail-text" class="text-slate-300 leading-relaxed mb-6"></p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-slate-800 p-4 rounded-lg">
+                        <span class="block text-blue-400 font-bold">מה לחפש בחדשות?</span>
+                        <span id="detail-news"></span>
+                    </div>
+                    <div class="bg-slate-800 p-4 rounded-lg">
+                        <span class="block text-blue-400 font-bold">השפעה על הכיס:</span>
+                        <span id="detail-wallet"></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: The Calendar -->
+        <section class="mb-16 grid grid-cols-1 md:grid-cols-2 gap-12">
+            <div>
+                <h2 class="text-2xl font-bold mb-6">2. לוח הזמנים של השוק</h2>
+                <p class="text-slate-600 mb-8">השוק עובד במחזורים קבועים. ישנם שני סוגי אירועים שקובעים את הקצב:</p>
+                
+                <div class="space-y-8">
+                    <div class="fomc-step">
+                        <h4 class="font-bold text-blue-600">מחזור ה-FOMC (כל 6 שבועות)</h4>
+                        <p class="text-sm text-slate-600 italic mb-2">החלטות המאקרו של הפדרל ריזרב</p>
+                        <p class="text-sm">הוועדה מתכנסת 8 פעמים בשנה. בסיום היומיים מתפרסמת החלטת הריבית ומתקיימת מסיבת עיתונאים שבה כל מילה של יו"ר הפד (כיום קווין וורש, מאז מאי 2026) יכולה להזיז את השוק בחדות.</p>
+                    </div>
+                    <div class="fomc-step">
+                        <h4 class="font-bold text-emerald-600">עונת הדוחות (ינואר, אפריל, יולי, אוקטובר)</h4>
+                        <p class="text-sm text-slate-600 italic mb-2">החלטות המיקרו של החברות</p>
+                        <p class="text-sm">במהלך כחודש, כל החברות הנסחרות מפרסמות את תוצאותיהן. כאן נבדק הקשר בין הכלכלה הגדולה לבין הביצועים של חברות כמו אפל או מיקרוסופט.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-blue-900 text-white p-6 rounded-2xl">
+                <h3 class="font-bold text-lg mb-4">הדוחות שה-SEC דורש:</h3>
+                <ul class="space-y-4">
+                    <li class="flex gap-3">
+                        <span class="bg-blue-700 px-2 py-1 rounded text-xs font-mono">10-Q</span>
+                        <div>
+                            <span class="font-bold block">דוח רבעוני</span>
+                            <span class="text-xs text-blue-200">סקירה לא מבוקרת של מצב החברה בכל רבעון.</span>
+                        </div>
+                    </li>
+                    <li class="flex gap-3">
+                        <span class="bg-blue-700 px-2 py-1 rounded text-xs font-mono">10-K</span>
+                        <div>
+                            <span class="font-bold block">דוח שנתי</span>
+                            <span class="text-xs text-blue-200">הדוח המקיף ביותר. כולל סיכונים, משכורות בכירים ותוכניות לעתיד.</span>
+                        </div>
+                    </li>
+                    <li class="flex gap-3">
+                        <span class="bg-blue-700 px-2 py-1 rounded text-xs font-mono">8-K</span>
+                        <div>
+                            <span class="font-bold block">דיווח מיידי</span>
+                            <span class="text-xs text-blue-200">דיווח על אירוע חריג (מנכ"ל התפטר, מיזוג, תביעה).</span>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Section 3: Financial Reports Deep Dive -->
+        <section class="mb-16">
+            <div class="bg-white p-8 rounded-3xl border border-slate-200">
+                <h2 class="text-2xl font-bold mb-2">3. צלילה לדוחות כספיים: על מה להסתכל?</h2>
+                <p class="text-slate-600 mb-8">כשחברה מדווחת, האנליסטים מחפשים את המספרים שמתחת למעטפת. אלו חמשת הפרמטרים שקובעים אם המניה תעלה או תרד:</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-100 interactive-card">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-xl">📈</span>
+                            <span class="metric-badge">Top Line</span>
+                        </div>
+                        <h4 class="font-bold mb-1">הכנסות (Revenue)</h4>
+                        <p class="text-xs text-slate-500 leading-relaxed">סך כל הכסף שנכנס לחברה לפני הוצאות. צמיחה בהכנסות היא הסימן הכי חשוב לחברה בריאה.</p>
+                    </div>
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-100 interactive-card">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-xl">💰</span>
+                            <span class="metric-badge">Bottom Line</span>
+                        </div>
+                        <h4 class="font-bold mb-1">רווח נקי (Net Income)</h4>
+                        <p class="text-xs text-slate-500 leading-relaxed">מה שנשאר בקופה אחרי הכל. זהו הכסף שבסופו של דבר הופך לדיבידנדים או השקעה חוזרת.</p>
+                    </div>
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-100 interactive-card">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-xl">🎯</span>
+                            <span class="metric-badge">EPS</span>
+                        </div>
+                        <h4 class="font-bold mb-1">רווח למניה (EPS)</h4>
+                        <p class="text-xs text-slate-500 leading-relaxed font-bold text-blue-600">הנתון הכי מושווה בשוק. האם החברה עקפה את תחזיות האנליסטים או פספסה?</p>
+                    </div>
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-100 interactive-card">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-xl">🔮</span>
+                            <span class="metric-badge">The Future</span>
+                        </div>
+                        <h4 class="font-bold mb-1">תחזית (Guidance)</h4>
+                        <p class="text-xs text-slate-500 leading-relaxed">הלב של הדוח. מה המנהלים צופים לרבעון הבא. תחזית חלשה תוריד מניה גם אם הדוח היה מעולה.</p>
+                    </div>
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-100 interactive-card">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-xl">📊</span>
+                            <span class="metric-badge">Efficiency</span>
+                        </div>
+                        <h4 class="font-bold mb-1">שולי רווח (Margins)</h4>
+                        <p class="text-xs text-slate-500 leading-relaxed">מראה כמה סנטים נשארים כרווח מכל דולר הכנסה. אם השוליים נשחקים, החברה מאבדת יעילות.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Macro Reports Detail -->
+        <section class="mb-16">
+            <div class="text-center mb-10">
+                <h2 class="text-2xl font-bold mb-2">4. הדופק הכלכלי: דוחות המאקרו</h2>
+                <p class="text-slate-600">הנתונים שקובעים את כיוון הריבית והשוק כולו. הבנתם היא ההבדל בין ניחוש להשקעה מושכלת.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="chart-container">
+                        <canvas id="macroChart"></canvas>
+                    </div>
+                    <p class="text-center text-xs text-slate-400 mt-4">הערכה סובייקטיבית להמחשה בלבד, לא נתון מדוד: חשיבות לריבית (כחול) מול תנודתיות ביום הפרסום (אפור).</p>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="macro-detail-card bg-white p-4 rounded-xl border border-slate-100 shadow-sm">
+                        <div class="flex justify-between items-center mb-2">
+                            <h4 class="font-bold text-slate-800">CPI - מדד המחירים לצרכן</h4>
+                            <span class="text-xs bg-red-100 text-red-600 px-2 py-1 rounded-full font-bold">קריטי</span>
+                        </div>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            <strong>מה זה:</strong> מודד את השינוי במחיר סל המוצרים והשירותים הממוצע לאזרח.
+                            <br>
+                            <strong>השפעה:</strong> CPI גבוה מהצפוי מקשה על הפד להוריד ריבית ולעיתים מחזק ציפייה להעלאה, וזה בדרך כלל לא טוב למניות צמיחה. CPI נמוך מהצפוי עושה את ההפך.
+                        </p>
+                    </div>
+
+                    <div class="macro-detail-card bg-white p-4 rounded-xl border border-slate-100 shadow-sm" style="border-right-color: #10b981;">
+                        <div class="flex justify-between items-center mb-2">
+                            <h4 class="font-bold text-slate-800">NFP - דוח התעסוקה</h4>
+                            <span class="text-xs bg-emerald-100 text-emerald-600 px-2 py-1 rounded-full font-bold">חשוב מאוד</span>
+                        </div>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            <strong>מה זה:</strong> מספר המשרות החדשות שנוצרו (ללא חקלאות).
+                            <br>
+                            <strong>השפעה:</strong> שוק עבודה חזק מאפשר לפד להחזיק ריבית גבוהה ללא חשש ממיתון. נתון חלש מעלה חשש מהאטה, ומחזק ציפייה להורדת ריבית.
+                        </p>
+                    </div>
+
+                    <div class="macro-detail-card bg-white p-4 rounded-xl border border-slate-100 shadow-sm" style="border-right-color: #8b5cf6;">
+                        <div class="flex justify-between items-center mb-2">
+                            <h4 class="font-bold text-slate-800">PCE - מדד ההוצאה לצריכה</h4>
+                            <span class="text-xs bg-purple-100 text-purple-600 px-2 py-1 rounded-full font-bold">המועדף על הפד</span>
+                        </div>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            <strong>מה זה:</strong> מדד אינפלציה דומה ל-CPI אך מדויק יותר עבור הבנק המרכזי.
+                            <br>
+                            <strong>השפעה:</strong> זהו המדד שהפד מתבסס עליו בעיקר, ויעד האינפלציה שלו הוא 2%.
+                        </p>
+                    </div>
+
+                    <div class="macro-detail-card bg-white p-4 rounded-xl border border-slate-100 shadow-sm" style="border-right-color: #f59e0b;">
+                        <div class="flex justify-between items-center mb-2">
+                            <h4 class="font-bold text-slate-800">GDP - תוצר מקומי גולמי</h4>
+                            <span class="text-xs bg-amber-100 text-amber-600 px-2 py-1 rounded-full font-bold">צמיחה</span>
+                        </div>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            <strong>מה זה:</strong> הערך הכולל של הסחורות והשירותים שהופקו בארה"ב.
+                            <br>
+                            <strong>השפעה:</strong> GDP שלילי במשך שני רבעונים רצופים נחשב בדרך כלל ל"מיתון טכני". ההגדרה הרשמית בארה"ב נקבעת על ידי ארגון NBER ונשענת על נתונים רחבים יותר.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-16"><div class="bg-white p-6 rounded-2xl border border-slate-200"><h3 class="font-bold text-lg mb-1">📅 הדוחות הקרובים בפועל</h3><p class="text-xs text-slate-500 mb-3">נטען אוטומטית מהאתר (BLS ולוח ה-FOMC). השעה לפי שעון ניו יורק.</p><div id="upcoming" class="text-sm text-slate-600">טוען…</div></div></section>
+
+        <!-- Section 5: Psychology Simulator -->
+        <section class="mb-16">
+            <div class="bg-slate-100 p-8 rounded-3xl">
+                <h2 class="text-2xl font-bold mb-6 text-center">5. פסיכולוגיית שוק: איך הסנטימנט עובד?</h2>
+                <div class="flex flex-col md:flex-row gap-8 items-center">
+                    <div class="flex-1 space-y-4">
+                        <button onclick="setMood('risk-on')" class="w-full p-4 bg-emerald-500 text-white font-bold rounded-xl hover:bg-emerald-600 transition shadow-lg shadow-emerald-200">מצב "Risk-On" (תיאבון לסיכון)</button>
+                        <button onclick="setMood('risk-off')" class="w-full p-4 bg-red-500 text-white font-bold rounded-xl hover:bg-red-600 transition shadow-lg shadow-red-200">מצב "Risk-Off" (בריחה לביטחון)</button>
+                    </div>
+                    <div id="mood-display" class="flex-1 bg-white p-6 rounded-2xl border-2 border-dashed border-slate-300 min-h-[150px] flex flex-col justify-center">
+                        <p class="text-slate-400 text-center italic">בחר מצב שוק כדי לראות לאן הכסף זורם...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="text-center text-slate-400 text-sm pb-10">
+            האנציקלופדיה האינטראקטיבית לשוק ההון האמריקאי | תוכן כללי · עודכן 17.12.2026 · FALILO FINANCE
+        </footer>
+    </div>
+
+    <script>
+        fetch('data.json?'+Date.now()).then(r=>r.json()).then(d=>{const t=new Date().toISOString().slice(0,10),L=(d.macroCal&&d.macroCal.items||[]).filter(e=>e.date>=t).slice(0,8);document.getElementById('upcoming').innerHTML=L.length?L.map(e=>'<div class="flex justify-between border-t border-slate-100 py-2"><b>'+e.name+'</b><span dir="ltr">'+e.date.split('-').reverse().join('/')+(e.time?' · '+e.time:'')+'</span></div>').join(''):'אין אירועים זמינים כרגע.'}).catch(()=>{document.getElementById('upcoming').textContent='לא ניתן לטעון כרגע.'});
+        const details = {
+            fed: {
+                title: "Federal Reserve (The Fed)",
+                text: "הבנק המרכזי של ארה\"ב. תפקידו לשמור על אינפלציה נמוכה ותעסוקה גבוהה. הוא עושה זאת בעיקר דרך קביעת הריבית וניהול כמות הכסף במחזור.",
+                news: "חפשו את 'החלטת הריבית' ואת מסיבת העיתונאים של יו\"ר הפד.",
+                wallet: "הריבית קובעת כמה תשלמו על המשכנתא וכמה תקבלו בפיקדון."
+            },
+            sec: {
+                title: "Securities & Exchange Commission",
+                text: "הרגולטור ששומר עליכם. ה-SEC מוודא שחברות לא משקרות בדוחות שלהן ושאין 'מסחר פנים' (אנשים עם מידע סודי שמרוויחים על חשבונכם).",
+                news: "חפשו 'קנסות', 'חקירות נגד חברות' או 'אישור ETF'.",
+                wallet: "ה-SEC מבטיח שהמניה שקניתם מבוססת על נתונים אמיתיים ולא על הונאה."
+            },
+            treasury: {
+                title: "U.S. Department of the Treasury",
+                text: "משרד האוצר האמריקאי. הוא מגייס את הכסף שהממשלה צריכה דרך הנפקת איגרות חוב (Treasuries). אלו נחשבות להשקעה הבטוחה בעולם.",
+                news: "חפשו 'תשואות אג\"ח ל-10 שנים' (10Y Yield).",
+                wallet: "כשתשואות האג\"ח עולות, הן מתחרות במניות על הכסף ומכבידות על הערכות השווי, במיוחד של מניות צמיחה. הקשר לא קבוע."
+            }
+        };
+
+        function showDetail(key) {
+            const box = document.getElementById('detail-box');
+            const data = details[key];
+            document.getElementById('detail-title').innerText = data.title;
+            document.getElementById('detail-text').innerText = data.text;
+            document.getElementById('detail-news').innerText = data.news;
+            document.getElementById('detail-wallet').innerText = data.wallet;
+            box.classList.remove('hidden');
+            box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function setMood(mood) {
+            const display = document.getElementById('mood-display');
+            if (mood === 'risk-on') {
+                display.innerHTML = `
+                    <h4 class="text-emerald-600 font-bold text-xl mb-2">הכסף זורם למניות!</h4>
+                    <p class="text-slate-600 text-sm leading-relaxed">המשקיעים אופטימיים. מחפשים רווחים במניות טכנולוגיה, קריפטו וחברות צמיחה. האג"ח הבטוח נמכר.</p>
+                `;
+                display.className = "flex-1 bg-emerald-50 p-6 rounded-2xl border-2 border-emerald-200 flex flex-col justify-center animate-pulse";
+                setTimeout(() => display.classList.remove('animate-pulse'), 1000);
+            } else {
+                display.innerHTML = `
+                    <h4 class="text-red-600 font-bold text-xl mb-2">הכסף בורח למקלט!</h4>
+                    <p class="text-slate-600 text-sm leading-relaxed">פחד בשוק. משקיעים מוכרים מניות וקונים אג"ח ממשלתי, דולר וזהב. מניות ה'ערך' (דיבידנדים) מחזיקות מעמד טוב יותר.</p>
+                `;
+                display.className = "flex-1 bg-red-50 p-6 rounded-2xl border-2 border-red-200 flex flex-col justify-center animate-pulse";
+                setTimeout(() => display.classList.remove('animate-pulse'), 1000);
+            }
+        }
+
+        const ctx = document.getElementById('macroChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['CPI (אינפלציה)', 'NFP (תעסוקה)', 'GDP (צמיחה)', 'PCE (הפד)', 'Sentiment'],
+                datasets: [
+                    {
+                        label: 'חשיבות לריבית (1-10)',
+                        data: [10, 9, 7, 10, 5],
+                        backgroundColor: '#3b82f6',
+                        borderRadius: 5
+                    },
+                    {
+                        label: 'תנודתיות בבורסה',
+                        data: [9.5, 8.5, 6, 8, 4],
+                        backgroundColor: '#94a3b8',
+                        borderRadius: 5
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { font: { family: 'Assistant' } } }
+                },
+                scales: {
+                    y: { beginAtZero: true, max: 12, ticks: { display: false } },
+                    x: { ticks: { font: { family: 'Assistant', size: 10 } } }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
