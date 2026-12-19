@@ -34,6 +34,14 @@ export async function weeklyCross(s) {
     const x = crossInfo(b); return x ? { ...x, weeks: x.daysAgo, daysAgo: undefined, bars: b.length } : null;
   } catch { return null; }
 }
+// נרות חודשיים (20 שנה): לתמיכה/התנגדות ואיתות מילוט חודשי (SMA 10 חודשים), פחות רועש מיומי/שבועי
+export async function monthlyBars(s) {
+  try {
+    const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(s)}?range=20y&interval=1mo`, { headers: UA, signal: AbortSignal.timeout(12000) });
+    if (!r.ok) return null; const j = (await r.json()).chart.result[0], q = j.indicators.quote[0];
+    return j.timestamp.map((t, i) => ({ d: new Date(t * 1000).toISOString().slice(0, 10), h: q.high[i], l: q.low[i], c: q.close[i], v: q.volume ? q.volume[i] : undefined })).filter(x => x.c != null && x.h != null && x.l != null);
+  } catch { return null; }
+}
 export async function bars(s) {
   for (const f of [yahoo, stooq]) { try { const b = await f(s); if (b.length >= 60) return { bars: b, src: f.name }; } catch {} }
   return null;
