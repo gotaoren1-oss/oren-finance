@@ -13,11 +13,13 @@ import { updateControl } from './control.mjs';
 import { collectCrypto } from './crypto.mjs';
 import { collectAnalysts } from './analysts.mjs';
 import { analyze, postMortem, parseEarnings, extractTickers, SECTORS } from './analyst.mjs';
+import { loadCikMap, collectFundamentals } from './fundamentals.mjs';
 
 const T0 = Date.now(), ISO = new Date(T0).toISOString(), AGE_H = { news: 36, video: 72 }, MAX_TICKERS = 80;
 const EMAIL = process.env.CONTACT_EMAIL || 'user@example.com';
 const UA = { 'User-Agent': `Mozilla/5.0 (compatible; OrenFinance/1.0; ${EMAIL})` };
 const old = (() => { try { return JSON.parse(fs.readFileSync('data.json', 'utf8')); } catch { return {}; } })();
+const cikMapCache = (() => { try { return JSON.parse(fs.readFileSync('cik-map.json', 'utf8')); } catch { return null; } })(); // מטמון טיקר←CIK בקובץ נפרד, לא ב-data.json (כ-800KB, לא נטען ע"י האתר)
 const get = async (u, h = {}) => { try { const r = await fetch(u, { headers: { ...UA, ...h }, signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error(r.status); return await r.text(); } catch (e) { console.error('נכשל:', u, e.message); return ''; } };
 const jget = async (u, h) => { try { return JSON.parse(await get(u, h)); } catch { return null; } };
 const tag = (s, t) => ((s.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)</${t}>`)) || [])[1] || '').replace(/<!\[CDATA\[|\]\]>/g, '').trim();
@@ -134,6 +136,17 @@ const ET = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).fo
 const lowSources = health.filter(h => !h.ok && /YouTube/.test(h.name)).map(h => h.name);
 const ETF = new Set(['SPY', 'QQQ', '^VIX', 'BTC-USD', 'ETH-USD', ...Object.keys(SECTORS)]), anSyms = [...new Set([...(old.control?.open || []).map(p => p.ticker), ...Object.entries(S).filter(([k]) => !ETF.has(k)).sort((a, b) => b[1].combined - a[1].combined).map(([k]) => k)])].filter(k => !ETF.has(k) && !k.includes('-')).slice(0, 30);
 const anRes = await collectAnalysts(anSyms, S, { T0 }); HL('אנליסטים (Yahoo)', anRes.ok, anRes.detail); step('אנליסטים', anRes.ok ? `${anRes.n} מניות עם קונצנזוס ויעד מחיר` : `לא נטען: ${anRes.detail}`);
+// פונדמנטלי (SEC XBRL): Piotroski / Altman Z / איכות. אם נכשל, נשארת התמונה הקודמת. מיפוי הטיקרים ל-CIK נשמר בקובץ נפרד כדי לא לנפח את data.json
+let fundamentals = old.fundamentals || null;
+try {
+  const cikMap = await loadCikMap(jget, EMAIL, cikMapCache);
+  if (cikMap && Object.keys(cikMap).length > 1000 && cikMap !== cikMapCache) { try { fs.writeFileSync('cik-map.json', JSON.stringify(cikMap)); } catch {} }
+  const fPrices = Object.fromEntries(anSyms.map(t => [t, S[t]?.price ?? null]));
+  const fr = await collectFundamentals(jget, anSyms, { email: EMAIL, cikMap, prices: fPrices });
+  fundamentals = { items: fr.items, ok: fr.ok, bad: fr.bad, at: fr.at };
+  HL('נתונים פונדמנטליים (SEC)', fr.ok.length > 0, `${fr.ok.length}/${anSyms.length} מניות · Piotroski + Altman Z + איכות`);
+  step('פונדמנטלי', fr.ok.length ? `${fr.ok.length} מניות נבדקו מול דוחות SEC (F-Score, Altman Z, איכות רווח)` : 'לא נטען אף נתון, נשאר הקודם');
+} catch (e) { HL('נתונים פונדמנטליים (SEC)', false, 'נכשל: ' + e.message); step('פונדמנטלי', 'נכשל: ' + e.message); }
 let EV = { events: old.events || [], sec: { ok: false, detail: 'לא הורץ' }, news: { ok: false, detail: '' } };
 try { const evT = Object.keys(S).filter(k => !k.includes('-') && !k.startsWith('^') && !ETF.has(k)); EV = await collectEvents({ get, items, S, tickers: evT, email: EMAIL, prev: old.events || [], T0 }); HL('RADAR · דיווחים רשמיים (\u200e8-K\u200e)', EV.sec.ok, EV.sec.detail); HL('RADAR · כותרות הנהלה', EV.news.ok, EV.news.detail); step('RADAR', `${EV.events.length} אירועי הנהלה והחלטות חברה`); } catch (e) { console.error('RADAR:', e.message); HL('RADAR · דיווחים רשמיים (\u200e8-K\u200e)', false, 'שגיאה: ' + e.message.slice(0, 60)); }
 const analysis = analyze({ events: EV.events, prev: old, AN: anRes.data, items, S, market, macro, earningsText: earnings, filings, crypto, trend, ET, lowSources, now: new Date(T0) });
@@ -160,7 +173,7 @@ try { const c = await collectCrisis(get, S['^VIX']?.price ?? null); if (c && !c.
 let macroCal = old.macroCal || { items: [] };
 try { const m = await buildMacroCal(get, old.macroCal?.items || [], new Date(T0)); macroCal = { ...m, at: ISO }; HL('לוח מאקרו (BLS + הפד)', m.verified, m.verified ? `${m.items.length} אירועים קרובים` : 'לא נקרא, נשאר הלוח הקודם'); } catch (e) { console.log('macroCal:', e.message); }
 HL('לוח מסחר Nasdaq', true, calendar.verified ? calendar.note : 'לא אומת מול Nasdaq, נשאר לוח מחושב');
-const OUT = { updated: ISO, macroCal, fx, headlines, calendar, crisis, lastRun: { ok: true, at: ISO }, chan, crypto, prices, whales, news, yt, filings, events: EV.events, signals: S, market, macro: mItems.length ? macro : old.macro, analysis, control: ctrl, health, meta: { steps, seconds: Math.round((Date.now() - T0) / 1000) } };
+const OUT = { updated: ISO, macroCal, fx, headlines, calendar, crisis, lastRun: { ok: true, at: ISO }, chan, crypto, prices, whales, news, yt, filings, events: EV.events, signals: S, market, macro: mItems.length ? macro : old.macro, analysis, control: ctrl, fundamentals, health, meta: { steps, seconds: Math.round((Date.now() - T0) / 1000) } };
  // התראות במייל: לא זורק שגיאות, ובלי הגדרות לא עושה כלום
 fs.writeFileSync('data.json', JSON.stringify(OUT));
 try { fs.writeFileSync('bot.json', JSON.stringify(botSlim(OUT))); } catch (e) { console.log('bot.json נכשל:', e.message); }
