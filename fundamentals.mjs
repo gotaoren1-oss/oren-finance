@@ -91,7 +91,9 @@ export function piotroski(facts) {
 // ---- Altman Z-Score (מודל 1968 לחברות ציבוריות תעשייתיות). X4 דורש שווי שוק (מועבר מבחוץ, כי אין כאן מחיר) ----
 export function altmanZ(facts, marketCap) {
   const a = instant(facts, TAGS.assets), ac = instant(facts, TAGS.assetsCurrent), lc = instant(facts, TAGS.liabilitiesCurrent);
-  const re = instant(facts, TAGS.retainedEarnings), liab = instant(facts, TAGS.liabilities);
+  const re = instant(facts, TAGS.retainedEarnings);
+  const eq = instant(facts, TAGS.equity), liabDirect = instant(facts, TAGS.liabilities);
+  const liab = liabDirect ?? (a != null && eq != null ? a - eq : null); // חלק מהחברות (למשל אינטל) לא מתייגות Liabilities ישירות: נכסים פחות הון הוא אותו דבר
   const [ebit1] = latest2(facts, TAGS.ebit), [rev1] = latest2(facts, TAGS.revenue);
   if (a == null || a <= 0) return null;
   const x1 = ac != null && lc != null ? (ac - lc) / a : null, x2 = re != null ? re / a : null, x3 = ebit1 ? ebit1.val / a : null;

@@ -7,6 +7,7 @@ const gaap = (y1, y0) => ({
   AssetsCurrent: { units: { USD: [row('2024-12-31', '2024-01-01', y0.ac), row('2025-12-31', '2025-01-01', y1.ac)] } },
   LiabilitiesCurrent: { units: { USD: [row('2024-12-31', '2024-01-01', y0.lc), row('2025-12-31', '2025-01-01', y1.lc)] } },
   Liabilities: { units: { USD: [row('2024-12-31', '2024-01-01', y0.liab), row('2025-12-31', '2025-01-01', y1.liab)] } },
+  StockholdersEquity: { units: { USD: [row('2024-12-31', '2024-01-01', y0.a - y0.liab), row('2025-12-31', '2025-01-01', y1.a - y1.liab)] } },
   RetainedEarningsAccumulatedDeficit: { units: { USD: [row('2024-12-31', '2024-01-01', y0.re), row('2025-12-31', '2025-01-01', y1.re)] } },
   NetIncomeLoss: { units: { USD: [row('2024-12-31', '2024-01-01', y0.ni), row('2025-12-31', '2025-01-01', y1.ni)] } },
   OperatingIncomeLoss: { units: { USD: [row('2024-12-31', '2024-01-01', y0.ebit), row('2025-12-31', '2025-01-01', y1.ebit)] } },
@@ -71,6 +72,12 @@ chk('חברה חלשה: ציון Piotroski נמוך', pioW.score <= 3, true);
 chk('חברה חלשה: Altman Z במצוקה', zW.zone, 'מצוקה');
 chk('חברה חלשה: יש דגל אדום (level 2) לפחות אחד', fullW.flags.some(f => f.level === 2), true);
 chk('חברה חלשה: יש דגל דילול מניות', fullW.flags.some(f => f.text.includes('דילול')), true);
+
+// --- חברה שלא מתייגת Liabilities ישירות (כמו אינטל בפועל): x4 צריך להיגזר מ-Assets-Equity ---
+const noLiabFacts = JSON.parse(JSON.stringify(facts)); delete noLiabFacts.facts['us-gaap'].Liabilities;
+const zFallback = altmanZ(noLiabFacts, 5000);
+chk('Altman Z: גזירת Liabilities מ-Assets-Equity כש-Liabilities חסר', zFallback.z, zMcap.z);
+chk('Altman Z: hasMarketCap=true גם בגזירה (התיקון לבאג אינטל)', zFallback.hasMarketCap, true);
 
 console.log(fails ? `\n${fails} בדיקות נכשלו` : '\nכל הבדיקות עברו ✔');
 process.exit(fails ? 1 : 0);
