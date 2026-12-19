@@ -7,7 +7,7 @@ import { collectCrisis } from './crisis.mjs';
 import { botSlim } from './botslim.mjs';
 import { buildMacroCal } from './macrocal.mjs';
 import fs from 'fs';
-import { bars, analyzeFull, weeklyCross } from './engine.mjs';
+import { bars, analyzeFull, weeklyCross, monthlyBars } from './engine.mjs';
 import { collectEvents } from './events.mjs';
 import { updateControl } from './control.mjs';
 import { collectCrypto } from './crypto.mjs';
@@ -15,6 +15,7 @@ import { collectAnalysts } from './analysts.mjs';
 import { analyze, postMortem, parseEarnings, extractTickers, SECTORS } from './analyst.mjs';
 import { loadCikMap, collectFundamentals } from './fundamentals.mjs';
 import { computeBreadth } from './breadth.mjs';
+import { monthlyEscape, nearestLevels } from './monthly.mjs';
 
 const T0 = Date.now(), ISO = new Date(T0).toISOString(), AGE_H = { news: 36, video: 72 }, MAX_TICKERS = 80;
 const EMAIL = process.env.CONTACT_EMAIL || 'user@example.com';
@@ -118,6 +119,22 @@ for (const sym of wl) { const r = R[sym]; if (r) { B[sym] = r.bars; S[sym] = { .
 { const wS = ['SPY', 'QQQ', ...Object.entries(S).filter(([k]) => !k.includes('-') && !k.startsWith('^') && !Object.keys(SECTORS).includes(k) && !['SPY', 'QQQ'].includes(k)).sort((a, b) => b[1].combined - a[1].combined).slice(0, 30).map(([k]) => k)]; let wi = 0, wOk = 0;
   await Promise.all(Array.from({ length: 6 }, async () => { while (wi < wS.length) { const k = wS[wi++], w = await weeklyCross(k); if (w) { S[k].wcross = w; wOk++; } } }));
   HL('חצייה שבועית (Yahoo)', wOk >= wS.length * .5, `${wOk}/${wS.length} נכסים עם נרות שבועיים`); step('חצייה שבועית', `${wOk} נכסים נבדקו על נרות שבועיים (EMA 50 מול 200)`); }
+// נרות חודשיים: איתות מילוט ל-SPY/QQQ (SMA 10 חודשים + שפל 3 חודשים + קרבה לתמיכה) ותמיכה/התנגדות לעד 15 המניות החזקות ביותר
+let monthly = old.monthly || null;
+try {
+  const mS = ['SPY', 'QQQ', ...Object.entries(S).filter(([k]) => !k.includes('-') && !k.startsWith('^') && !Object.keys(SECTORS).includes(k) && !['SPY', 'QQQ'].includes(k)).sort((a, b) => b[1].combined - a[1].combined).slice(0, 15).map(([k]) => k)];
+  const mkt = {}, stocks = {}; let mi = 0, mOk = 0;
+  await Promise.all(Array.from({ length: 6 }, async () => {
+    while (mi < mS.length) {
+      const k = mS[mi++], mb = await monthlyBars(k); if (!mb) continue; mOk++;
+      if (k === 'SPY' || k === 'QQQ') { const e = monthlyEscape(mb); if (e) mkt[k] = e; }
+      else { const price = S[k]?.price; if (price != null) { const lv = nearestLevels(mb, price); stocks[k] = { ...lv, price }; } }
+    }
+  }));
+  monthly = { market: mkt, stocks, at: ISO };
+  HL('נרות חודשיים (Yahoo)', mOk >= mS.length * .5, `${mOk}/${mS.length} נכסים עם נרות חודשיים`);
+  step('נרות חודשיים', `איתות מילוט ל-SPY/QQQ${mkt.SPY ? ` (SPY: ${mkt.SPY.label})` : ''}${mkt.QQQ ? `, QQQ: ${mkt.QQQ.label}` : ''} · תמיכה/התנגדות ל-${Object.keys(stocks).length} מניות`);
+} catch (e) { HL('נרות חודשיים (Yahoo)', false, 'נכשל: ' + e.message); }
 const spyAge = S.SPY ? (T0 - new Date(S.SPY.date)) / 864e5 : 99;
 HL('מחירים (Yahoo / Stooq)', Object.keys(S).length >= wl.length * .7, `${Object.keys(S).length}/${wl.length} נכסים`); HL('עדכניות מחירים', spyAge <= 5, S.SPY ? 'סגירה אחרונה ' + S.SPY.date : 'אין נתון');
 
@@ -178,7 +195,7 @@ try { const c = await collectCrisis(get, S['^VIX']?.price ?? null); if (c && !c.
 let macroCal = old.macroCal || { items: [] };
 try { const m = await buildMacroCal(get, old.macroCal?.items || [], new Date(T0)); macroCal = { ...m, at: ISO }; HL('לוח מאקרו (BLS + הפד)', m.verified, m.verified ? `${m.items.length} אירועים קרובים` : 'לא נקרא, נשאר הלוח הקודם'); } catch (e) { console.log('macroCal:', e.message); }
 HL('לוח מסחר Nasdaq', true, calendar.verified ? calendar.note : 'לא אומת מול Nasdaq, נשאר לוח מחושב');
-const OUT = { updated: ISO, macroCal, fx, headlines, calendar, crisis, lastRun: { ok: true, at: ISO }, chan, crypto, prices, whales, news, yt, filings, events: EV.events, signals: S, market, macro: mItems.length ? macro : old.macro, analysis, control: ctrl, fundamentals, breadth, health, meta: { steps, seconds: Math.round((Date.now() - T0) / 1000) } };
+const OUT = { updated: ISO, macroCal, fx, headlines, calendar, crisis, lastRun: { ok: true, at: ISO }, chan, crypto, prices, whales, news, yt, filings, events: EV.events, signals: S, market, macro: mItems.length ? macro : old.macro, analysis, control: ctrl, fundamentals, breadth, monthly, health, meta: { steps, seconds: Math.round((Date.now() - T0) / 1000) } };
  // התראות במייל: לא זורק שגיאות, ובלי הגדרות לא עושה כלום
 fs.writeFileSync('data.json', JSON.stringify(OUT));
 try { fs.writeFileSync('bot.json', JSON.stringify(botSlim(OUT))); } catch (e) { console.log('bot.json נכשל:', e.message); }
