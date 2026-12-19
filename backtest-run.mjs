@@ -35,6 +35,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.log(`הורצו ${r.universe.ok.length}/${UNIVERSE.length} מניות, ${r.seconds} שניות`);
     console.log('stats:', JSON.stringify(r.stats));
     console.log('openAtEnd:', r.openAtEnd);
+    // שומר מגן: אם רוב היקום נכשל לטעון, נשאר הקובץ הקודם במקום בקטבק חלקי/מוטה
+    let old = null; try { old = JSON.parse(fs.readFileSync('backtest.json', 'utf8')); } catch {}
+    if (r.universe.ok.length < UNIVERSE.length * 0.6 && old) {
+      console.log(`backtest: רק ${r.universe.ok.length}/${UNIVERSE.length} נטענו, נשאר הקובץ הקודם`);
+      process.exit(0);
+    }
     fs.writeFileSync('backtest.json', JSON.stringify({ trades: r.trades, stats: r.stats, universe: r.universe, openAtEnd: r.openAtEnd, at: new Date().toISOString() }));
   })();
 }

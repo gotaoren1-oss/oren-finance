@@ -1,0 +1,39 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="favicon-32.png" type="image/png"><title>FALILO · בקטבק היסטורי</title><link rel="stylesheet" href="fin.css">
+<style>
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.kp>div{border:1px solid var(--line);border-radius:14px;padding:12px;background:#ffffff06;text-align:center}.kp b{display:block;font-size:20px;font-weight:800;direction:ltr}.kp span{font-size:11.5px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 7px;border-bottom:1px solid #ffffff0d;text-align:right}th{color:var(--mut);font-weight:600}
+</style></head><body><div class="w">
+<a class="home" href="index.html">‹ חזרה לדף הראשי</a>
+<div class="top"><div class="logo">F</div><div><h1>בקטבק היסטורי</h1><div class="sub">אותם כללים בדיוק, על נתונים היסטוריים אמיתיים - לא ה"בקרה" החיה</div></div></div>
+<div class="note">הליכה יום-אחר-יום על נתונים היסטוריים אמיתיים (ללא ידיעה מוקדמת - בכל יום נעשה שימוש רק בנתונים עד אותו יום), על יקום קבוע של מניות גדולות ונזילות. עסקת מעקב אחת פתוחה בכל רגע נתון, לפי אותם כללי כניסה/יציאה שהאתר כבר משתמש בהם (Stop = ATR×2, יעד = פי 2 מהסיכון, יציאה בשבירת מגמה או אחרי 60 יום). תוצאות העבר אינן מבטיחות תוצאות דומות בעתיד - זה כלי לבדיקת הכללים עצמם, לא תחזית.</div>
+<div id="out"><div class="note">טוען…</div></div>
+</div>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nf=(x,d=1)=>x==null?'-':(+x).toLocaleString('he-IL',{maximumFractionDigits:d,minimumFractionDigits:0});
+const pc=x=>x==null?'-':(x>=0?'+':'-')+nf(Math.abs(x),2)+'%';
+function chart(curve,w=680,h=220){const n=curve.length,pad=40,mx=Math.max(...curve)*1.05,mn=Math.min(...curve)*0.95,X=i=>pad+(w-pad-10)*i/(n-1||1),Y=v=>h-24-(h-36)*(v-mn)/(mx-mn||1),pl=curve.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
+ let g='';for(let k=0;k<=4;k++){const v=mn+(mx-mn)*k/4,y=Y(v);g+=`<line x1="${pad}" x2="${w-10}" y1="${y}" y2="${y}" stroke="#ffffff14"/><text x="${pad-6}" y="${y+3}" text-anchor="end" font-size="10" fill="#8fb09c">${nf(v,0)}</text>`}
+ return `<svg viewBox="0 0 ${w} ${h}" style="width:100%"><g>${g}</g><polyline fill="none" stroke="#38d27f" stroke-width="2.4" points="${pl}"/></svg>`}
+async function load(){
+ let d=null;try{const r=await fetch('backtest.json?'+Date.now(),{cache:'no-store'});if(r.ok)d=await r.json()}catch{}
+ if(!d||!d.stats||!d.stats.n){$('out').innerHTML='<div class="note">אין עדיין תוצאות בקטבק. ייתכן שההרצה החודשית הראשונה עוד לא בוצעה (אפשר גם להריץ ידנית ב-Actions).</div>';return}
+ const s=d.stats;
+ let h=`<div class="kp">
+ <div><b>${s.n}</b><span>עסקאות ב-${s.years} שנים</span></div>
+ <div><b class="${s.winRate>=50?'u':'d'}">${nf(s.winRate,1)}%</b><span>אחוז הצלחה</span></div>
+ <div><b class="${s.avgPnl>=0?'u':'d'}">${pc(s.avgPnl)}</b><span>תשואה ממוצעת לעסקה</span></div>
+ <div><b class="${s.avgAlpha>=0?'u':'d'}">${pc(s.avgAlpha)}</b><span>אלפא ממוצעת מול S&P 500</span></div>
+ <div><b class="${s.cagrPct>=0?'u':'d'}">${pc(s.cagrPct)}</b><span>תשואה שנתית מצטברת (CAGR)</span></div>
+ <div><b class="d">-${nf(s.maxDrawdownPct,1)}%</b><span>ירידה מקסימלית מהשיא (Drawdown)</span></div>
+ </div>
+ <div class="card"><h2>📈 עקומת הון (100 בהתחלה, עסקה אחת בכל רגע, בלי מינוף)</h2>${chart(s.curve)}</div>
+ <div class="card"><h2>📋 ${d.trades.length} עסקאות אחרונות</h2><div style="overflow:auto"><table><tr><th>מניה</th><th>כניסה</th><th>יציאה</th><th>ימים</th><th>תשואה</th><th>אלפא</th><th>סיבת יציאה</th></tr>`
+ +d.trades.slice(-40).reverse().map(t=>`<tr><td>${esc(t.ticker)}</td><td>${esc(t.entryDate)}</td><td>${esc(t.exitDate)}</td><td class="n">${t.days}</td><td class="n ${t.pnl>=0?'u':'d'}">${pc(t.pnl)}</td><td class="n ${(t.alpha??0)>=0?'u':'d'}">${pc(t.alpha)}</td><td>${{stop:'Stop',target:'יעד',['trend-break']:'שבירת מגמה','max-days':'60 יום'}[t.why]||t.why}</td></tr>`).join('')
+ +`</table></div><div class="hint">יקום: ${esc((d.universe?.ok||[]).join(', '))}${d.openAtEnd?` · עסקה פתוחה כרגע (לצורך הבקטבק בלבד): ${esc(d.openAtEnd)}`:''} · עודכן: ${esc(new Date(d.at).toLocaleString('he-IL'))}</div></div>`;
+ $('out').innerHTML=h;
+}
+load();
+</script>
+</body></html>
