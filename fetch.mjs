@@ -16,6 +16,7 @@ import { analyze, postMortem, parseEarnings, extractTickers, SECTORS } from './a
 import { loadCikMap, collectFundamentals } from './fundamentals.mjs';
 import { computeBreadth } from './breadth.mjs';
 import { scanLeaders } from './leaders.mjs';
+import { computeAlerts } from './alerts.mjs';
 import { monthlyEscape, nearestLevels } from './monthly.mjs';
 
 const T0 = Date.now(), ISO = new Date(T0).toISOString(), AGE_H = { news: 36, video: 72 }, MAX_TICKERS = 80;
@@ -205,7 +206,14 @@ try { const c = await collectCrisis(get, S['^VIX']?.price ?? null); if (c && !c.
 let macroCal = old.macroCal || { items: [] };
 try { const m = await buildMacroCal(get, old.macroCal?.items || [], new Date(T0)); macroCal = { ...m, at: ISO }; HL('לוח מאקרו (BLS + הפד)', m.verified, m.verified ? `${m.items.length} אירועים קרובים` : 'לא נקרא, נשאר הלוח הקודם'); } catch (e) { console.log('macroCal:', e.message); }
 HL('לוח מסחר Nasdaq', true, calendar.verified ? calendar.note : 'לא אומת מול Nasdaq, נשאר לוח מחושב');
-const OUT = { updated: ISO, macroCal, fx, headlines, calendar, crisis, lastRun: { ok: true, at: ISO }, chan, crypto, prices, whales, news, yt, filings, events: EV.events, signals: S, market, macro: mItems.length ? macro : old.macro, analysis, control: ctrl, fundamentals, breadth, monthly, leaders, health, meta: { steps, seconds: Math.round((Date.now() - T0) / 1000) } };
+// מערכת התראות מורחבת: אותם כללים שכבר קיימים (טכני/פונדמנטלי/מגמה/חודשי), מורחבים לכל היקום הנסרק. חישוב טהור, אין בקשת רשת נוספת
+let alerts = old.alerts || null;
+try {
+  alerts = computeAlerts(S, monthly, fundamentals, leaders, { excludeKeys: ETF });
+  HL('מערכת התראות מורחבת', true, `${alerts.n} מניות עם דגל זהירות${alerts.marketWarn.length ? ' · אזהרת שוק: ' + alerts.marketWarn.join(', ') : ''}`);
+  step('התראות', `${alerts.n} מניות מתוך היקום הנסרק עם דגל זהירות לפי הכללים הקבועים${alerts.marketWarn.length ? ' · איתות מילוט חודשי פעיל ב-' + alerts.marketWarn.join(', ') : ''}`);
+} catch (e) { HL('מערכת התראות מורחבת', false, 'נכשל: ' + e.message); }
+const OUT = { updated: ISO, macroCal, fx, headlines, calendar, crisis, lastRun: { ok: true, at: ISO }, chan, crypto, prices, whales, news, yt, filings, events: EV.events, signals: S, market, macro: mItems.length ? macro : old.macro, analysis, control: ctrl, fundamentals, breadth, monthly, leaders, alerts, health, meta: { steps, seconds: Math.round((Date.now() - T0) / 1000) } };
  // התראות במייל: לא זורק שגיאות, ובלי הגדרות לא עושה כלום
 fs.writeFileSync('data.json', JSON.stringify(OUT));
 try { fs.writeFileSync('bot.json', JSON.stringify(botSlim(OUT))); } catch (e) { console.log('bot.json נכשל:', e.message); }

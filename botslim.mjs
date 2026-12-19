@@ -22,6 +22,7 @@ export function botSlim(d) {
       sectors: (d.analysis?.sectors || []).map(s => pick(s, ['name', 'etf', 'score', 'note'])),
       themes: (d.analysis?.themes || []).slice(0, 8).map(t => pick(t, ['topic', 'count', 'tickers', 'sentiment'])),
       crypto: d.analysis?.crypto ? pick(d.analysis.crypto, ['view', 'btc', 'eth']) : null
-    }
+    },
+    alerts: d.alerts ? { marketWarn: d.alerts.marketWarn || [], n: d.alerts.n, items: Object.fromEntries(Object.entries(d.alerts.items || {}).filter(([, v]) => v.level === 'severe').map(([k, v]) => [k, pick(v, ['level', 'reasons'])])) } : null
   };
 }
