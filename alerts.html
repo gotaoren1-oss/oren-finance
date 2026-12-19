@@ -1,0 +1,38 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="favicon-32.png" type="image/png"><title>FALILO · מערכת התראות</title><link rel="stylesheet" href="fin.css">
+<style>
+.warnbar{background:#ff7a6e18;border:1px solid #ff7a6e66;color:#ffb3aa;border-radius:14px;padding:12px 16px;font-size:13.5px;margin-bottom:14px;line-height:1.7}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.seg button{flex:1;min-width:120px}
+.al{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:9px;background:#ffffff06;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.al .tk{font-weight:800;font-size:16px;direction:ltr}
+.badge{padding:3px 11px;border-radius:99px;font-size:12px;font-weight:800}.badge.sell{background:#ff7a6e2a;color:var(--dn)}.badge.avoid{background:#d8b45a2a;color:var(--gold)}.badge.severe{outline:1px solid currentColor}
+.al ul{margin:4px 0 0;padding-inline-start:18px;font-size:12.5px;line-height:1.8;width:100%;color:var(--mut)}
+.empty{text-align:center;color:var(--mut);padding:30px 10px;font-size:14px}
+</style></head><body><div class="w">
+<a class="home" href="index.html">‹ חזרה לדף הראשי</a>
+<div class="top"><div class="logo">F</div><div><h1>מערכת התראות מורחבת</h1><div class="sub">אותם כללים שהמערכת כבר מחשבת, על כל היקום הנסרק - מול התיק שלך</div></div></div>
+<div class="note">כלי ריכוז בלבד, לפי כללים קבועים. "למכירה" מוצג רק למניות שבתיק שלך (מהדף "התיק שלי" בדפדפן הזה) - "להימנעות/זהירות" למניות אחרות עם דגל שלילי. זה לא איתות שורט, והמערכת לא עושה שורטים. לא תחזית ולא המלצה - רק ציון עובדות לפי כללים.</div>
+<div id="out"><div class="empty">טוען…</div></div>
+</div>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let held=[];try{held=JSON.parse(localStorage.getItem('falilo_pf')||'[]')}catch{held=[]}
+let FILTER='all';
+async function load(){
+ let d=null;try{const r=await fetch('data.json?'+Date.now(),{cache:'no-store'});if(r.ok)d=await r.json()}catch{}
+ if(!d||!d.alerts){$('out').innerHTML='<div class="empty">אין עדיין נתוני התראות. ייתכן שהרצה הראשונה עם המודול הזה עוד לא בוצעה.</div>';return}
+ render(d.alerts)
+}
+function render(A){
+ let h='';
+ if(A.marketWarn&&A.marketWarn.length)h+=`<div class="warnbar">⚠ איתות מילוט חודשי פעיל בשוק הרחב: ${A.marketWarn.map(esc).join(', ')}. זה דגל זהירות כללי לפי כללים קבועים (מחיר מתחת לממוצע נע 10 חודשי + שפל 3 חודשים/קרבה לתמיכה) - לא תחזית, ולא בהכרח אומר ירידה נוספת.</div>`;
+ const rows=Object.entries(A.items||{}).map(([t,v])=>({t,...v,isHeld:held.includes(t)}));
+ const sell=rows.filter(r=>r.isHeld), avoid=rows.filter(r=>!r.isHeld);
+ h+=`<div class="seg"><button class="tab on" data-f="all" onclick="setF('all')">הכול (${rows.length})</button><button class="tab" data-f="sell" onclick="setF('sell')">בתיק שלי · מכירה (${sell.length})</button><button class="tab" data-f="avoid" onclick="setF('avoid')">הימנעות/זהירות (${avoid.length})</button></div>`;
+ const list=FILTER==='sell'?sell:FILTER==='avoid'?avoid:rows.sort((a,b)=>(b.isHeld-a.isHeld)||(b.hardCount-a.hardCount));
+ h+=list.length?list.map(r=>`<div class="al"><span class="badge ${r.isHeld?'sell':'avoid'} ${r.level==='severe'?'severe':''}">${r.isHeld?'מכירה (בתיק שלך)':'הימנעות/זהירות'}</span><span class="tk">${esc(r.t)}</span><span class="m" style="font-size:12px">${r.level==='severe'?'חמור':r.level==='warn'?'אזהרה':'למעקב'}</span><ul>${r.reasons.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join(''):'<div class="empty">אין כרגע התראות בקטגוריה הזו.</div>';
+ $('out').innerHTML=h;
+}
+window.setF=(f)=>{FILTER=f;load()};
+load();
+</script>
+</body></html>
