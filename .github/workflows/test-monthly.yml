@@ -1,0 +1,13 @@
+name: test-monthly
+on:
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: node test-monthly-live.mjs
