@@ -1,0 +1,26 @@
+name: insider
+# מעקב רכישות/מכירות מנהלים (Form 4) פעם ביום (הדיווחים לא רגישים לזמן כמו מחירים, ואין טעם לרענון כל 10 דקות). אפשר גם ידנית: Actions > insider > Run workflow
+on:
+  schedule:
+    - cron: '37 4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: insider
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: node insider-run.mjs
+        env:
+          CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
+      - run: |
+          git config user.name bot && git config user.email bot@users.noreply.github.com
+          git add insider.json; [ -f cik-map.json ] && git add cik-map.json || true
+          git diff --cached --quiet || (git commit -m "update insider" && git pull --rebase -q && git push)
