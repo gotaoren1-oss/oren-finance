@@ -118,8 +118,13 @@ export function quality(facts, marketCap) {
     buybackUSD: buy1 ? Math.abs(buy1.val) : null, netIncomeUSD: ni1?.val ?? null, revenueUSD: rev1?.val ?? null };
 }
 
+// מספר מניות מדולל אחרון, לחישוב שווי שוק מקירוב (מחיר × מניות). מניה אחת ולא זוג-שנים, כי כאן אין צורך בהשוואה
+function dilutedSharesLatest(facts) { const [sh1] = latest2(facts, TAGS.dilutedShares, 'shares'); return sh1?.val ?? null }
+
 // ---- הרכבה: ציון אחד למניה, לפי כללים קבועים (לא משוקלל על ידי מודל) ----
-export function scoreFundamentals(facts, marketCap) {
+// price: מחיר מניה נוכחי (מהמחירים הקיימים באתר, S[sym].price) ← משמש לחישוב שווי שוק מקורב למודל Altman המלא ולתשואת FCF על שווי שוק
+export function scoreFundamentals(facts, price) {
+  const shares = dilutedSharesLatest(facts), marketCap = (price && shares) ? price * shares : null;
   const pio = piotroski(facts), z = altmanZ(facts, marketCap), q = quality(facts, marketCap);
   const flags = [];
   if (pio && pio.score <= 3) flags.push({ level: 2, text: `ציון Piotroski נמוך (${pio.score}/${pio.max}): כמה ממבחני האיכות הפיננסית נכשלים יחד` });
@@ -133,18 +138,18 @@ export function scoreFundamentals(facts, marketCap) {
   if (q.shareChangePct != null && q.shareChangePct < -1) good.push(`צמצום מניות: כ-${Math.abs(q.shareChangePct).toFixed(1)}% פחות מניות (רכישה עצמית נטו)`);
   if (q.grossProfitability != null && q.grossProfitability > 0.33) good.push('רווחיות גולמית גבוהה ביחס לנכסים (Novy-Marx)');
   const n = [pio, z, q.grossProfitability != null].filter(Boolean).length;
-  return { piotroski: pio, altman: z, quality: q, flags, good, coverage: n, asOf: new Date().toISOString().slice(0, 10) };
+  return { piotroski: pio, altman: z, quality: q, flags, good, coverage: n, marketCap, shares, asOf: new Date().toISOString().slice(0, 10) };
 }
 
-// ---- איסוף לכל הרשימה. marketCaps: מפה אופציונלית {TICKER: usd} מהמחירים הקיימים (S[sym].price * shares) ----
-export async function collectFundamentals(jget, tickers, { email, cikMap, marketCaps = {} } = {}) {
+// ---- איסוף לכל הרשימה. prices: מפה אופציונלית {TICKER: מחיר מניה בדולר} מהמחירים הקיימים באתר (S[sym].price) ----
+export async function collectFundamentals(jget, tickers, { email, cikMap, prices = {} } = {}) {
   const out = {}, ok = [], bad = [];
   let i = 0; const T = [...new Set(tickers)];
   await Promise.all(Array.from({ length: 5 }, async () => {
     while (i < T.length) {
       const t = T[i++], cik = cikMap[t]; if (!cik) { bad.push(t); continue; }
       try { const facts = await companyFacts(jget, cik, email); if (!facts?.facts?.['us-gaap']) { bad.push(t); continue; }
-        const s = scoreFundamentals(facts, marketCaps[t]); out[t] = s; ok.push(t);
+        const s = scoreFundamentals(facts, prices[t]); out[t] = s; ok.push(t);
       } catch (e) { bad.push(t); }
     }
   }));

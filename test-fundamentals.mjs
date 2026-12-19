@@ -44,6 +44,8 @@ const zMcap = altmanZ(facts, 5000);
 chk('Altman Z עם שווי שוק גבוה (תוספת x4)', zMcap.z, 10.07);
 chk('Altman Z zone עם שווי שוק = בטוח', zMcap.zone, 'בטוח');
 
+// שווי שוק משוחזר כ-price*מניות מדוללות (95), לצורך בדיקת scoreFundamentals/quality דרך price ולא דרך marketCap ישירות
+const PRICE = 5000 / 95;
 const q = quality(facts, 5000);
 chk('רווחיות גולמית (GP/Assets) = 0.5', q.grossProfitability, 0.5);
 chk('FCF = CFO-capex = 150', q.fcf, 150);
@@ -53,17 +55,18 @@ chk('accrual ratio שלילי (תזרים גבוה מהרווח, איכות טו
 chk('חוב/נכסים = 0.15', q.debtToAssets, 0.15);
 chk('שינוי מניות = -5% (רכישה עצמית נטו)', +q.shareChangePct.toFixed(1), -5);
 
-const full = scoreFundamentals(facts, 5000);
+const full = scoreFundamentals(facts, PRICE);
 chk('אין דגלים אדומים/צהובים בחברה חזקה', full.flags.length, 0);
 chk('יש לפחות 3 נקודות חיוביות', full.good.length >= 3, true);
 chk('כיסוי מלא (3/3: piotroski+altman+gp)', full.coverage, 3);
+chk('שווי שוק מחושב נכון מ-price×מניות', Math.round(full.marketCap), 5000);
 
 // --- מקרה שני: חברה חלשה (מדללת, ממונפת, תזרים נמוך מהרווח) כדי לוודא שהדגלים נדלקים ---
 const weak = { facts: { 'us-gaap': gaap(
   { a: 1000, ac: 300, lc: 350, liab: 800, re: 50, ni: 40, ebit: 30, rev: 900, cogs: 700, cfo: 10, capex: 20, buy: 0, sh: 120, ltd: 600 },
   { a: 950, ac: 320, lc: 300, liab: 700, re: 60, ni: 45, ebit: 40, rev: 880, cogs: 660, cfo: 60, capex: 20, buy: 0, sh: 100, ltd: 500 },
 ) } };
-const pioW = piotroski(weak), zW = altmanZ(weak, 200), fullW = scoreFundamentals(weak, 200);
+const pioW = piotroski(weak), zW = altmanZ(weak, 200), fullW = scoreFundamentals(weak, 200 / 120);
 chk('חברה חלשה: ציון Piotroski נמוך', pioW.score <= 3, true);
 chk('חברה חלשה: Altman Z במצוקה', zW.zone, 'מצוקה');
 chk('חברה חלשה: יש דגל אדום (level 2) לפחות אחד', fullW.flags.some(f => f.level === 2), true);
