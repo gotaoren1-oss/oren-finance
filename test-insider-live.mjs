@@ -5,10 +5,11 @@ import { collectInsider } from './insider.mjs';
 
 const email = process.env.CONTACT_EMAIL || 'test@example.com';
 const get = async (u, h) => { try { const r = await fetch(u, { headers: h, signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error(String(r.status)); return await r.text(); } catch (e) { console.log('נכשל:', u, e.message); return ''; } };
+const jget = async (u, h) => { try { return JSON.parse(await get(u, h)); } catch { return null; } };
 
 const TICKERS = ['AAPL', 'MSFT', 'TSLA', 'META', 'INTC']; // חברות עם היסטוריית Form 4 ציבורית ידועה, לבדיקה בלבד
 let cikMap = null;
-try { cikMap = await loadCikMap(get, email, null); } catch (e) { console.log('loadCikMap נכשל:', e.message); process.exit(1); }
+try { cikMap = await loadCikMap(jget, email, null); } catch (e) { console.log('loadCikMap נכשל:', e.message); process.exit(1); }
 console.log('CIK map size:', Object.keys(cikMap).length);
 
 const res = await collectInsider(get, TICKERS, { email, cikMap, lookbackDays: 180 });
