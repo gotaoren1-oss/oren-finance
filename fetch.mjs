@@ -15,6 +15,7 @@ import { collectAnalysts } from './analysts.mjs';
 import { analyze, postMortem, parseEarnings, extractTickers, SECTORS } from './analyst.mjs';
 import { loadCikMap, collectFundamentals } from './fundamentals.mjs';
 import { computeBreadth } from './breadth.mjs';
+import { scanLeaders } from './leaders.mjs';
 import { monthlyEscape, nearestLevels } from './monthly.mjs';
 
 const T0 = Date.now(), ISO = new Date(T0).toISOString(), AGE_H = { news: 36, video: 72 }, MAX_TICKERS = 80;
@@ -157,6 +158,15 @@ const ETF = new Set(['SPY', 'QQQ', '^VIX', 'BTC-USD', 'ETH-USD', ...Object.keys(
 let breadth = old.breadth || null;
 try { breadth = computeBreadth(B, S, { excludeFromBreadth: ETF }); HL('נפח ורוחב שוק', breadth.breadth != null, breadth.breadth ? `${breadth.breadth.pct}% מעל EMA150 (${breadth.breadth.above}/${breadth.breadth.total})` : 'אין מספיק נתונים'); step('רוחב שוק', breadth.breadth ? `${breadth.breadth.pct}% מהיקום הנסרק מעל EMA150 · ${breadth.distribution.SPY?.count ?? '?'} ימי הפצה ב-S&P 500 (25 ימים)` : 'לא חושב'); }
 catch (e) { HL('נפח ורוחב שוק', false, 'נכשל: ' + e.message); }
+// סורק מובילים (Trend Template, Minervini/O'Neil): ללא בקשת רשת נוספת, חישוב טהור על B/S שכבר נשלפו
+let leaders = old.leaders || null;
+try {
+  const lRes = scanLeaders(B, S, { excludeKeys: ETF });
+  const names = Object.entries(lRes).filter(([, v]) => v.isLeader).map(([k]) => k);
+  leaders = { items: lRes, leaders: names, at: ISO };
+  HL('סורק מובילים (Trend Template)', true, `${names.length} מניות עומדות בכל הקריטריונים${names.length ? ': ' + names.slice(0, 8).join(', ') : ''}`);
+  step('סורק מובילים', `${Object.keys(lRes).length} מניות נבדקו ב-7 קריטריוני Trend Template + דירוג RS · ${names.length} מוגדרות "מובילות"`);
+} catch (e) { HL('סורק מובילים (Trend Template)', false, 'נכשל: ' + e.message); }
 const anRes = await collectAnalysts(anSyms, S, { T0 }); HL('אנליסטים (Yahoo)', anRes.ok, anRes.detail); step('אנליסטים', anRes.ok ? `${anRes.n} מניות עם קונצנזוס ויעד מחיר` : `לא נטען: ${anRes.detail}`);
 // פונדמנטלי (SEC XBRL): Piotroski / Altman Z / איכות. אם נכשל, נשארת התמונה הקודמת. מיפוי הטיקרים ל-CIK נשמר בקובץ נפרד כדי לא לנפח את data.json
 let fundamentals = old.fundamentals || null;
@@ -195,7 +205,7 @@ try { const c = await collectCrisis(get, S['^VIX']?.price ?? null); if (c && !c.
 let macroCal = old.macroCal || { items: [] };
 try { const m = await buildMacroCal(get, old.macroCal?.items || [], new Date(T0)); macroCal = { ...m, at: ISO }; HL('לוח מאקרו (BLS + הפד)', m.verified, m.verified ? `${m.items.length} אירועים קרובים` : 'לא נקרא, נשאר הלוח הקודם'); } catch (e) { console.log('macroCal:', e.message); }
 HL('לוח מסחר Nasdaq', true, calendar.verified ? calendar.note : 'לא אומת מול Nasdaq, נשאר לוח מחושב');
-const OUT = { updated: ISO, macroCal, fx, headlines, calendar, crisis, lastRun: { ok: true, at: ISO }, chan, crypto, prices, whales, news, yt, filings, events: EV.events, signals: S, market, macro: mItems.length ? macro : old.macro, analysis, control: ctrl, fundamentals, breadth, monthly, health, meta: { steps, seconds: Math.round((Date.now() - T0) / 1000) } };
+const OUT = { updated: ISO, macroCal, fx, headlines, calendar, crisis, lastRun: { ok: true, at: ISO }, chan, crypto, prices, whales, news, yt, filings, events: EV.events, signals: S, market, macro: mItems.length ? macro : old.macro, analysis, control: ctrl, fundamentals, breadth, monthly, leaders, health, meta: { steps, seconds: Math.round((Date.now() - T0) / 1000) } };
  // התראות במייל: לא זורק שגיאות, ובלי הגדרות לא עושה כלום
 fs.writeFileSync('data.json', JSON.stringify(OUT));
 try { fs.writeFileSync('bot.json', JSON.stringify(botSlim(OUT))); } catch (e) { console.log('bot.json נכשל:', e.message); }
