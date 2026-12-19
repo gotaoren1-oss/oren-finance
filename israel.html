@@ -1,0 +1,29 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="favicon-32.png" type="image/png"><title>FALILO · שוק ישראלי</title><link rel="stylesheet" href="fin.css">
+<style>
+.idx{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:14px}
+.idx>div{border:1px solid var(--line);border-radius:16px;padding:14px;background:#ffffff06}.idx h3{margin:0 0 4px;font-size:14px;color:var(--gold)}.idx .p{font-size:24px;font-weight:800;direction:ltr}
+table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:7px 8px;border-bottom:1px solid #ffffff0d;text-align:right}th{color:var(--mut);font-weight:600}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:700}.tag.green{background:#38d27f22;color:var(--up)}.tag.yellow{background:#d8b45a22;color:var(--gold)}.tag.red{background:#ff7a6e22;color:var(--dn)}
+</style></head><body><div class="w">
+<a class="home" href="index.html">‹ חזרה לדף הראשי</a>
+<div class="top"><div class="logo">F</div><div><h1>שוק ישראלי</h1><div class="sub">ת"א 35 / ת"א 125 ומניות מובילות - אותו מודל טכני כמו השוק האמריקאי</div></div></div>
+<div class="note">מגבלה ידועה ומוצהרת: אין כרגע מקור חינמי לנתונים מוסדיים (13F-מקבילה) או פונדמנטליים (SEC-מקבילה) לשוק הישראלי - ה-API הרשמי של הבורסה סגור ל-IP ישראלי, ומוצרי "כסף חכם" הם בתשלום. לכן מוצג כאן רק המודל הטכני (מחיר, ממוצעים נעים, RSI, חציות), בדיוק כמו במניות האמריקאיות, על בסיס נתוני יאהו. לא תחזית ולא המלצה.</div>
+<div id="out"><div class="note">טוען…</div></div>
+</div>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nf=(x,d=2)=>x==null?'-':(+x).toLocaleString('he-IL',{maximumFractionDigits:d,minimumFractionDigits:0});
+const pc=x=>x==null?'-':(x>=0?'+':'-')+nf(Math.abs(x),2)+'%';
+const cls=s=>s==='green'?'green':s==='red'?'red':'yellow';
+const lbl=s=>s==='green'?'חיובי':s==='red'?'חלש':'ניטרלי';
+async function load(){
+ let d=null;try{const r=await fetch('israel.json?'+Date.now(),{cache:'no-store'});if(r.ok)d=await r.json()}catch{}
+ if(!d||!d.items){$('out').innerHTML='<div class="note">אין עדיין נתונים. ההרצה הראשונה של המודול הזה (workflow יומי) עוד לא בוצעה.</div>';return}
+ const items=Object.entries(d.items), idx=items.filter(([,v])=>v.kind==='index'), st=items.filter(([,v])=>v.kind==='stock');
+ let h='<div class="idx">'+idx.map(([k,v])=>`<div><h3>${esc(v.he)} (${k.replace('.TA','').replace('^','')})</h3><div class="p">${nf(v.price)} <span class="${v.chg>=0?'u':'d'}" style="font-size:14px">${pc(v.chg)}</span></div><span class="tag ${cls(v.status)}">${lbl(v.status)}</span></div>`).join('')+'</div>';
+ h+='<div class="card"><h2>מניות מובילות</h2><div style="overflow:auto"><table><tr><th>מניה</th><th>מחיר</th><th>שינוי</th><th>RSI</th><th>מודל טכני</th><th>מודל ב׳</th></tr>'+st.map(([k,v])=>`<tr><td>${esc(v.he)} <span class="m" style="direction:ltr;font-size:11.5px">${k.replace('.TA','')}</span></td><td class="n">${nf(v.price,0)}</td><td class="n ${v.chg>=0?'u':'d'}">${pc(v.chg)}</td><td class="n">${nf(v.rsi,0)}</td><td><span class="tag ${cls(v.status)}">${lbl(v.status)}</span></td><td>${esc(v.verdict)}</td></tr>`).join('')+'</table></div><div class="hint">מחירים באגורות (לפי מוסכמת הבורסה לישראל). עודכן: '+esc(new Date(d.at).toLocaleString('he-IL'))+'</div></div>';
+ $('out').innerHTML=h;
+}
+load();
+</script>
+</body></html>
