@@ -1,0 +1,108 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="favicon-32.png" type="image/png"><title>FALILO · בדיקת מניה מאוחדת</title><link rel="stylesheet" href="fin.css">
+<style>
+.srow{display:flex;gap:8px;margin-bottom:14px}.srow input{flex:1;text-transform:uppercase;direction:ltr;text-align:center;font-size:17px;font-weight:700}
+.scoreHead{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.scoreHead .big{font-size:40px;font-weight:900;direction:ltr}
+.agree{display:flex;gap:4px;margin-top:6px}.agree i{width:14px;height:14px;border-radius:4px;display:inline-block}.agree i.ok{background:var(--up)}.agree i.bad{background:var(--dn)}.agree i.wt{background:#7a8f84}
+.sec{border:1px solid var(--line);border-radius:16px;padding:13px 14px;margin-bottom:10px;background:#ffffff06}.sec h4{margin:0 0 8px;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.row2{display:flex;justify-content:space-between;font-size:13.5px;padding:4px 0;border-bottom:1px solid #ffffff0d}.row2:last-child{border-bottom:none}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:700;margin-inline-end:4px;margin-bottom:3px}.tag.ok{background:#38d27f22;color:var(--up)}.tag.bad{background:#ff7a6e22;color:var(--dn)}.tag.wt{background:#8fb09c22;color:var(--mut)}.tag.gold{background:#d8b45a22;color:var(--gold)}
+.empty{text-align:center;color:var(--mut);padding:30px 10px;font-size:14px}
+ul.fl{margin:4px 0 0;padding-inline-start:18px;font-size:13px;line-height:1.8}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+datalist{display:none}
+</style></head><body><div class="w">
+<a class="home" href="index.html">‹ חזרה לדף הראשי</a>
+<div class="top"><div class="logo">F</div><div><h1>בדיקת מניה מאוחדת</h1><div class="sub">כל הכלים שלנו על סימול אחד: טכני, פונדמנטלי, בעלי עניין, משקיעים, חודשי ומובילים</div></div></div>
+<div class="note">כלי ריכוז בלבד: אוסף את מה שכל הכלים הקיימים כבר מחשבים ומציג אותם יחד, לפי כללים קבועים. לא תחזית ולא המלצת קנייה או מכירה. "הסכמות" הן ספירה פשוטה של כמה כלים חיוביים/שליליים - לא ציון משוקלל.</div>
+
+<div class="card">
+<div class="srow"><input id="q" placeholder="סימול, למשל AAPL" list="tix" autocomplete="off"><button class="btn" id="go">בדוק</button></div>
+<datalist id="tix"></datalist>
+<div id="out"></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nf=(x,d=2)=>x==null?'-':(+x).toLocaleString('he-IL',{maximumFractionDigits:d,minimumFractionDigits:0});
+const pc=x=>x==null?'-':(x>=0?'+':'-')+nf(Math.abs(x),2)+'%';
+let D=null, INV=null, INS=null;
+async function J(u){try{const r=await fetch(u+'?t='+Date.now(),{cache:'no-store'});return r.ok?await r.json():null}catch{return null}}
+async function load(){D=await J('data.json');INV=await J('investors.json');INS=await J('insider.json');
+ if(D?.signals){const dl=$('tix');dl.innerHTML=Object.keys(D.signals).sort().map(t=>`<option value="${esc(t)}">`).join('')}
+ const p=new URLSearchParams(location.search).get('t');if(p){$('q').value=p;run()}}
+function ours(t){if(!t||!D)return null;const v=D.analysis?.brief?.verdict;if(!v)return null;const r={};
+ if((v.buy||[]).some(x=>x.ticker===t))r.s='ok';else if((v.beware||[]).some(x=>x.ticker===t))r.s='bad';else if((v.wait||[]).some(x=>x.ticker===t))r.s='wt';
+ const x=(v.crossEvents||[]).find(e=>e.key===t&&(e.kind==='golden'||e.kind==='death'));if(x)r.x=x.kind;return r.s||r.x?r:null}
+function mentionTag(t){const picks=D.analysis?.picks||[],avoid=D.analysis?.avoid||[];
+ if(picks.some(p=>p.ticker===t))return{s:'ok',label:'בהמלצות המערכת (picks)'};
+ if(avoid.some(p=>p.ticker===t))return{s:'bad',label:'ברשימת הזהירות (avoid)'};
+ return null}
+function run(){const t=($('q').value||'').trim().toUpperCase();if(!t)return;
+ const url=new URL(location);url.searchParams.set('t',t);history.replaceState({},'',url);
+ if(!D){$('out').innerHTML='<div class="empty">הנתונים עדיין נטענים, רגע...</div>';return}
+ const sig=D.signals?.[t], fnd=D.fundamentals?.items?.[t], mo=D.monthly?.stocks?.[t]||D.monthly?.market?.[t], ld=D.leaders?.items?.[t], ins=INS?.items?.[t], rvol=D.breadth?.rvol?.[t];
+ const held=(D.control?.open||[]).some(p=>p.ticker===t), ourMark=ours(t), ment=mentionTag(t);
+ const consRow=INV?.consensus?.rows?.find(r=>r.t===t), nameOf=id=>{const e=INV?.list?.find(x=>x.id===id);return e?(e.he||e.name):id};
+ if(!sig&&!fnd&&!mo&&!ld&&!ins&&!consRow){$('out').innerHTML=`<div class="empty">אין כרגע נתונים על ${esc(t)}. ייתכן שהמערכת לא סורקת אותו כעת (רק מניות מוחזקות, בהמלצות, או עם חוזק טכני גבוה נסרקות באופן שוטף).</div>`;return}
+
+ // ספירת הסכמות: חיובי/שלילי/ניטרלי מכל כלי זמין
+ const sigs=[];
+ if(sig)sigs.push({s:sig.status==='green'?'ok':sig.status==='red'?'bad':'wt',label:`טכני (מודל א׳): ${sig.status==='green'?'חיובי':sig.status==='red'?'חלש':'ניטרלי'} (ציון ${sig.score})`});
+ if(sig?.verdict)sigs.push({s:['חזק','חיובי'].includes(sig.verdict)?'ok':sig.verdict==='חלש'?'bad':'wt',label:`טכני (מודל ב׳ Oren Finance): ${sig.verdict} (${sig.combined})`});
+ if(fnd){const bad=fnd.flags?.length>0,good=fnd.good?.length>0;sigs.push({s:bad&&!good?'bad':good&&!bad?'ok':'wt',label:`פונדמנטלי: Piotroski ${fnd.piotroski?.score??'-'}/9, Altman ${fnd.altman?.zone||'-'}`})}
+ if(ld)sigs.push({s:ld.isLeader?'ok':ld.score<=2?'bad':'wt',label:`מובילים (Trend Template): ${ld.score}/${ld.max} קריטריונים, RS ${ld.rs??'-'}${ld.isLeader?' · מוביל':''}`});
+ if(ins){if(ins.clusterBuy)sigs.push({s:'ok',label:'בעלי עניין: קנייה מצטברת (2+ מדווחים)'});else if(ins.bigBuys?.length)sigs.push({s:'ok',label:'בעלי עניין: רכישה בודדת גדולה'});else if(ins.buyUSD===0&&ins.sellUSD>0)sigs.push({s:'wt',label:'בעלי עניין: רק מכירות לאחרונה'})}
+ if(consRow){const buy=consRow.buy?.length||0,sell=consRow.sell?.length||0;if(buy>sell&&buy>0)sigs.push({s:'ok',label:`משקיעים (13F): ${buy} הגדילו/נכנסו מול ${sell} צמצמו`});else if(sell>buy&&sell>0)sigs.push({s:'bad',label:`משקיעים (13F): ${sell} צמצמו/יצאו מול ${buy} הגדילו`})}
+ if(ourMark?.s)sigs.push({s:ourMark.s,label:`בהמלצות המערכת: ${ourMark.s==='ok'?'חיובי':ourMark.s==='bad'?'זהירות':'ממתינים'}`});
+ if(mo){ if(mo.label){sigs.push({s:mo.label==='תקין'?'ok':mo.label==='אזהרה'?'bad':'wt',label:`מילוט חודשי: ${mo.label}`})} else if(mo.support||mo.resistance){ const nearR=mo.resistance&&mo.resistance.distPct<=3, nearS=mo.support&&mo.support.distPct<=3; sigs.push({s:nearR?'wt':nearS?'ok':'wt',label:`רמה חודשית: ${nearS?'קרוב לתמיכה':nearR?'קרוב להתנגדות':'באמצע הטווח'}`})}}
+ const ok=sigs.filter(x=>x.s==='ok').length,bad=sigs.filter(x=>x.s==='bad').length,wt=sigs.length-ok-bad;
+
+ let h='';
+ h+=`<div class="scoreHead"><div class="big">${esc(t)}</div><div>${sig?`<div>$${nf(sig.price)} <span class="${sig.chg>=0?'u':'d'}">${pc(sig.chg)}</span></div>`:''}${held?'<span class="tag gold">מוחזק כרגע</span>':''}${ment?`<span class="tag ${ment.s}">${ment.label}</span>`:''}</div></div>`;
+ h+=`<div class="agree">${Array.from({length:ok}).map(()=>'<i class="ok"></i>').join('')}${Array.from({length:bad}).map(()=>'<i class="bad"></i>').join('')}${Array.from({length:wt}).map(()=>'<i class="wt"></i>').join('')}</div>`;
+ h+=`<p class="sub" style="margin:6px 0 14px">${ok} כלים חיוביים · ${bad} כלים בזהירות · ${wt} ניטרליים/ללא איתות ברור, מתוך ${sigs.length} כלים זמינים לסימול הזה</p>`;
+ h+=`<div class="sec"><h4>📋 פירוט לפי כלי</h4>${sigs.length?sigs.map(x=>`<div class="row2"><span>${esc(x.label)}</span><span class="tag ${x.s}">${x.s==='ok'?'חיובי':x.s==='bad'?'זהירות':'ניטרלי'}</span></div>`).join(''):'<p class="m">אין עדיין מספיק נתונים</p>'}</div>`;
+
+ if(fnd){h+=`<div class="sec"><h4>📊 פונדמנטלי (דוחות SEC)</h4>
+ <div class="row2"><span>Piotroski F-Score</span><span>${fnd.piotroski?.score??'-'}/${fnd.piotroski?.max??9} (${esc(fnd.piotroski?.label||'-')})</span></div>
+ <div class="row2"><span>Altman Z-Score</span><span>${fnd.altman?.z??'-'} (${esc(fnd.altman?.zone||'-')})</span></div>
+ <div class="row2"><span>רווחיות גולמית (Novy-Marx)</span><span>${fnd.quality?.grossProfitability!=null?nf(fnd.quality.grossProfitability*100,1)+'%':'-'}</span></div>
+ <div class="row2"><span>שינוי מניות (דילול/רכישה עצמית)</span><span>${fnd.quality?.shareChangePct!=null?pc(fnd.quality.shareChangePct):'-'}</span></div>
+ ${fnd.flags?.length?`<div class="pills" style="margin-top:8px">${fnd.flags.map(f=>`<span class="tag bad">${esc(f)}</span>`).join('')}</div>`:''}
+ ${fnd.good?.length?`<div class="pills" style="margin-top:6px">${fnd.good.map(f=>`<span class="tag ok">${esc(f)}</span>`).join('')}</div>`:''}
+ </div>`}
+
+ if(ld){h+=`<div class="sec"><h4>🏆 סורק מובילים (Trend Template)</h4>
+ <div class="row2"><span>קריטריונים שעברו</span><span>${ld.score}/${ld.max}</span></div>
+ <div class="row2"><span>דירוג חוזק יחסי (RS, אחוזון)</span><span>${ld.rs??'-'}</span></div>
+ <div class="row2"><span>שיא/שפל 52 שבועות</span><span>$${nf(ld.lo52)} - $${nf(ld.hi52)}</span></div>
+ ${ld.isLeader?'<span class="tag ok">עומד בכל התנאים כ"מוביל"</span>':''}
+ </div>`}
+
+ if(mo){h+=`<div class="sec"><h4>🗓 ניתוח חודשי</h4>
+ ${mo.label?`<div class="row2"><span>איתות מילוט (SMA 10 חודשים)</span><span class="tag ${mo.label==='תקין'?'ok':mo.label==='אזהרה'?'bad':'wt'}">${esc(mo.label)}</span></div>`:''}
+ ${mo.support?`<div class="row2"><span>תמיכה חודשית קרובה</span><span>$${nf(mo.support.price)} (${mo.support.date}, המחיר ${nf(Math.abs(mo.support.distPct),1)}% מעליה)</span></div>`:''}
+ ${mo.resistance?`<div class="row2"><span>התנגדות חודשית קרובה</span><span>$${nf(mo.resistance.price)} (${mo.resistance.date}, המחיר ${nf(Math.abs(mo.resistance.distPct),1)}% מתחתיה)</span></div>`:''}
+ </div>`}
+
+ if(ins){h+=`<div class="sec"><h4>👤 בעלי עניין (Form 4, ${ins.n||0} עסקאות ב-90 יום)</h4>
+ <div class="row2"><span>רכישות בשוק הפתוח</span><span class="u">$${nf(ins.buyUSD,0)}</span></div>
+ <div class="row2"><span>מכירות</span><span class="d">$${nf(ins.sellUSD,0)}</span></div>
+ ${ins.bigBuys?.length?`<ul class="fl">${ins.bigBuys.slice(0,3).map(b=>`<li>${esc(b.role)}: $${nf(b.value,0)} ב-${esc(b.date)}</li>`).join('')}</ul>`:''}
+ </div>`}
+
+ if(consRow){h+=`<div class="sec"><h4>🏦 משקיעים גדולים (דוחות 13F)</h4>
+ <div class="row2"><span>מחזיקים כרגע (מתוך הנסרקים)</span><span>${consRow.n}</span></div>
+ <div class="row2"><span>הגדילו/נכנסו לאחרונה</span><span class="u">${consRow.buy?.length||0}</span></div>
+ <div class="row2"><span>צמצמו/יצאו לאחרונה</span><span class="d">${consRow.sell?.length||0}</span></div>
+ ${consRow.hs?.length?`<p class="sub" style="margin-top:6px">${consRow.hs.slice(0,6).map(x=>esc(nameOf(x[0]))).join(', ')}${consRow.hs.length>6?' ועוד':''}</p>`:''}
+ </div>`}
+
+ if(rvol!=null){h+=`<div class="sec"><h4>📈 נפח מסחר</h4><div class="row2"><span>נפח יחסי (RVOL, מול ממוצע 20 יום)</span><span>${nf(rvol,2)}x</span></div></div>`}
+
+ $('out').innerHTML=h;
+}
+$('go').onclick=run;$('q').addEventListener('keydown',e=>{if(e.key==='Enter')run()});
+load();
+</script>
+</div></body></html>
