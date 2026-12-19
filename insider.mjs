@@ -28,20 +28,28 @@ export function parseForm4(xml, { ticker, filed, url }) {
   return out;
 }
 
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const MAX_FILINGS_PER_CO = 15; // תקרת ביטחון: מדווחים פוריים (כמו AAPL/META) מגישים עשרות Form 4 בשנה, רוב זה מכירות מתוזמנות (10b5-1) שלא מעניינות את הסיגנל
+
 // שליפת כל הדיווחים האחרונים (submissions) לחברה, סינון Form 4 בחלון הזמן, הבאת ה-XML של כל דיווח ופענוחו
+// קצב איטי בכוונה (השהיה בין בקשות לארכיון) כי www.sec.gov/Archives מחזיר 429 (יותר מדי בקשות) בקלות מ-IP משותף של ראנרים ב-GitHub Actions
 async function companyInsider(get, cik, ticker, email, lookbackDays) {
   const subRaw = await get(`https://data.sec.gov/submissions/CIK${cik}.json`, UA(email)); if (!subRaw) return [];
   let j; try { j = JSON.parse(subRaw); } catch { return []; }
   const r = j?.filings?.recent; if (!r) return [];
   const now = Date.now(), cikNum = String(+cik), out = [];
   const idx = []; for (let k = 0; k < (r.form || []).length; k++) { if (r.form[k] !== '4') continue; const d = r.filingDate?.[k]; const age = d ? (now - new Date(d + 'T12:00:00Z')) / 864e5 : 999; if (age <= lookbackDays) idx.push(k); }
-  for (const k of idx) {
+  idx.sort((a, b) => b - a); // מהחדש לישן
+  for (const k of idx.slice(0, MAX_FILINGS_PER_CO)) {
     const acc = String(r.accessionNumber[k]).replace(/-/g, ''), doc = r.primaryDocument?.[k]; if (!doc) continue;
     const base = `https://www.sec.gov/Archives/edgar/data/${cikNum}/${acc}`;
+    await sleep(250);
     let xml = await get(`${base}/${doc}`, UA(email));
-    if (!xml || !/<ownershipDocument/i.test(xml)) { // המסמך הראשי לא ה-XML הגולמי: מחפשים בתיקיית הדיווח קובץ xml מתאים
+    if (!xml || !/<ownershipDocument/i.test(xml)) { await sleep(600); xml = await get(`${base}/${doc}`, UA(email)); } // ניסיון חוזר אחד אם הראשון נחסם (429)
+    if (!xml || !/<ownershipDocument/i.test(xml)) { // עדיין לא: המסמך הראשי אולי לא ה-XML הגולמי, מחפשים בתיקיית הדיווח קובץ xml מתאים
+      await sleep(250);
       try { const dirRaw = await get(`${base}/index.json`, UA(email)); const dirJ = JSON.parse(dirRaw || '{}'); const f = (dirJ?.directory?.item || []).find(it => /\.xml$/i.test(it.name) && !/index/i.test(it.name));
-        if (f) xml = await get(`${base}/${f.name}`, UA(email)); } catch {}
+        if (f) { await sleep(250); xml = await get(`${base}/${f.name}`, UA(email)); } } catch {}
     }
     if (!xml || !/<ownershipDocument/i.test(xml)) continue;
     out.push(...parseForm4(xml, { ticker, filed: r.filingDate[k], url: `${base}/` }));
@@ -50,7 +58,7 @@ async function companyInsider(get, cik, ticker, email, lookbackDays) {
 }
 
 // ניתוח פר-מניה: קנייה מצטברת (2+ מדווחים שונים קנו ב-30 יום), קנייה בודדת גדולה, סה"כ קנייה/מכירה נטו
-export function scoreInsider(txns, { clusterDays = 30, bigBuyUSD = 100000 } = {}) {
+export function scoreInsider(txns, { clusterDays = 30, bigBuyUSD = 100000, lookbackDays = 90 } = {}) {
   const buys = txns.filter(t => t.code === 'P' && t.ad === 'A'), sells = txns.filter(t => t.code === 'S');
   const now = Date.now(), recentBuys = buys.filter(t => t.date && (now - new Date(t.date)) / 864e5 <= clusterDays);
   const distinctBuyers = new Set(recentBuys.map(t => t.owner)).size;
@@ -60,16 +68,17 @@ export function scoreInsider(txns, { clusterDays = 30, bigBuyUSD = 100000 } = {}
   const flags = [], good = [];
   if (clusterBuy) good.push(`קנייה מצטברת: ${distinctBuyers} מדווחים שונים קנו ב-${clusterDays} הימים האחרונים`);
   if (bigBuys.length) good.push(`רכישה בודדת גדולה: ${bigBuys.map(b => `${b.role} · $${Math.round(b.value / 1000)}K`).slice(0, 3).join(', ')}`);
-  if (sellUSD > 0 && buyUSD === 0) flags.push('רק מכירות ב-90 הימים האחרונים, אין רכישות');
+  if (sellUSD > 0 && buyUSD === 0) flags.push(`רק מכירות ב-${lookbackDays} הימים האחרונים, אין רכישות`);
   return { buys, sells, clusterBuy, distinctBuyers90d: new Set(buys.map(t => t.owner)).size, bigBuys, buyUSD, sellUSD, flags, good, n: txns.length };
 }
 
 export async function collectInsider(get, tickers, { email, cikMap, lookbackDays = 90 } = {}) {
   const out = {}, ok = [], bad = []; let i = 0; const T = [...new Set(tickers)];
-  await Promise.all(Array.from({ length: 4 }, async () => {
+  // 2 במקביל בלבד (לא 4 כמו fundamentals): www.sec.gov/Archives רגיש יותר ל-429 מ-data.sec.gov
+  await Promise.all(Array.from({ length: 2 }, async () => {
     while (i < T.length) {
       const t = T[i++], cik = cikMap[t]; if (!cik) { bad.push(t); continue; }
-      try { const txns = await companyInsider(get, cik, t, email, lookbackDays); out[t] = scoreInsider(txns); ok.push(t); }
+      try { const txns = await companyInsider(get, cik, t, email, lookbackDays); out[t] = scoreInsider(txns, { lookbackDays }); ok.push(t); }
       catch (e) { bad.push(t); }
     }
   }));
