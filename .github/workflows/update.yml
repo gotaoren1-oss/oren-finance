@@ -22,4 +22,4 @@ jobs:
       - run: |
           git config user.name bot && git config user.email bot@users.noreply.github.com
           git add data.json; [ -f bot.json ] && git add bot.json || true; [ -f cik-map.json ] && git add cik-map.json || true; [ -f savings-data.json ] && git add savings-data.json || true
-          git diff --cached --quiet || (git commit -m "update data" && git pull --rebase -q && git push)
+          git diff --cached --quiet || (git commit -m "update data" && git pull --rebase -X theirs -q && git push)
