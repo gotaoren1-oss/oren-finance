@@ -1,0 +1,15 @@
+falilo FINANCE
+© 2026 כל הזכויות שמורות.
+
+האתר, העיצוב, הקוד, הטקסטים והתוכן הכלולים ברפוזיטורי זה הם רכוש בעל האתר.
+אין להעתיק, לשכפל, להפיץ מחדש, לפרסם מחדש או ליצור יצירות נגזרות מכל חלק
+מהאתר, בשלמותו או בחלקו, ללא אישור מראש ובכתב מבעל הזכויות.
+
+צפייה באתר לשימוש אישי בלבד מותרת. כל שימוש אחר אסור.
+
+This repository and its contents (design, code, text, and assets) are the
+property of the site owner. No part of this project may be copied,
+reproduced, redistributed, republished, or used to create derivative works,
+in whole or in part, without prior written permission from the copyright
+holder. Personal, non-commercial viewing of the published site is permitted;
+all other use is prohibited.

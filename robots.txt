@@ -1,0 +1,9 @@
+User-agent: *
+Disallow: /data.json
+Disallow: /positions.json
+Disallow: /investors.json
+Disallow: /figi-cache.json
+Disallow: /bot.json
+Disallow: /investors.config.json
+Disallow: /*.mjs$
+Allow: /

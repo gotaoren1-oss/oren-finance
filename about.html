@@ -1,0 +1,85 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="favicon-32.png" type="image/png"><title>FALILO · אודות</title><link rel="stylesheet" href="fin.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ft')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch{document.documentElement.dataset.theme='light'}</script>
+<style>
+.hero-vid{position:relative;border-radius:20px;overflow:hidden;margin-bottom:18px;background:#000;aspect-ratio:16/9}
+.hero-vid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.78}
+.hero-vid .vg{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.15) 42%,rgba(0,0,0,.08) 60%,rgba(0,0,0,.55) 100%)}
+.hero-vid .tk{position:absolute;top:16px;right:16px;left:16px;display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.22em;color:#dfe6e1;opacity:.85}
+.hero-vid .tk i{width:7px;height:7px;border-radius:50%;background:var(--up);box-shadow:0 0 0 3px color-mix(in srgb,var(--up) 30%,transparent);flex:none}
+.hero-vid .cap{position:absolute;bottom:0;right:0;left:0;padding:22px 22px 20px;color:#fff}
+.hero-vid .cap h2{margin:0 0 6px;font-size:clamp(20px,3.2vw,30px);font-weight:600}
+.hero-vid .cap p{margin:0;font-size:13.5px;color:#cfd6d2;max-width:60ch;line-height:1.6}
+.wisdom-h{display:flex;align-items:baseline;gap:10px;margin:28px 0 14px}
+.wisdom-h b{font-size:17px;font-weight:600}
+.wisdom-h span{font-size:12px;color:var(--mut)}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.qcard{background:var(--panel);border-radius:16px;padding:0;overflow:hidden;position:relative}
+.qcard .bar{height:3px;background:linear-gradient(90deg,var(--up),transparent)}
+.qcard .bd{display:flex;gap:12px;padding:16px 16px 14px}
+.qcard .av{position:relative;flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 14px 'Inter',sans-serif;letter-spacing:.02em;overflow:hidden}
+.qcard .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.qcard .who{min-width:0}
+.qcard .who b{display:block;font-size:14px;font-weight:600}
+.qcard .who small{display:block;font-size:11px;color:var(--mut);margin-top:2px;line-height:1.4}
+.qcard .tick{display:inline-block;margin-top:5px;font:600 10.5px 'Inter',monospace;letter-spacing:.04em;color:var(--up);background:color-mix(in srgb,var(--up) 12%,transparent);border-radius:5px;padding:2px 6px;direction:ltr}
+.qcard .q{margin:0 16px 16px;font-size:13.5px;line-height:1.7;color:var(--ink);direction:ltr;text-align:left;font-style:italic;position:relative;padding-inline-start:4px}
+.qcard .tr{margin:0 16px 16px;font-size:12.5px;color:var(--mut);line-height:1.6;border-top:1px solid var(--line);padding-top:10px}
+@media(max-width:560px){.hero-vid{aspect-ratio:9/16}}
+</style>
+</head><body><div class="w">
+<a class="home" href="index.html">‹ חזרה לדף הראשי</a>
+<div class="top"><img class="logo" src="assets/logo-mark.png" alt="FALILO FINANCE"><div><h1>אודות</h1><div class="sub">מבט אל תוך רצפת המסחר, וכמה מהמשפטים שעיצבו את עולם ההשקעות</div></div><button class="tgl" id="tg" title="מצב יום או לילה">◐</button></div>
+
+<div class="hero-vid" id="hv">
+  <video id="hvv" muted autoplay loop playsinline webkit-playsinline preload="auto"></video>
+  <div class="vg"></div>
+  <div class="tk"><i></i>FALILO FINANCE · NEW YORK · TRADING FLOOR</div>
+  <div class="cap">
+    <h2>בתוך רצפת המסחר</h2>
+    <p>המערכת של falilo FINANCE נבנתה כדי לתת לכל משקיע את אותה תמונת שוק שרואים מאחורי המסכים — נתונים, לא ניחושים.</p>
+  </div>
+</div>
+
+<div class="wisdom-h"><b>חוכמת השוק</b><span>משפטים קצרים מכמה מהמשקיעים המשפיעים בהיסטוריה, עם התרגום והמשמעות</span></div>
+<div class="qgrid">
+
+<div class="qcard"><div class="bar"></div><div class="bd"><div class="av" style="background:linear-gradient(165deg,#2a7a47,#0a331a)"><img src="assets/avatars/warren-buffett.jpg" alt="" loading="lazy" onerror="this.remove()">WB</div><div class="who"><b>וורן באפט</b><small>יו"ר ומנכ"ל Berkshire Hathaway</small><span class="tick">NYSE: BRK.A</span></div></div>
+<div class="q">"Be fearful when others are greedy, and greedy when others are fearful."</div>
+<div class="tr">כשכולם בתאוות בצע — זה הזמן להיזהר. כשכולם נבהלים — זה הזמן לבדוק הזדמנויות.</div></div>
+
+<div class="qcard"><div class="bar"></div><div class="bd"><div class="av" style="background:linear-gradient(165deg,#3d6fb8,#17335c)"><img src="assets/avatars/peter-lynch.jpg" alt="" loading="lazy" onerror="this.remove()">PL</div><div class="who"><b>פיטר לינץ'</b><small>מנהל קרן Fidelity Magellan לשעבר</small><span class="tick">MUTF: FMAGX</span></div></div>
+<div class="q">"Know what you own, and know why you own it."</div>
+<div class="tr">תדעי מה את מחזיקה בתיק, ותדעי בדיוק למה החלטת להחזיק בזה.</div></div>
+
+<div class="qcard"><div class="bar"></div><div class="bd"><div class="av" style="background:linear-gradient(165deg,#8a6d3b,#4a3a1e)"><img src="assets/avatars/benjamin-graham.jpg" alt="" loading="lazy" onerror="this.remove()">BG</div><div class="who"><b>בנג'מין גרהם</b><small>מחבר "המשקיע הנבון", מורו של באפט</small></div></div>
+<div class="q">"Buy not on optimism, but on arithmetic."</div>
+<div class="tr">אל תקני מתוך אופטימיות — קני לפי מספרים וחישוב, לא תחושת בטן.</div></div>
+
+<div class="qcard"><div class="bar"></div><div class="bd"><div class="av" style="background:linear-gradient(165deg,#5a5a5a,#232323)"><img src="assets/avatars/charlie-munger.jpg" alt="" loading="lazy" onerror="this.remove()">CM</div><div class="who"><b>צ'רלי מאנגר</b><small>שותפו של באפט ב-Berkshire Hathaway</small><span class="tick">NYSE: BRK.A</span></div></div>
+<div class="q">"The big money is not in the buying or selling, but the waiting."</div>
+<div class="tr">הכסף הגדול לא נעשה בקנייה או במכירה — הוא נעשה בסבלנות, בהמתנה.</div></div>
+
+<div class="qcard"><div class="bar"></div><div class="bd"><div class="av" style="background:linear-gradient(165deg,#b8860a,#5c4405)"><img src="assets/avatars/john-templeton.jpg" alt="" loading="lazy" onerror="this.remove()">JT</div><div class="who"><b>סר ג'ון טמפלטון</b><small>חלוץ ההשקעה הגלובלית</small><span class="tick">MUTF: TEPLX</span></div></div>
+<div class="q">"The four most dangerous words in investing are: 'this time it's different.'"</div>
+<div class="tr">ארבע המילים המסוכנות ביותר בהשקעות: "הפעם זה שונה". בדרך כלל זה לא.</div></div>
+
+<div class="qcard"><div class="bar"></div><div class="bd"><div class="av" style="background:linear-gradient(165deg,#7a3030,#3a1414)"><img src="assets/avatars/jesse-livermore.jpg" alt="" loading="lazy" onerror="this.remove()">JL</div><div class="who"><b>ג'סי ליברמור</b><small>סוחר אגדי מתחילת המאה ה-20</small></div></div>
+<div class="q">"Markets are never wrong, opinions often are."</div>
+<div class="tr">השוק אף פעם לא טועה — הדעות שלנו עליו, לעומת זאת, טועות הרבה.</div></div>
+
+</div>
+</div>
+<div class="copyr">© 2026 falilo FINANCE — כל הזכויות שמורות</div>
+<script src="assets/mac-chrome.js"></script>
+<script>initMacChrome('about.html')</script>
+<script>
+const $=id=>document.getElementById(id);
+$('tg').onclick=()=>{const d=document.documentElement,n=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('ft',n)}catch{}};
+(function(){
+  const v=$('hvv'),vertical=innerHeight>innerWidth;
+  v.poster='assets/intro-'+(vertical?'vertical':'landscape')+'-poster.jpg';
+  v.src='assets/intro-'+(vertical?'vertical':'landscape')+'.mp4';
+  v.play().catch(()=>{});
+})();
+</script>
+</body></html>

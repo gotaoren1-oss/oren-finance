@@ -1,12 +1,13 @@
 <!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="favicon-32.png" type="image/png"><title>FALILO · בוט טלגרם</title><link rel="stylesheet" href="fin.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ft')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch{document.documentElement.dataset.theme='light'}</script>
 <style>.st{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:10px}.st i{width:10px;height:10px;border-radius:50%;background:#777;display:inline-block}.st.ok i{background:var(--up)}.st.bad i{background:var(--dn)}.st.wait i{background:var(--am)}
 .rw{display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1.4fr auto;gap:8px;margin-bottom:8px;align-items:end}.rw.al{grid-template-columns:1fr 1.4fr 1fr 1fr auto}.rw .x{height:38px}
-.sw{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #ffffff12}.sw:last-child{border:0}.sw input{width:20px;height:20px;margin-top:2px;flex:none;direction:ltr}.sw b{display:block;font-size:14px}.sw span{font-size:12.5px;color:var(--mut)}
-.msg{background:#0a1d12;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.75;white-space:pre-wrap}.cmd{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13.5px}.cmd code{direction:ltr;text-align:left;color:var(--gold)}
-details.g{border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:14px;background:#ffffff05}details.g summary{cursor:pointer;font-weight:700}details.g ol{line-height:2;padding-inline-start:20px;margin:10px 0 0;font-size:14px}details.g code{direction:ltr;display:inline-block;background:#00000040;padding:0 6px;border-radius:6px}
+.sw{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--bd)}.sw:last-child{border:0}.sw input{width:20px;height:20px;margin-top:2px;flex:none;direction:ltr}.sw b{display:block;font-size:14px}.sw span{font-size:12.5px;color:var(--mut)}
+.msg{background:var(--bg);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.75;white-space:pre-wrap}.cmd{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13.5px}.cmd code{direction:ltr;text-align:left;color:var(--gold)}
+details.g{border:1px solid var(--bd);border-radius:16px;padding:12px 14px;margin-bottom:14px;background:var(--card);box-shadow:var(--sh)}details.g summary{cursor:pointer;font-weight:700}details.g ol{line-height:2;padding-inline-start:20px;margin:10px 0 0;font-size:14px}details.g code{direction:ltr;display:inline-block;background:color-mix(in srgb,var(--ink) 8%,transparent);padding:0 6px;border-radius:6px}
 @media(max-width:620px){.rw,.rw.al{grid-template-columns:1fr 1fr}.rw .x{height:auto}}</style></head><body><div class="w">
 <a class="home" href="index.html">‹ חזרה לדף הראשי</a>
-<div class="top"><div class="logo">F</div><div><h1>בוט טלגרם</h1><div class="sub">סיכום יומי ב-06:00, התראות סכנה, מחירי התיק, ושאלות לבוט בכל שעה. הכל חינמי</div></div></div>
+<div class="top"><img class="logo" src="assets/logo-mark.png" alt="FALILO FINANCE"><div><h1>בוט טלגרם</h1><div class="sub">סיכום יומי ב-06:00, התראות סכנה, מחירי התיק, ושאלות לבוט בכל שעה. הכל חינמי</div></div><button class="tgl" id="tg" title="מצב יום או לילה">◐</button></div>
 <div class="note">הבוט מסכם את הנתונים שבאתר לפי כללים קבועים. אין בו ייעוץ השקעות או תחזיות. ההתראות הן לפי הנתונים שהאתר מושך כל כ-10 דקות, ולכן לא בזמן אמת.</div>
 
 <details class="g" id="guide"><summary>הוראות התקנה חד-פעמיות (בערך 10 דקות)</summary><ol>
@@ -32,20 +33,26 @@ details.g{border:1px solid var(--line);border-radius:16px;padding:12px 14px;marg
 <div style="margin-top:12px"><button class="btn" id="sv" style="background:#1d7a40;border-color:#2f8a53">שמירה</button> <span class="hint" id="sm"></span></div></div>
 </div>
 
-<div class="card"><h2>💬 מה אפשר לשאול את הבוט</h2><div class="cmd"><code>/menu</code><span>תפריט כפתורים</span><code>/market</code><span>מצב שוק ותנאי מסחר</span><code>/risk</code><span>VIX ומד משבר</span><code>/opps</code><span>חמש מניות בולטות לפי הכללים</span><code>/danger</code><span>סכנות וחששות</span><code>/portfolio</code><span>התיק שלי, רווח והפסד באחוזים, חדשות</span><code>/us</code><span>ניתוח שוק ארה"ב: מדדים, VIX, סקטורים ואירועים</span><code>/macro</code><span>לוח מאקרו: CPI, תעסוקה, ריבית הפד</span><code>/earn</code><span>דוחות חברות קרובים (בתיק ובשוק)</span><code>/pension</code><span>פנסיה, השתלמות וגמל: האם כדאי לבדוק מסלול</span><code>NVDA</code><span>כרטיס מנייה: מחיר, מצב טכני, יעד אנליסטים, חדשות ודוחות</span><code>/sectors /news /crypto</code><span>סקטורים, חדשות וקריפטו</span><code>/hold NVDA 120.5 stop 110 tgt 150</code><span>הוספת נכס לתיק</span><code>/mute 2h</code><span>השתקת הודעות לא דחופות. התראות חמורות ממשיכות</span><code>/alert NVDA above 150</code><span>התראת מחיר (above / below / move)</span></div></div>
-<div class="card"><h2>👀 דוגמה להודעה</h2><div class="msg">💼 התיק שלי
+<div class="card"><h2>💬 מה אפשר לשאול את הבוט</h2><div class="cmd"><code>/menu</code><span>תפריט כפתורים</span><code>/market</code><span>מצב שוק ותנאי מסחר</span><code>/risk</code><span>VIX ומד משבר</span><code>/opps</code><span>חמש מניות בולטות לפי הכללים</span><code>/danger</code><span>סכנות וחששות</span><code>/portfolio</code><span>התיק שלי, רווח והפסד באחוזים, חדשות</span><code>/earn</code><span>דוחות קרובים (בתיק ובשוק)</span><code>/pension</code><span>פנסיה, השתלמות וגמל: האם כדאי לבדוק מסלול</span><code>NVDA</code><span>כרטיס מנייה: מחיר, מצב טכני, יעד אנליסטים, חדשות ודוחות</span><code>/sectors /news /crypto</code><span>סקטורים, חדשות וקריפטו</span><code>/hold NVDA 120.5 stop 110 tgt 150</code><span>הוספת נכס לתיק</span><code>/mute 2h</code><span>השתקת הודעות לא דחופות. התראות חמורות ממשיכות</span><code>/alert NVDA above 150</code><span>התראת מחיר (above / below / move)</span></div></div>
+<div class="card"><h2>👀 דוגמה להודעה</h2><div class="msg">☀️ בוקר טוב · FALILO
+⚠️ זהירות במסחר
+• VIX 26.4: תנודתיות מוגברת
 
-🟢 AAA $50.00 · היום ‎+2.1%
-   מהקנייה ‎+11.1% · סטופ $44 (‎-12.0%) · יעד $60 (‎+20.0%)
-   ✅ מעל EMA 150
+מצב השוק: שוק מעורב
+S&amp;P 500 -0.8% · נאסד"ק 100 -1.1%
 
-🔴 BBB $30.00 · היום ‎-3.4%
-   מהקנייה ‎-20.0% · אין סטופ
-   ⚠ הפסד עמוק ואין סטופ מוגדר
+חמש מניות בולטות לפי הכללים
+1. XXX $100.00 · מקורות מסכימים · יעד אנליסטים $110 · תמיכה $92
+…
+
+💼 התיק שלי
+AAA $50.00 (היום -2.1%) · קניתי ב-$45 → +11.1%
    📅 דוח רבעוני בשבוע הבא
-
-(הודעה לדוגמה בלבד. המספרים אינם אמיתיים. הסטטוס נקבע לפי כללים קבועים ואינו ייעוץ)</div></div>
+(הודעה לדוגמה בלבד. המספרים אינם אמיתיים)</div></div>
 </div>
+<div class="copyr">© 2026 falilo FINANCE — כל הזכויות שמורות</div>
+<script src="assets/mac-chrome.js"></script>
+<script>initMacChrome('bot.html')</script>
 <script>
 const $=id=>document.getElementById(id),K=k=>{try{return localStorage.getItem('falilo_bot_'+k)||''}catch{return''}},Sv=(k,v)=>{try{localStorage.setItem('falilo_bot_'+k,v)}catch{}},esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let ST={holdings:[],alerts:[]};
@@ -62,5 +69,6 @@ function fill(j){ST=j;$('s_daily').checked=j.daily!==false;$('s_dg').checked=j.d
  if(j.bot){$('bl').href='https://t.me/'+j.bot;$('bl').style.display=''}status(j.paired?'ok':'wait',j.paired?'מחובר לטלגרם'+(j.bot?' · @'+j.bot:''):'השרת עובד, אבל הבוט עדיין לא מצומד: שלחי לו בטלגרם /start והסיסמה')}
 async function connect(){status('wait','מתחבר...');try{const j=await api('/state');Sv('url',base());Sv('tok',$('tok').value.trim());fill(j)}catch(e){status('bad',e.message==='Failed to fetch'?'לא ניתן להגיע לשרת. בדקי את הכתובת':e.message)}}
 $('bc').onclick=connect;if(K('url')&&K('tok'))connect();else $('guide').open=true;
+$('tg').onclick=()=>{const d=document.documentElement,n=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('ft',n)}catch{}};
 $('sv').onclick=async()=>{$('sm').textContent='שומר...';try{const j=await api('/sync',{holdings:ST.holdings.filter(h=>h.t),alerts:ST.alerts.filter(a=>a.t&&a.val>0),daily:$('s_daily').checked,digests:$('s_dg').checked,riskPush:$('s_rk').checked});fill(j);$('sm').textContent='נשמר ✓ '+new Date().toLocaleTimeString('he-IL')}catch(e){$('sm').textContent='השמירה נכשלה: '+e.message}};
 </script></body></html>

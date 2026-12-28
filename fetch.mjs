@@ -1,29 +1,22 @@
 // Oren Finance · צינור הנתונים
 // איסוף כתמונת מצב אחת ← סינון מידע ישן ← שער איכות ← ניתוח טכני (2 מודלים) ← ניתוח בעברית ← בקרה ← שמירה
 // כלל ברזל: או שמתפרסמת תמונת מצב חדשה ושלמה, או שנשארת הקודמת כמות שהיא. אין ערבוב ישן עם חדש.
-import { CRYPTO_FEEDS, buildHeadlines, translateHeadlines } from './headlines.mjs';
+import { CRYPTO_FEEDS, buildHeadlines } from './headlines.mjs';
 import { buildCalendar } from './mktcal.mjs';
 import { collectCrisis } from './crisis.mjs';
 import { botSlim } from './botslim.mjs';
-import { buildMacroCal } from './macrocal.mjs';
 import fs from 'fs';
-import { bars, analyzeFull, weeklyCross, monthlyBars } from './engine.mjs';
+import { bars, analyzeFull, weeklyCross } from './engine.mjs';
 import { collectEvents } from './events.mjs';
 import { updateControl } from './control.mjs';
 import { collectCrypto } from './crypto.mjs';
 import { collectAnalysts } from './analysts.mjs';
 import { analyze, postMortem, parseEarnings, extractTickers, SECTORS } from './analyst.mjs';
-import { loadCikMap, collectFundamentals } from './fundamentals.mjs';
-import { computeBreadth } from './breadth.mjs';
-import { scanLeaders } from './leaders.mjs';
-import { computeAlerts } from './alerts.mjs';
-import { monthlyEscape, nearestLevels } from './monthly.mjs';
 
 const T0 = Date.now(), ISO = new Date(T0).toISOString(), AGE_H = { news: 36, video: 72 }, MAX_TICKERS = 80;
 const EMAIL = process.env.CONTACT_EMAIL || 'user@example.com';
 const UA = { 'User-Agent': `Mozilla/5.0 (compatible; OrenFinance/1.0; ${EMAIL})` };
 const old = (() => { try { return JSON.parse(fs.readFileSync('data.json', 'utf8')); } catch { return {}; } })();
-const cikMapCache = (() => { try { return JSON.parse(fs.readFileSync('cik-map.json', 'utf8')); } catch { return null; } })(); // מטמון טיקר←CIK בקובץ נפרד, לא ב-data.json (כ-800KB, לא נטען ע"י האתר)
 const get = async (u, h = {}) => { try { const r = await fetch(u, { headers: { ...UA, ...h }, signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error(r.status); return await r.text(); } catch (e) { console.error('נכשל:', u, e.message); return ''; } };
 const jget = async (u, h) => { try { return JSON.parse(await get(u, h)); } catch { return null; } };
 const tag = (s, t) => ((s.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)</${t}>`)) || [])[1] || '').replace(/<!\[CDATA\[|\]\]>/g, '').trim();
@@ -121,24 +114,25 @@ for (const sym of wl) { const r = R[sym]; if (r) { B[sym] = r.bars; S[sym] = { .
 { const wS = ['SPY', 'QQQ', ...Object.entries(S).filter(([k]) => !k.includes('-') && !k.startsWith('^') && !Object.keys(SECTORS).includes(k) && !['SPY', 'QQQ'].includes(k)).sort((a, b) => b[1].combined - a[1].combined).slice(0, 30).map(([k]) => k)]; let wi = 0, wOk = 0;
   await Promise.all(Array.from({ length: 6 }, async () => { while (wi < wS.length) { const k = wS[wi++], w = await weeklyCross(k); if (w) { S[k].wcross = w; wOk++; } } }));
   HL('חצייה שבועית (Yahoo)', wOk >= wS.length * .5, `${wOk}/${wS.length} נכסים עם נרות שבועיים`); step('חצייה שבועית', `${wOk} נכסים נבדקו על נרות שבועיים (EMA 50 מול 200)`); }
-// נרות חודשיים: איתות מילוט ל-SPY/QQQ (SMA 10 חודשים + שפל 3 חודשים + קרבה לתמיכה) ותמיכה/התנגדות לעד 15 המניות החזקות ביותר
-let monthly = old.monthly || null;
-try {
-  const mS = ['SPY', 'QQQ', ...Object.entries(S).filter(([k]) => !k.includes('-') && !k.startsWith('^') && !Object.keys(SECTORS).includes(k) && !['SPY', 'QQQ'].includes(k)).sort((a, b) => b[1].combined - a[1].combined).slice(0, 15).map(([k]) => k)];
-  const mkt = {}, stocks = {}; let mi = 0, mOk = 0;
-  await Promise.all(Array.from({ length: 6 }, async () => {
-    while (mi < mS.length) {
-      const k = mS[mi++], mb = await monthlyBars(k); if (!mb) continue; mOk++;
-      if (k === 'SPY' || k === 'QQQ') { const e = monthlyEscape(mb); if (e) mkt[k] = e; }
-      else { const price = S[k]?.price; if (price != null) { const lv = nearestLevels(mb, price); stocks[k] = { ...lv, price }; } }
-    }
-  }));
-  monthly = { market: mkt, stocks, at: ISO };
-  HL('נרות חודשיים (Yahoo)', mOk >= mS.length * .5, `${mOk}/${mS.length} נכסים עם נרות חודשיים`);
-  step('נרות חודשיים', `איתות מילוט ל-SPY/QQQ${mkt.SPY ? ` (SPY: ${mkt.SPY.label})` : ''}${mkt.QQQ ? `, QQQ: ${mkt.QQQ.label}` : ''} · תמיכה/התנגדות ל-${Object.keys(stocks).length} מניות`);
-} catch (e) { HL('נרות חודשיים (Yahoo)', false, 'נכשל: ' + e.message); }
 const spyAge = S.SPY ? (T0 - new Date(S.SPY.date)) / 864e5 : 99;
 HL('מחירים (Yahoo / Stooq)', Object.keys(S).length >= wl.length * .7, `${Object.keys(S).length}/${wl.length} נכסים`); HL('עדכניות מחירים', spyAge <= 5, S.SPY ? 'סגירה אחרונה ' + S.SPY.date : 'אין נתון');
+
+// לוגואים (Finnhub profile2): נשלף פעם אחת לכל סימול חדש ונשמר לצמיתות ב-data.json — לא נדרש תחזוקה ידנית לעולם.
+// נכסים ללא חברה אמיתית (קריפטו, מדדים) מדולגים. כל סימול שכבר יש לו לוגו שמור לא נשלף שוב, כדי לא לבזבז את מכסת ה-API.
+{ const needLogo = wl.filter(t => !isCry(t) && t !== '^VIX' && !Object.keys(SECTORS).includes(t) && !old.signals?.[t]?.logo);
+  if (process.env.FINNHUB_KEY && needLogo.length) {
+    let li = 0, got = 0;
+    await Promise.all(Array.from({ length: 4 }, async () => {
+      while (li < needLogo.length) { const t = needLogo[li++];
+        try { const p = await jget(`https://finnhub.io/api/v1/stock/profile2?symbol=${encodeURIComponent(t)}&token=${process.env.FINNHUB_KEY}`);
+          if (p?.logo && S[t]) { S[t].logo = p.logo; got++; } } catch { }
+      }
+    }));
+    HL('לוגואים (Finnhub)', true, `${got}/${needLogo.length} סימולים חדשים קיבלו לוגו`);
+  } else if (needLogo.length) HL('לוגואים (Finnhub)', false, 'אין FINNHUB_KEY מוגדר — מדלג, יוצג תג-אות זמני באתר');
+  // שימור לוגואים קודמים לכל הסימולים שכבר יש להם אחד (כדי לא לאבד אותם בין ריצות)
+  for (const t of wl) if (S[t] && !S[t].logo && old.signals?.[t]?.logo) S[t].logo = old.signals[t].logo;
+}
 
 // שער איכות: אם נכשל, התמונה הקודמת נשארת שלמה
 const why = [];
@@ -155,31 +149,7 @@ const dip = rules.filter(r => r.state === true).length, market = { rules, trend:
 const ET = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(T0));
 const lowSources = health.filter(h => !h.ok && /YouTube/.test(h.name)).map(h => h.name);
 const ETF = new Set(['SPY', 'QQQ', '^VIX', 'BTC-USD', 'ETH-USD', ...Object.keys(SECTORS)]), anSyms = [...new Set([...(old.control?.open || []).map(p => p.ticker), ...Object.entries(S).filter(([k]) => !ETF.has(k)).sort((a, b) => b[1].combined - a[1].combined).map(([k]) => k)])].filter(k => !ETF.has(k) && !k.includes('-')).slice(0, 30);
-// נפח מסחר ורוחב שוק: חישוב טהור על B/S שכבר נשלפו, אין בקשת רשת נוספת
-let breadth = old.breadth || null;
-try { breadth = computeBreadth(B, S, { excludeFromBreadth: ETF }); HL('נפח ורוחב שוק', breadth.breadth != null, breadth.breadth ? `${breadth.breadth.pct}% מעל EMA150 (${breadth.breadth.above}/${breadth.breadth.total})` : 'אין מספיק נתונים'); step('רוחב שוק', breadth.breadth ? `${breadth.breadth.pct}% מהיקום הנסרק מעל EMA150 · ${breadth.distribution.SPY?.count ?? '?'} ימי הפצה ב-S&P 500 (25 ימים)` : 'לא חושב'); }
-catch (e) { HL('נפח ורוחב שוק', false, 'נכשל: ' + e.message); }
-// סורק מובילים (Trend Template, Minervini/O'Neil): ללא בקשת רשת נוספת, חישוב טהור על B/S שכבר נשלפו
-let leaders = old.leaders || null;
-try {
-  const lRes = scanLeaders(B, S, { excludeKeys: ETF });
-  const names = Object.entries(lRes).filter(([, v]) => v.isLeader).map(([k]) => k);
-  leaders = { items: lRes, leaders: names, at: ISO };
-  HL('סורק מובילים (Trend Template)', true, `${names.length} מניות עומדות בכל הקריטריונים${names.length ? ': ' + names.slice(0, 8).join(', ') : ''}`);
-  step('סורק מובילים', `${Object.keys(lRes).length} מניות נבדקו ב-7 קריטריוני Trend Template + דירוג RS · ${names.length} מוגדרות "מובילות"`);
-} catch (e) { HL('סורק מובילים (Trend Template)', false, 'נכשל: ' + e.message); }
 const anRes = await collectAnalysts(anSyms, S, { T0 }); HL('אנליסטים (Yahoo)', anRes.ok, anRes.detail); step('אנליסטים', anRes.ok ? `${anRes.n} מניות עם קונצנזוס ויעד מחיר` : `לא נטען: ${anRes.detail}`);
-// פונדמנטלי (SEC XBRL): Piotroski / Altman Z / איכות. אם נכשל, נשארת התמונה הקודמת. מיפוי הטיקרים ל-CIK נשמר בקובץ נפרד כדי לא לנפח את data.json
-let fundamentals = old.fundamentals || null;
-try {
-  const cikMap = await loadCikMap(jget, EMAIL, cikMapCache);
-  if (cikMap && Object.keys(cikMap).length > 1000 && cikMap !== cikMapCache) { try { fs.writeFileSync('cik-map.json', JSON.stringify(cikMap)); } catch {} }
-  const fPrices = Object.fromEntries(anSyms.map(t => [t, S[t]?.price ?? null]));
-  const fr = await collectFundamentals(jget, anSyms, { email: EMAIL, cikMap, prices: fPrices });
-  fundamentals = { items: fr.items, ok: fr.ok, bad: fr.bad, at: fr.at };
-  HL('נתונים פונדמנטליים (SEC)', fr.ok.length > 0, `${fr.ok.length}/${anSyms.length} מניות · Piotroski + Altman Z + איכות`);
-  step('פונדמנטלי', fr.ok.length ? `${fr.ok.length} מניות נבדקו מול דוחות SEC (F-Score, Altman Z, איכות רווח)` : 'לא נטען אף נתון, נשאר הקודם');
-} catch (e) { HL('נתונים פונדמנטליים (SEC)', false, 'נכשל: ' + e.message); step('פונדמנטלי', 'נכשל: ' + e.message); }
 let EV = { events: old.events || [], sec: { ok: false, detail: 'לא הורץ' }, news: { ok: false, detail: '' } };
 try { const evT = Object.keys(S).filter(k => !k.includes('-') && !k.startsWith('^') && !ETF.has(k)); EV = await collectEvents({ get, items, S, tickers: evT, email: EMAIL, prev: old.events || [], T0 }); HL('RADAR · דיווחים רשמיים (\u200e8-K\u200e)', EV.sec.ok, EV.sec.detail); HL('RADAR · כותרות הנהלה', EV.news.ok, EV.news.detail); step('RADAR', `${EV.events.length} אירועי הנהלה והחלטות חברה`); } catch (e) { console.error('RADAR:', e.message); HL('RADAR · דיווחים רשמיים (\u200e8-K\u200e)', false, 'שגיאה: ' + e.message.slice(0, 60)); }
 const analysis = analyze({ events: EV.events, prev: old, AN: anRes.data, items, S, market, macro, earningsText: earnings, filings, crypto, trend, ET, lowSources, now: new Date(T0) });
@@ -194,7 +164,6 @@ step('בקרה', `${ctrl.open.length ? 'עסקת מעקב פעילה: ' + op.tic
 const cryptoRaw = (await Promise.all(CRYPTO_FEEDS.map(([n, u]) => rss(n, u, 'news', 20)))).flat(), isCT = i => /Cointelegraph/.test(i.src);
 const keepOld = (k) => (old.headlines?.[k] || []).filter(h => (T0 - new Date(h.date)) / 36e5 <= 48);
 const hMkt = buildHeadlines(news.filter(i => !isCT(i)), 'market'), hCry = buildHeadlines([...cryptoRaw, ...news.filter(isCT)], 'crypto');
-await translateHeadlines(hMkt, old.headlines?.market, get); await translateHeadlines(hCry, old.headlines?.crypto, get);
 const headlines = { at: ISO, market: hMkt.length ? hMkt : keepOld('market'), crypto: hCry.length ? hCry : keepOld('crypto') };
 HL('כותרות שוק וקריפטו', headlines.market.length > 0 && headlines.crypto.length > 0, `${headlines.market.length} שוק · ${headlines.crypto.length} קריפטו`);
 // שער דולר-שקל לתיק האישי: אם נכשל, נשמר הקודם
@@ -203,17 +172,8 @@ const calendar = await buildCalendar(get);
 // מד משבר: מדדי FRED. אם הטעינה נכשלת נשאר הערך הקודם, עם התאריך שלו
 let crisis = old.crisis || null;
 try { const c = await collectCrisis(get, S['^VIX']?.price ?? null); if (c && !c.error) { crisis = c; HL('מד משבר (FRED)', true, `ציון ${c.score} · ${c.label} · ${c.n}/7 מדדים${c.bad.length ? ' · חסרים: ' + c.bad.join(', ') : ''}`); } else HL('מד משבר (FRED)', false, 'מעט מדי מדדים, נשאר הערך הקודם'); } catch (e) { HL('מד משבר (FRED)', false, 'נכשל: ' + e.message); }
-let macroCal = old.macroCal || { items: [] };
-try { const m = await buildMacroCal(get, old.macroCal?.items || [], new Date(T0)); macroCal = { ...m, at: ISO }; HL('לוח מאקרו (BLS + הפד)', m.verified, m.verified ? `${m.items.length} אירועים קרובים` : 'לא נקרא, נשאר הלוח הקודם'); } catch (e) { console.log('macroCal:', e.message); }
 HL('לוח מסחר Nasdaq', true, calendar.verified ? calendar.note : 'לא אומת מול Nasdaq, נשאר לוח מחושב');
-// מערכת התראות מורחבת: אותם כללים שכבר קיימים (טכני/פונדמנטלי/מגמה/חודשי), מורחבים לכל היקום הנסרק. חישוב טהור, אין בקשת רשת נוספת
-let alerts = old.alerts || null;
-try {
-  alerts = computeAlerts(S, monthly, fundamentals, leaders, { excludeKeys: ETF });
-  HL('מערכת התראות מורחבת', true, `${alerts.n} מניות עם דגל זהירות${alerts.marketWarn.length ? ' · אזהרת שוק: ' + alerts.marketWarn.join(', ') : ''}`);
-  step('התראות', `${alerts.n} מניות מתוך היקום הנסרק עם דגל זהירות לפי הכללים הקבועים${alerts.marketWarn.length ? ' · איתות מילוט חודשי פעיל ב-' + alerts.marketWarn.join(', ') : ''}`);
-} catch (e) { HL('מערכת התראות מורחבת', false, 'נכשל: ' + e.message); }
-const OUT = { updated: ISO, macroCal, fx, headlines, calendar, crisis, lastRun: { ok: true, at: ISO }, chan, crypto, prices, whales, news, yt, filings, events: EV.events, signals: S, market, macro: mItems.length ? macro : old.macro, analysis, control: ctrl, fundamentals, breadth, monthly, leaders, alerts, health, meta: { steps, seconds: Math.round((Date.now() - T0) / 1000) } };
+const OUT = { updated: ISO, fx, headlines, calendar, crisis, lastRun: { ok: true, at: ISO }, chan, crypto, prices, whales, news, yt, filings, events: EV.events, signals: S, market, macro: mItems.length ? macro : old.macro, analysis, control: ctrl, health, meta: { steps, seconds: Math.round((Date.now() - T0) / 1000) } };
  // התראות במייל: לא זורק שגיאות, ובלי הגדרות לא עושה כלום
 fs.writeFileSync('data.json', JSON.stringify(OUT));
 try { fs.writeFileSync('bot.json', JSON.stringify(botSlim(OUT))); } catch (e) { console.log('bot.json נכשל:', e.message); }
