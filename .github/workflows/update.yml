@@ -18,7 +18,8 @@ jobs:
           CMC_API_KEY: ${{ secrets.CMC_API_KEY }}
           WHALE_ALERT_KEY: ${{ secrets.WHALE_ALERT_KEY }}
           CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
+          FINNHUB_KEY: ${{ secrets.FINNHUB_KEY }}
       - run: |
           git config user.name bot && git config user.email bot@users.noreply.github.com
-          git add data.json; [ -f bot.json ] && git add bot.json || true; [ -f cik-map.json ] && git add cik-map.json || true
+          git add data.json; [ -f bot.json ] && git add bot.json || true; [ -f cik-map.json ] && git add cik-map.json || true; [ -f savings-data.json ] && git add savings-data.json || true
           git diff --cached --quiet || (git commit -m "update data" && git pull --rebase -q && git push)
