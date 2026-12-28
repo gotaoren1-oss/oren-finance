@@ -12,6 +12,7 @@ import { updateControl } from './control.mjs';
 import { collectCrypto } from './crypto.mjs';
 import { collectAnalysts } from './analysts.mjs';
 import { analyze, postMortem, parseEarnings, extractTickers, SECTORS } from './analyst.mjs';
+import { collectGemelNet } from './gemelnet.mjs';
 
 const T0 = Date.now(), ISO = new Date(T0).toISOString(), AGE_H = { news: 36, video: 72 }, MAX_TICKERS = 80;
 const EMAIL = process.env.CONTACT_EMAIL || 'user@example.com';
@@ -103,6 +104,7 @@ step('סינון רעננות', `הוסרו ${dropped.news} כתבות ישנו�
 const trend0 = trend, tags = new Set(); for (const x of items) for (const m of (x.title + ' ' + x.desc).matchAll(/\$([A-Z]{1,5})\b/g)) tags.add(m[1]);
 const extracted = extractTickers(items, trend0).map(e => e.ticker), eToday = parseEarnings(earnings, new Date(T0)).filter(e => e.date >= ISO.slice(0, 10)).map(e => e.ticker).slice(0, 25);
 const norm = t => String(t).toUpperCase().replace(/^BTC$/, 'BTC-USD').replace(/^ETH$/, 'ETH-USD'), okT = t => /^[A-Z]{1,5}(-[A-Z]{1,3})?$/.test(t) || t === '^VIX';
+const isCry = t => /-USD$/.test(String(t));
 const wl = [...new Set(['SPY', 'QQQ', '^VIX', 'BTC-USD', 'ETH-USD', ...Object.keys(SECTORS), 'NVDA', 'AAPL', 'MSFT', 'AMZN', 'GOOGL', 'META', 'TSLA', ...(old.control?.open || []).map(p => p.ticker), ...extracted, ...eToday, ...tags].map(norm))].filter(okT).slice(0, MAX_TICKERS + 11);
 HL('חילוץ סימולים (כללים)', extracted.length > 0, extracted.length + ' סימולים מהטקסטים'); step('סימולים', `${extracted.length} סימולים חולצו מכותרות ותיאורים לפי שמות חברות, $סימול וסימול בסוגריים`);
 
@@ -173,6 +175,17 @@ const calendar = await buildCalendar(get);
 let crisis = old.crisis || null;
 try { const c = await collectCrisis(get, S['^VIX']?.price ?? null); if (c && !c.error) { crisis = c; HL('מד משבר (FRED)', true, `ציון ${c.score} · ${c.label} · ${c.n}/7 מדדים${c.bad.length ? ' · חסרים: ' + c.bad.join(', ') : ''}`); } else HL('מד משבר (FRED)', false, 'מעט מדי מדדים, נשאר הערך הקודם'); } catch (e) { HL('מד משבר (FRED)', false, 'נכשל: ' + e.message); }
 HL('לוח מסחר Nasdaq', true, calendar.verified ? calendar.note : 'לא אומת מול Nasdaq, נשאר לוח מחושב');
+// גמל-נט/פנסיה-נט: מסלולים מובילים, אוטומטי מ-data.gov.il. אם נכשל, savings-data.json נשאר כמות שהוא (קרן כספית/חיסכון בנק תמיד נשארים מהקובץ הקודם, הם לא חלק מהמקור הזה)
+try {
+  const gn = await collectGemelNet(jget);
+  HL('גמל-נט/פנסיה-נט (data.gov.il)', gn.ok, gn.detail);
+  if (gn.ok) {
+    const prevSD = (() => { try { return JSON.parse(fs.readFileSync('savings-data.json', 'utf8')); } catch { return { tracks: [] }; } })();
+    const manualKept = (prevSD.tracks || []).filter(t => t.type === 'קרן כספית' || t.type === 'חיסכון בנק');
+    fs.writeFileSync('savings-data.json', JSON.stringify({ updated: gn.updated, source: gn.source, fetchedAt: new Date().toISOString(), tracks: [...manualKept, ...gn.tracks] }, null, 1));
+    step('גמל-נט/פנסיה-נט', gn.detail);
+  }
+} catch (e) { HL('גמל-נט/פנסיה-נט (data.gov.il)', false, 'שגיאה: ' + e.message); }
 const OUT = { updated: ISO, fx, headlines, calendar, crisis, lastRun: { ok: true, at: ISO }, chan, crypto, prices, whales, news, yt, filings, events: EV.events, signals: S, market, macro: mItems.length ? macro : old.macro, analysis, control: ctrl, health, meta: { steps, seconds: Math.round((Date.now() - T0) / 1000) } };
  // התראות במייל: לא זורק שגיאות, ובלי הגדרות לא עושה כלום
 fs.writeFileSync('data.json', JSON.stringify(OUT));

@@ -1,0 +1,100 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="favicon-32.png" type="image/png"><title>FALILO · גמל, פנסיה וחיסכון נוסף</title><link rel="stylesheet" href="fin.css"><script src="portfolio-config.js"></script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ft')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch{document.documentElement.dataset.theme='light'}</script>
+<style>
+.acc-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.acc-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel,var(--card))}
+.acc-row .ty{font:700 12px Heebo;color:var(--mut);min-width:64px}
+.acc-row .nm{flex:1;min-width:0}
+.acc-row .nm b{display:block;font:700 14.5px Heebo}
+.acc-row .nm span{display:block;font-size:12px;color:var(--mut)}
+.acc-row .amt{font:800 15px Heebo;white-space:nowrap}
+.acc-row .gap{font:700 11.5px Heebo;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.gap.crit{background:color-mix(in srgb,var(--dn) 16%,transparent);color:var(--dn)}
+.gap.ok{background:color-mix(in srgb,var(--up) 14%,transparent);color:var(--up)}
+.gap.none{background:color-mix(in srgb,var(--mut) 14%,transparent);color:var(--mut)}
+.acc-row .rm{background:none;border:0;color:var(--mut);cursor:pointer;font-size:15px;padding:4px 6px}
+.acc-row .rm:hover{color:var(--dn)}
+.addbar{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:10px}
+.addbar div{display:flex;flex-direction:column;gap:4px}
+.addbar label{font-size:11.5px;color:var(--mut)}
+.addbar input,.addbar select{padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:500 13.5px Heebo}
+.addbar select{min-width:110px}
+.addbar input[type=text]{min-width:160px}
+.addbar input[type=number]{width:110px}
+.total{font:800 20px Heebo;margin-top:4px}
+</style>
+</head><body><div class="w">
+<a class="home" href="portfolio.html">‹ חזרה לתיק שלי</a>
+<div class="top"><img class="logo" src="assets/logo-mark.png" alt="FALILO FINANCE"><div><h1>גמל, פנסיה וחיסכון נוסף</h1><div class="sub">דף נפרד מהתיק: כל חשבונות הגמל/פנסיה/השתלמות/חיסכון הבנקאי/הכספית שלך, במקום אחד</div></div><button class="tgl" id="tg" title="מצב יום או לילה">◐</button></div>
+<div class="note">כלי מעקב והשוואה בלבד, לא ייעוץ פנסיוני. ההשוואה מול מסלולים מובילים מבוססת על נתונים ציבוריים תקופתיים (ראו תאריך עדכון למטה) ואינה תחזית. יש לאמת כל נתון מול הגוף המנהל לפני כל החלטה.</div>
+<div id="msg"></div>
+<div class="card">
+ <div id="who" style="font-size:12.5px;color:var(--mut);margin-bottom:8px"></div>
+ <button class="btn pri" id="bLogin" onclick="login()" style="display:none">התחברות עם Google</button>
+ <div id="tb" style="display:none">
+  <h2 style="margin:0 0 4px">הוספת חשבון</h2>
+  <div class="addbar">
+   <div><label>סוג</label><select id="nTy"><option value="קופת גמל">קופת גמל</option><option value="פנסיה מקיפה">פנסיה</option><option value="קרן השתלמות">קרן השתלמות</option><option value="חיסכון בנק">חיסכון בנק</option><option value="קרן כספית">קרן כספית</option></select></div>
+   <div><label>שם הקופה/קרן (וחברה מנהלת)</label><input id="nNm" type="text" placeholder="לדוגמה: מיטב דש כללי"></div>
+   <div><label>סכום צבירה (₪)</label><input id="nAmt" type="number" min="0" step="100"></div>
+   <div><label>דמי ניהול מהצבירה (%) · לא חובה</label><input id="nFee" type="number" min="0" step="0.01"></div>
+   <div><label>תשואה 5 שנים שהוצגה לי (%) · לא חובה</label><input id="nY5" type="number" step="0.1"></div>
+   <div><button class="btn pri" onclick="addAcc()">הוספה</button></div>
+  </div>
+  <div id="err" class="note" style="display:none"></div>
+ </div>
+</div>
+<div class="card">
+ <h2>החשבונות שלי</h2>
+ <div class="total" id="totOut"></div>
+ <div class="acc-list" id="list"></div>
+</div>
+<div class="card" id="data"><h2>📊 מסלולים מובילים להשוואה (כולל מיטב דש)</h2><div id="dataBody" class="hint">טוען נתוני השוואה...</div></div>
+</div>
+<div class="copyr">© 2026 falilo FINANCE — כל הזכויות שמורות</div>
+<script src="assets/mac-chrome.js"></script>
+<script>initMacChrome('gemel.html')</script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+const $=id=>document.getElementById(id),CFG=window.PF_CFG||{},esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),nf=(x,d=0)=>(+x||0).toLocaleString('he-IL',{maximumFractionDigits:d,minimumFractionDigits:d}),M=x=>'₪'+nf(x);
+let DB={accounts:[]},TOKEN=null,TEXP=0,FILEID=null,MODE=null,USER=null,TC=null,TRACKS=[];
+function banner(t){$('msg').innerHTML=t?`<div class="note">${esc(t)}</div>`:''}
+async function ensureToken(){if(TOKEN&&Date.now()<TEXP)return;await new Promise((res,rej)=>{TC.callback=r=>{if(r.error)return rej(new Error(r.error));TOKEN=r.access_token;TEXP=Date.now()+(r.expires_in-90)*1e3;res()};TC.requestAccessToken({prompt:''})})}
+async function drive(path,opt={}){await ensureToken();const r=await fetch('https://www.googleapis.com'+path,{...opt,headers:{Authorization:'Bearer '+TOKEN,...(opt.headers||{})}});if(!r.ok)throw new Error('Drive '+r.status);return r}
+async function loadDrive(){const q=encodeURIComponent("name='falilo-gemel.json'"),r=await(await drive(`/drive/v3/files?spaces=appDataFolder&q=${q}&fields=files(id)`)).json();if(r.files&&r.files[0]){FILEID=r.files[0].id;return await(await drive(`/drive/v3/files/${FILEID}?alt=media`)).json()}return{}}
+async function saveDrive(){const body=JSON.stringify(DB);if(!FILEID){const bd='falilo',meta={name:'falilo-gemel.json',parents:['appDataFolder']},mp=`--${bd}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(meta)}\r\n--${bd}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${bd}--`;FILEID=(await(await drive('/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},body:mp})).json()).id}else await drive(`/upload/drive/v3/files/${FILEID}?uploadType=media`,{method:'PATCH',headers:{'Content-Type':'application/json'},body})}
+async function save(){if(MODE==='local'){localStorage.setItem('falilo_acc_db',JSON.stringify(DB));render();return}try{await saveDrive();render()}catch(e){banner('לא הצלחנו לשמור בדרייב: '+e.message)}}
+function login(){if(!TC){banner('הכניסה של גוגל עדיין נטענת, נסה שוב בעוד רגע.');return}TC.callback=async r=>{if(r.error){banner('הכניסה נכשלה: '+r.error);return}TOKEN=r.access_token;TEXP=Date.now()+(r.expires_in-90)*1e3;localStorage.setItem('falilo_pf_in','1');await start()};TC.requestAccessToken({prompt:localStorage.getItem('falilo_pf_in')?'':'consent'})}
+async function start(){try{banner('');const d=await loadDrive();DB={accounts:Array.isArray(d.accounts)?d.accounts:[]};try{USER=(await(await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+TOKEN}})).json()).email}catch{}
+ $('who').textContent='מחובר: '+(USER||'חשבון Google')+' · נשמר בדרייב שלך (אותו חשבון כמו בתיק שלי)';$('bLogin').style.display='none';$('tb').style.display='block';render()}catch(e){banner('שגיאה בטעינה: '+e.message)}}
+function best(type){const T=TRACKS.filter(t=>t.type===type);if(!T.length)return null;
+ if(type==='קרן כספית'||type==='חיסכון בנק')return T.slice().sort((a,b)=>(b.y1||0)-(a.y1||0))[0];
+ return T.slice().sort((a,b)=>(b.y5||0)-(a.y5||0))[0]}
+function gapOf(a){const b=best(a.ty);if(!b)return{lvl:'none',txt:'אין נתון השוואה לסוג הזה'};
+ if(a.ty==='קרן כספית'||a.ty==='חיסכון בנק'){if(a.y5==null&&a.fee==null)return{lvl:'none',txt:'הזיני תשואה/דמי ניהול להשוואה · מוביל: '+b.name+' ('+(b.y1??'–')+'%)'};
+  const gap=(b.y1||0)-(a.y5??b.y1);if(gap>=0.5)return{lvl:'crit',txt:'פער של כ-'+nf(gap,1)+'% מול '+b.name+' ('+b.y1+'%)'};return{lvl:'ok',txt:'בטווח סביר מול המוביל ('+b.name+')'}}
+ if(a.y5==null&&a.fee==null)return{lvl:'none',txt:'הזיני תשואה/דמי ניהול להשוואה · מוביל: '+b.name+' ('+b.y5+'% ב-5 שנים)'};
+ const retGap=a.y5!=null?(b.y5||0)-a.y5:0,feeGap=a.fee!=null?a.fee-(b.feeBal||0):0;
+ if(retGap>=5||feeGap>=0.3)return{lvl:'crit',txt:(retGap>=5?'תשואה נמוכה בכ-'+nf(retGap,1)+'% מול '+b.name:'דמי ניהול גבוהים בכ-'+nf(feeGap,2)+'% מול '+b.name)};
+ return{lvl:'ok',txt:'בטווח סביר מול המוביל ('+b.name+')'}}
+function addAcc(){const ty=$('nTy').value,nm=$('nNm').value.trim(),amt=+$('nAmt').value,fee=$('nFee').value===''?null:+$('nFee').value,y5=$('nY5').value===''?null:+$('nY5').value,er=$('err');
+ if(!nm)return show(er,'הזיני שם קופה/קרן');if(!(amt>0))return show(er,'הזיני סכום צבירה גדול מאפס');
+ er.style.display='none';DB.accounts.push({id:Date.now(),ty,nm,amt,fee,y5});$('nNm').value='';$('nAmt').value='';$('nFee').value='';$('nY5').value='';save()}
+function show(e,t){e.textContent=t;e.style.display='block'}
+function rmAcc(id){DB.accounts=DB.accounts.filter(a=>a.id!==id);save()}
+function render(){const L=$('list'),tot=DB.accounts.reduce((s,a)=>s+(+a.amt||0),0);$('totOut').textContent='סה"כ צבירה בדף זה: '+M(tot);
+ if(!DB.accounts.length){L.innerHTML='<div class="hint">עוד לא נוספו חשבונות. הוסיפי למעלה.</div>';return}
+ L.innerHTML=DB.accounts.map(a=>{const g=gapOf({ty:a.ty,fee:a.fee,y5:a.y5});return `<div class="acc-row"><span class="ty">${esc(a.ty)}</span><span class="nm"><b>${esc(a.nm)}</b><span>${a.fee!=null?'דמי ניהול '+a.fee+'%':''}${a.fee!=null&&a.y5!=null?' · ':''}${a.y5!=null?'תשואה 5 ש׳ '+a.y5+'%':''}</span></span><span class="amt">${M(a.amt)}</span><span class="gap ${g.lvl}" title="${esc(g.txt)}">${g.lvl==='crit'?'⚠ פער קריטי':g.lvl==='ok'?'✓ תקין':'ללא השוואה'}</span><button class="rm" onclick="rmAcc(${a.id})">✕</button></div>`}).join('')}
+async function J(u){try{const r=await fetch(u+'?t='+Date.now());return r.ok?await r.json():null}catch{return null}}
+function dataTable(d){if(!d||!d.tracks?.length){$('dataBody').textContent='אין נתוני השוואה כרגע.';return}
+ TRACKS=d.tracks;const T=d.tracks;
+ const stale=d.fetchedAt&&(Date.now()-new Date(d.fetchedAt).getTime())>35*864e5;
+ const staleBanner=stale?`<div class="banner" style="--c:var(--dn)"><b>⚠ תקלה באיסוף האוטומטי</b> — נתוני גמל/פנסיה/השתלמות לא נמשכו בהצלחה מהמקור הרשמי (data.gov.il) מעל חודש. ייתכן שהמקור השתנה או שיש תקלה בצינור האוטומטי — כדאי לבדוק.</div>`:'';
+ $('dataBody').innerHTML=`${staleBanner}<div class="hint">עודכן: ${d.updated} · מקור: ${d.source||''}</div><table><tr><th>קופה/קרן</th><th>סוג</th><th>חברה</th><th>דמי ניהול</th><th>תשואה 12ח׳</th><th>3 שנים</th><th>5 שנים</th></tr>${T.map(t=>`<tr><td>${esc(t.name)}</td><td>${esc(t.type)}</td><td>${esc(t.company||'')}</td><td class="n">${t.feeBal??'–'}%</td><td class="n">${t.y1??'–'}%</td><td class="n">${t.y3??'–'}%</td><td class="n">${t.y5??'–'}%</td></tr>`).join('')}</table>`;render()}
+async function init(){const d=await J('savings-data.json');dataTable(d);
+ if(!CFG.GOOGLE_CLIENT_ID||new URLSearchParams(location.search).has('local')){MODE='local';try{DB=JSON.parse(localStorage.getItem('falilo_acc_db'))||{accounts:[]}}catch{DB={accounts:[]}}$('who').textContent='מצב מקומי: נשמר רק במכשיר הזה';$('tb').style.display='block';render();return}
+ MODE='drive';$('bLogin').style.display='';
+ const wait=setInterval(()=>{if(window.google?.accounts?.oauth2){clearInterval(wait);TC=google.accounts.oauth2.initTokenClient({client_id:CFG.GOOGLE_CLIENT_ID,scope:'https://www.googleapis.com/auth/drive.appdata openid email profile',callback:()=>{}});if(localStorage.getItem('falilo_pf_in'))login()}},200)}
+init();
+$('tg').onclick=()=>{const d=document.documentElement,n=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('ft',n)}catch{}};
+</script></body></html>
