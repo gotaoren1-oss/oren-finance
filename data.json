@@ -1407,7 +1407,7 @@
  },
  "lastRun": {
   "ok": false,
-  "at": "2026-12-29T02:20:21.368Z",
+  "at": "2026-12-29T02:30:23.897Z",
   "reasons": [
    "מחירי S&P 500 חסרים או ישנים"
   ]
@@ -10260,19 +10260,29 @@
    "detail": "10 טריים · 0 ישנים הוסרו"
   },
   {
-   "name": "הפד",
-   "ok": true,
-   "detail": "0 טריים · 20 ישנים הוסרו"
-  },
-  {
    "name": "Cointelegraph",
    "ok": true,
    "detail": "12 טריים · 18 ישנים הוסרו"
   },
   {
+   "name": "הפד",
+   "ok": true,
+   "detail": "0 טריים · 20 ישנים הוסרו"
+  },
+  {
+   "name": "CNBC · השקעות",
+   "ok": true,
+   "detail": "4 טריים · 26 ישנים הוסרו"
+  },
+  {
    "name": "CNBC · דוחות רבעוניים",
    "ok": true,
    "detail": "0 טריים · 30 ישנים הוסרו"
+  },
+  {
+   "name": "CNBC · כלכלה",
+   "ok": true,
+   "detail": "2 טריים · 28 ישנים הוסרו"
   },
   {
    "name": "CNBC · טכנולוגיה",
@@ -10285,24 +10295,14 @@
    "detail": "2 טריים · 28 ישנים הוסרו"
   },
   {
-   "name": "YouTube · Micha.Stocks",
-   "ok": true,
-   "detail": "API: 7 טריים · 5 ישנים הוסרו"
-  },
-  {
    "name": "CNBC · כותרות ראשיות",
    "ok": true,
    "detail": "11 טריים · 19 ישנים הוסרו"
   },
   {
-   "name": "CNBC · השקעות",
+   "name": "YouTube · Micha.Stocks",
    "ok": true,
-   "detail": "4 טריים · 26 ישנים הוסרו"
-  },
-  {
-   "name": "CNBC · כלכלה",
-   "ok": true,
-   "detail": "2 טריים · 28 ישנים הוסרו"
+   "detail": "API: 7 טריים · 5 ישנים הוסרו"
   },
   {
    "name": "YouTube · Larry Jones",
@@ -10317,7 +10317,7 @@
   {
    "name": "YouTube · Chris Sain",
    "ok": true,
-   "detail": "API: 4 טריים · 8 ישנים הוסרו"
+   "detail": "API: 3 טריים · 9 ישנים הוסרו"
   },
   {
    "name": "SEC 13F",
@@ -10332,12 +10332,12 @@
   {
    "name": "CoinGecko · מחירים",
    "ok": true,
-   "detail": "BTC $48710 · ETH $1566 · נתון מ-12-29 02:18 UTC"
+   "detail": "BTC $48847 · ETH $1569 · נתון מ-12-29 02:28 UTC"
   },
   {
    "name": "CoinGecko · שוק כולל",
    "ok": true,
-   "detail": "דומיננטיות BTC 54.4% · נתון מ-12-29 02:14 UTC"
+   "detail": "דומיננטיות BTC 54.4% · נתון מ-12-29 02:24 UTC"
   },
   {
    "name": "פחד וחמדנות קריפטו",
@@ -10357,12 +10357,12 @@
   {
    "name": "OKX · מימון BTC",
    "ok": true,
-   "detail": "0.0030% · נתון מ-12-29 02:20 UTC"
+   "detail": "0.0031% · נתון מ-12-29 02:29 UTC"
   },
   {
    "name": "OKX · מימון ETH",
    "ok": true,
-   "detail": "-0.0046% · נתון מ-12-29 02:20 UTC"
+   "detail": "-0.0048% · נתון מ-12-29 02:29 UTC"
   },
   {
    "name": "Blockchair · BTC גדולות",
