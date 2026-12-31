@@ -1,59 +1,115 @@
-<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://s3.tradingview.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.tailwindcss.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https:; connect-src 'self' https://api.binance.com https://api.coinbase.com https://www.googleapis.com https://accounts.google.com https://*.workers.dev; frame-src https://accounts.google.com https://s3.tradingview.com https://www.tradingview.com; object-src 'none'; base-uri 'self'"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="favicon-32.png" type="image/png"><title>FALILO · חיסכון ארוך טווח</title><link rel="stylesheet" href="fin.css"><script src="finance-core.js"></script>
-<script>try{document.documentElement.dataset.theme=localStorage.getItem('ft')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch{document.documentElement.dataset.theme='light'}</script>
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://s3.tradingview.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.tailwindcss.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https:; connect-src 'self' https://api.binance.com https://api.coinbase.com https://www.googleapis.com https://accounts.google.com https://*.workers.dev; frame-src https://accounts.google.com https://s3.tradingview.com https://www.tradingview.com; object-src 'none'; base-uri 'self'"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="favicon-32.png" type="image/png"><title>FALILO · חסכונות</title><link rel="stylesheet" href="fin.css"><script src="meitav-tracks.js"></script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ft')||'dark'}catch{document.documentElement.dataset.theme='dark'}</script>
+<style>
+.svhub{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:1100px){.svhub{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:680px){.svhub{grid-template-columns:repeat(2,1fr)}}
+.svcard{background:var(--panel);border-radius:18px;padding:18px 16px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;min-height:44px;transition:transform .15s}
+.svcard:hover{transform:translateY(-2px)}
+.svcard .ic{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--c);margin-bottom:4px}
+.svcard .ic svg{width:25px;height:25px}
+.svcard b{font-size:15px}
+.svcard p{margin:0;font-size:11.5px;color:var(--mut);line-height:1.5;flex:1}
+.svcard .kpi{font-size:11px;color:var(--mut)}
+.svcard .kpi b{color:var(--up);font-size:17px;direction:ltr;display:inline-block}
+.svcard .more{font-size:12px;color:var(--c);font-weight:600;margin-top:2px}
+.svrow{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:860px){.svrow{grid-template-columns:1fr 1.5fr}}
+.svseg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.svseg button{flex:none}
+.sv-src{font-size:11px;color:var(--mut2)}
+.sv-risk{font-size:11px;border-radius:99px;padding:3px 10px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.sv-risk.s{color:var(--up);background:color-mix(in srgb,var(--up) 14%,transparent)}
+.sv-risk.b{color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent)}
+.sv-risk.h{color:var(--dn);background:color-mix(in srgb,var(--dn) 14%,transparent)}
+.sv-medal{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font:800 12.5px Inter,sans-serif;color:#1d1d1f;flex:none}
+.sv-medal.g1{background:#ffd60a}.sv-medal.g2{background:#c7c9cc}.sv-medal.g3{background:#c88a52}
+.sv-top3row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.sv-top3row:last-child{border-bottom:0}
+.sv-top3row .nm{flex:1;min-width:0}.sv-top3row .nm b{display:block;font-size:13px}.sv-top3row .nm span{display:block;font-size:11px;color:var(--mut)}
+.sv-top3row .st{text-align:center;font-size:11px;color:var(--mut);min-width:54px}.sv-top3row .st b{display:block;font-size:13.5px;color:var(--ink)}
+.sv-bar{display:flex;height:9px;border-radius:5px;overflow:hidden;min-width:90px;background:var(--panel2)}
+.sv-bar i{display:block;height:100%}
+.sv-bar .eq{background:#4a82c4}.sv-bar .rest{background:var(--mut2)}
+.sv-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--mut);margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.sv-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:4px}
+</style>
 </head><body><div class="w">
-<a class="home" href="index.html">‹ חזרה לדף הראשי</a>
-<div class="top"><img class="logo" src="assets/logo-mark.png" alt="FALILO FINANCE"><div><h1>חיסכון ארוך טווח</h1><div class="sub">פנסיה, קופת גמל להשקעה וקרן השתלמות: חישוב לפי טווח זמן וריבית קבועה שתבחרי</div></div><button class="tgl" id="tg" title="מצב יום או לילה">◐</button></div>
-<div class="note">כלי חישוב ולימוד בלבד, לא ייעוץ פנסיוני או השקעות. התשואה היא הנחה שאת בוחרת ולא תחזית. החישוב לא כולל תקרות הפקדה, הטבות מס ושינויי חקיקה, ויש לאמת מול הגוף המנהל ורואה חשבון.</div>
-<div id="mk"></div>
-<div class="tabs" id="tabs"></div>
-<div class="card"><div class="fg" id="form"></div></div>
-<div id="out"></div>
-<div class="card"><h2>🎯 איזה מסלול מתאים לי? (כללי אצבע לפי גיל ואופק)</h2><div class="fg" style="margin-bottom:12px"><div><label>הגיל שלי</label><input id="age" type="number" min="18" max="80" inputmode="numeric"></div><div><label>אופק ההשקעה בשנים</label><input id="hor" type="number" min="1" max="50" inputmode="numeric"></div><div><label>כמה ירידה זמנית אוכל לסבול?</label><select id="tol"><option value="l">עד 10% - מעדיפה שקט</option><option value="m" selected>עד 25%</option><option value="h">מעל 25% לא מפריע</option></select></div></div><div class="pf" id="prof"></div><div class="hint" id="profnote" style="margin-top:10px"></div></div>
-<div class="card"><h2>💸 השוואת דמי ניהול</h2><div class="fg"><div><label>דמי ניהול מהצבירה אצלי (%)</label><input id="fa" type="number" step="0.01" value="0.6"></div><div><label>דמי ניהול מוצעים (%)</label><input id="fb" type="number" step="0.01" value="0.3"></div></div><div id="feeout" class="kp"></div><div class="hint">ההשוואה לפי אותם נתונים כמו בחישוב למעלה, ושינוי היחיד הוא דמי הניהול מהצבירה.</div></div>
-<div class="card" id="data"><h2>📊 השוואת קופות ומסלולים (עמלות ותשואות)</h2><div id="dataBody" class="hint">בודקת אם קיים קובץ נתונים...</div></div>
+<div class="top"><div><h1>חסכונות</h1><div class="sub">פנסיה, קופת גמל, קרן השתלמות, קרנות כספיות ומחשבונים — במקום אחד</div></div><button class="tgl" id="tg" aria-label="מעבר בין מצב כהה לבהיר" title="מצב יום או לילה">◐</button></div>
+<div class="note">כלי מידע וחישוב בלבד, לא ייעוץ פנסיוני או השקעות. התשואות ודמי הניהול המוצגים הם נתונים שנאספו ממקור חיצוני עם תאריך ומקור, ולא תחזית. יש לאמת מול הגוף המנהל ורואה חשבון לפני החלטה.</div>
+
+<div class="svhub">
+<a class="svcard" href="savings-calc.html" style="--c:#b8860a"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M16 15h0M8 19h2M12 19h2M16 19h0"/></svg></span><b>מחשבונים</b><p>חישוב ריבית דריבית, דמי ניהול והשפעת פרישה מוקדמת</p><span class="kpi">5 מחשבונים</span><span class="more">לכל הכלים ←</span></a>
+<a class="svcard" href="tracks-pension.html" style="--c:#4a82c4"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3.5v5c0 5-3.4 8.4-8 9.5-4.6-1.1-8-4.5-8-9.5v-5L12 3Z"/></svg></span><b>פנסיה</b><p>ביטחון כלכלי לגיל פרישה, מתאים לשכירים ועצמאים</p><span class="kpi" id="kpi-pen">טוען…</span><span class="more">להשוואה ←</span></a>
+<a class="svcard" href="tracks-hishtalmut.html" style="--c:#8a6bd6"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5-10-5Z"/><path d="M6 11v5c0 1.1 2.7 2.5 6 2.5s6-1.4 6-2.5v-5"/></svg></span><b>קרן השתלמות</b><p>פטור ממס לאחר 6 שנים, מתאים לשכירים ועצמאיים</p><span class="kpi" id="kpi-hs">טוען…</span><span class="more">לקרנות ←</span></a>
+<a class="svcard" href="tracks-gemel.html" style="--c:#1d7a40"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 9a5 5 0 0 0-5-5H9a6 6 0 0 0-6 6c0 2 1 3 1 3v4h3v-2h6v2h3v-5s2-1 2-3Z"/><circle cx="15" cy="7" r=".6" fill="currentColor"/></svg></span><b>קופת גמל</b><p>חיסכון ארוך טווח עם גמישות במעברים בין מסלולים</p><span class="kpi" id="kpi-gm">טוען…</span><span class="more">למסלולים ←</span></a>
+<a class="svcard" href="money-market.html" style="--c:#ffd60a;--c2:#1d1d1f"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg></span><b>קרנות כספיות</b><p>נזילות, תשואה דריבית ותשלום מס בפועל</p><span class="kpi" id="kpi-mm">טוען…</span><span class="more">לכל הקרנות ←</span></a>
+</div>
+
+<div class="svrow">
+<div class="card"><h2>🏆 טופ 3 קרנות כספיות שקליות השבוע</h2><div id="top3Body" class="hint">טוען…</div><a class="home" href="money-market.html" style="margin-top:8px">לכל הקרנות ולמחשבון ›</a></div>
+<div class="card"><h2>מסלולים לפי חלוקת נכסים</h2>
+<div class="svseg" id="riskSeg"><button class="tab on" data-r="all">הכל</button><button class="tab" data-r="s">סולידי</button><button class="tab" data-r="b">מאוזן</button><button class="tab" data-r="h">מנייתי</button></div>
+<div style="overflow:auto"><table id="tracksTable"><tr><td class="hint">טוען…</td></tr></table></div>
+<div class="sv-legend"><span><i style="background:#4a82c4"></i>מניות</span><span><i style="background:var(--mut2)"></i>אג״ח / כספית</span></div>
+<div class="sv-src" id="tracksSrc"></div>
+</div>
 </div>
 <div class="copyr">© 2026 falilo FINANCE — כל הזכויות שמורות</div>
-<script src="assets/mac-chrome.js"></script>
-<script>initMacChrome('savings.html')</script>
+<script src="assets/top-nav.js"></script><script>initTopNav('savings.html','חסכונות')</script>
+<script src="assets/fan-nav.js"></script><script>initFanNav('savings.html')</script>
 <script>
-const $=id=>document.getElementById(id),nf=(x,d=0)=>(+x).toLocaleString('he-IL',{maximumFractionDigits:d,minimumFractionDigits:d}),M=x=>'₪'+nf(Math.abs(x)<.5?0:x),Q=(k,d)=>{try{const v=localStorage.getItem('falilo_sv_'+k);return v==null?d:JSON.parse(v)}catch{return d}},W=(k,v)=>{try{localStorage.setItem('falilo_sv_'+k,JSON.stringify(v))}catch{}};
-const PR={pen:{n:'פנסיה',tax:0,ret:5,fd:1.5,fb:0.2,end:67,note:'בפנסיה הכסף נפדה כקצבה חודשית מגיל פרישה. מקדם הקצבה (בכמה מחלקים את הצבירה) נקבע על ידי הקרן, והערך כאן הערכה בלבד.'},gm:{n:'קופת גמל להשקעה',tax:25,ret:5,fd:0,fb:0.5,end:0,note:'גמל להשקעה נזיל, ואפשר למשוך בכל עת. החישוב מניח משיכה בסוף התקופה ומס רווח הון משוער על הרווח הריאלי.'},hs:{n:'קרן השתלמות',tax:0,ret:5,fd:0,fb:0.4,end:0,note:'בהשתלמות יש פטור ממס רווח הון בתנאים (לרוב אחרי תקופת חיסכון מינימלית ובתוך תקרת הפקדה). ברירת המחדל כאן ללא מס, ויש לאמת את התנאים לפני תכנון.'}};
-let cur=Q('tab','pen'),mk=null;
-const fields=[['bal','יתרה נוכחית (₪)',0,1000],['dep','הפקדה חודשית (₪)',1500,100],['ret','ריבית שנתית קבועה (%)',null,.1],['fd','דמי ניהול מהפקדה (%)',null,.01],['fb','דמי ניהול מהצבירה (%)',null,.01],['infl','אינפלציה שנתית (%)',2,.1],['grow','גידול שנתי בהפקדה (%)',0,.5]];
-function build(){const p=PR[cur],s=Q('f_'+cur,{});const val=(k,d)=>s[k]??d;
- let h=fields.map(([k,l,d,st])=>`<div><label>${l}</label><input id="f_${k}" type="number" step="${st}" value="${val(k,k==='ret'?p.ret:k==='fd'?p.fd:k==='fb'?p.fb:d)}" inputmode="decimal"></div>`).join('');
- h+=`<div><label>${cur==='pen'?'גיל פרישה':'אופק בשנים'}</label><input id="f_y" type="number" step="1" value="${val('y',cur==='pen'?p.end:10)}" inputmode="numeric"></div>`;
- if(cur==='pen')h+=`<div><label>מקדם קצבה (הערכה)</label><input id="f_cf" type="number" step="1" value="${val('cf',200)}"><div class="hint">הצבירה חלקי המקדם = קצבה חודשית</div></div>`;
- else h+=`<div><label>מס רווח הון משוער (%)</label><input id="f_tax" type="number" step="1" value="${val('tax',p.tax)}"><div class="hint">על הרווח הריאלי. 0 אם פטור</div></div>`;
- $('form').innerHTML=h;document.querySelectorAll('#form input').forEach(i=>i.oninput=run)}
-function inputs(){const g=id=>+($('f_'+id)||{}).value||0,age=+$('age').value||0,y=cur==='pen'?Math.max(1,g('y')-age):g('y');return{bal:g('bal'),dep:g('dep'),ret:g('ret'),feeDep:g('fd'),feeBal:g('fb'),infl:g('infl'),depGrow:g('grow'),years:y,tax:cur==='pen'?0:g('tax'),cf:g('cf')||200}}
-function run(){const o=inputs(),p=PR[cur];if(!(o.years>0)){$('out').innerHTML='<div class="card note">הזיני גיל פרישה גבוה מהגיל שלך, או אופק בשנים.</div>';return}
- const s={};document.querySelectorAll('#form input').forEach(i=>s[i.id.slice(2)]=+i.value);W('f_'+cur,s);W('age',+$('age').value);W('hor',+$('hor').value);
- const r=FIN.grow(o),tax=cur==='pen'?0:r.realGain*o.tax/100,net=r.final-tax,sc=[-2,0,2].map(d=>FIN.grow({...o,ret:Math.max(0,o.ret+d)}));
- const ann=cur==='pen'?r.final/o.cf:0;
- $('out').innerHTML=`<div class="kp"><div class="k big"><span>צבירה בסוף התקופה (נומינלי)</span><b class="u">${M(r.final)}</b><small>בערך של היום (אחרי אינפלציה): ${M(r.real)}</small></div><div class="k"><span>סך ההפקדות</span><b>${M(r.paid)}</b><small>${nf(o.years,1)} שנים</small></div><div class="k"><span>רווח מהריבית</span><b class="${r.gain>=0?'u':'d'}">${M(r.gain)}</b></div><div class="k"><span>עלות דמי הניהול לאורך התקופה</span><b class="d">${M(r.feeCost)}</b><small>${r.noFee?nf(r.feeCost/r.noFee*100,1):0}% מהצבירה האפשרית בלי דמי ניהול</small></div>${cur!=='pen'?`<div class="k"><span>מס משוער</span><b>${M(tax)}</b><small>אחרי מס: ${M(net)}</small></div>`:`<div class="k"><span>קצבה חודשית משוערת</span><b class="g">${M(ann)}</b><small>לפי מקדם ${o.cf}</small></div>`}</div>
- <div class="card"><h2>טווחי תרחיש (ריבית ${nf(o.ret-2<0?0:o.ret-2,1)}% · ${nf(o.ret,1)}% · ${nf(o.ret+2,1)}%)</h2><table><tr><th>תרחיש</th><th>צבירה</th><th>בערך של היום</th></tr>${['שמרני','הנחתך','אופטימי'].map((n,i)=>`<tr><td>${n}</td><td class="n">${M(sc[i].final)}</td><td class="n m">${M(sc[i].real)}</td></tr>`).join('')}</table><div class="hint" style="margin-top:8px">${p.note}</div>${chart(r)}</div>`;
- feeCmp(o);prof()}
-function chart(r){const rows=r.rows,w=600,h=190,L=56,B=20,T=8,mx=Math.max(...rows.map(x=>x.bal),1),X=i=>L+(w-L-8)*i/(rows.length-1),Y=v=>T+(h-T-B)*(1-v/mx),pl=(k,c)=>`<path d="M${rows.map((x,i)=>X(i).toFixed(1)+','+Y(x[k]).toFixed(1)).join('L')}" fill="none" stroke="${c}" stroke-width="2.2"/>`;
- const g=[0,1,2,3].map(k=>{const v=mx*k/3;return `<line x1="${L}" x2="${w-8}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/><text x="${L-5}" y="${Y(v)+3}" text-anchor="end">${v>=1e6?nf(v/1e6,1)+'M':nf(v/1e3)+'K'}</text>`}).join(''),yl=rows.filter((x,i)=>i%Math.max(1,Math.round(rows.length/6))===0||i===rows.length-1).map(x=>`<text x="${X(x.y)}" y="${h-4}" text-anchor="middle">${nf(x.y)}</text>`).join('');
- return `<svg class="chart" viewBox="0 0 ${w} ${h}" style="margin-top:12px">${g}${yl}${pl('paid','#8fb09c')}${pl('real','#d8b45a')}${pl('bal','#38d27f')}</svg><div class="lgd"><span><i style="background:#38d27f"></i>צבירה</span><span><i style="background:#d8b45a"></i>צבירה בערך של היום</span><span><i style="background:#8fb09c"></i>סך הפקדות</span><span>ציר X: שנים</span></div>`}
-function feeCmp(o){const a=+$('fa').value||0,b=+$('fb').value||0,A=FIN.grow({...o,feeBal:a}),B=FIN.grow({...o,feeBal:b}),d=B.final-A.final;$('feeout').innerHTML=`<div class="k"><span>צבירה עם ${a}%</span><b>${M(A.final)}</b></div><div class="k"><span>צבירה עם ${b}%</span><b>${M(B.final)}</b></div><div class="k"><span>ההפרש בסוף התקופה</span><b class="${d>=0?'u':'d'}">${d>=0?'+':''}${M(d)}</b><small>${d>=0?'חיסכון בגלל דמי ניהול נמוכים יותר':'עלות נוספת מדמי הניהול הגבוהים'}</small></div>`}
-// פרופיל סיכון
-function prof(){const age=+$('age').value||0,hor=+$('hor').value||0,tol=$('tol').value,y=hor||Math.max(0,(PR[cur].end-age));
- const P=[{id:'s',n:'סולידי',c:'#38d27f',w:['אג"ח ממשלתי וצמוד, כספי','תנודתיות נמוכה, ירידות קטנות וקצרות','מתאים כשצריך את הכסף בעוד פחות מ-5 שנים, או כשירידה זמנית קשה נפשית','החיסרון: תשואה נמוכה, ועלולה לא לעקוף את האינפלציה לאורך שנים']},{id:'b',n:'מאוזן / כללי',c:'#e3b341',w:['שילוב של מניות ואג"ח','תנודתיות בינונית, ירידות של 10-20% קורות בעבר בשוק לא טוב','מתאים לאופק של 5-15 שנה','פשרה בין צמיחה לשקט']},{id:'h',n:'מנייתי / סיכון גבוה',c:'#ff7a6e',w:['חשיפה גבוהה למניות בארץ ובעולם','תנודתיות גבוהה, ירידות של 30% ויותר קרו בעבר','מתאים לאופק של 15 שנה ויותר, ולמי שלא משנה מסלול בפאניקה','היתרון: פוטנציאל צמיחה גבוה, אבל אין ודאות']}];
- let rec='b';if(y<5||tol==='l')rec='s';else if(y>=15&&tol==='h')rec='h';else if(y>=15&&tol==='m')rec='b';else if(y>=8)rec='b';else rec='s';if(age>=55&&rec==='h')rec='b';
- $('prof').innerHTML=P.map(p=>`<div style="--c:${p.c}" class="${p.id===rec?'on':''}"><b>${p.n}${p.id===rec?' · הכי קרוב לנתונים שהזנת':''}</b>${p.w.map(t=>`<p>• ${t}</p>`).join('')}</div>`).join('');
- const mk=window.__mk,ex=mk?` מצב השוק כרגע: מד המשבר ${mk.score} (${mk.label}) ו-VIX ${mk.vix?mk.vix.toFixed(1):'–'}.`:'';
- $('profnote').innerHTML=`כלל אצבע כללי לפי אופק (${y||'?'} שנים), גיל ויכולת סבילות, ולא התאמה אישית.${ex} מעבר ממסלול מניות לסולידי רק בגלל חשש בשוק נוטה, בטווח ארוך, לפספס את ההתאוששות. מומלץ לבסס את הבחירה על האופק ועל מה שאפשר לסבול, ולא על הכותרות. לפני החלטה כדאי להיוועץ ביועץ פנסיוני מורשה.`}
-function tabs(){$('tabs').innerHTML=Object.entries(PR).map(([k,p])=>`<button class="tab ${k===cur?'on':''}" onclick="cur='${k}';W('tab','${k}');tabs();build();run()">${p.n}</button>`).join('')}
-$('age').value=Q('age',35);$('hor').value=Q('hor','');['age','hor','tol','fa','fb'].forEach(i=>$(i).oninput=run);
-tabs();build();run();
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),nf=(x,d=1)=>x==null?'—':(+x).toLocaleString('he-IL',{maximumFractionDigits:d,minimumFractionDigits:d});
 $('tg').onclick=()=>{const d=document.documentElement,n=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('ft',n)}catch{}};
-// מצב שוק (אם קיים) מנתוני האתר
-fetch('data.json?'+Date.now()).then(r=>r.json()).then(d=>{const c=d.crisis,v=d.signals?.['^VIX']?.price;if(c&&c.score!=null){window.__mk={score:c.score,label:c.label,vix:v};const col=c.color;$('mk').innerHTML=`<div class="banner" style="--c:${col}"><b>מד סיכון למשבר: ${c.score} · ${c.label}</b> ${v!=null?` · VIX ${(+v).toFixed(1)}`:''}. ${c.say} <a href="index.html#crisis" style="color:var(--gold)">לפירוט</a></div>`;prof()}}).catch(()=>{});
-// נתוני קופות (אם קיים)
-fetch('savings-data.json?'+Date.now()).then(r=>r.ok?r.json():null).then(d=>{if(!d||!d.tracks?.length){$('dataBody').innerHTML='טבלת ההשוואה (דמי ניהול ותשואות לפי מסלול) תתווסף אחרי חיבור למקורות הרשמיים של משרד האוצר. עד אז אפשר להשוות בעצמך באתרי גמל-נט ופנסיה-נט הממשלתיים, ולהזין כאן את דמי הניהול בכלי ההשוואה למעלה.';return}
- const stale=d.fetchedAt&&(Date.now()-new Date(d.fetchedAt).getTime())>35*864e5;
- const staleBanner=stale?`<div class="banner" style="--c:var(--dn)"><b>⚠ תקלה באיסוף האוטומטי</b> — נתוני גמל/פנסיה/השתלמות לא נמשכו בהצלחה מהמקור הרשמי (data.gov.il) מעל חודש. ייתכן שהמקור השתנה או שיש תקלה בצינור האוטומטי — כדאי לבדוק.</div>`:'';
- const T=d.tracks.slice().sort((a,b)=>a.feeBal-b.feeBal).slice(0,40);$('dataBody').innerHTML=`${staleBanner}<div class="hint">עודכן: ${d.updated} · מקור: ${d.source||''}. תשואות עבר אינן מבטיחות תשואות עתידיות. השוואה נכונה רק בין מסלולים עם אותה מדיניות השקעה.</div><table><tr><th>קופה / מסלול</th><th>סוג</th><th>דמי ניהול מצבירה</th><th>12 חודשים</th><th>3 שנים</th><th>5 שנים</th><th>סטיית תקן</th></tr>${T.map(t=>`<tr><td>${t.name}</td><td>${t.type||''}</td><td class="n">${t.feeBal??'–'}%</td><td class="n">${t.y1??'–'}%</td><td class="n">${t.y3??'–'}%</td><td class="n">${t.y5??'–'}%</td><td class="n">${t.sd??'–'}%</td></tr>`).join('')}</table>`}).catch(()=>{$('dataBody').textContent='אין נתוני השוואה כרגע.'});
-</script></body></html>
+const RISK_HE={s:'סולידי',b:'מאוזן',h:'מנייתי'},PROD_HE={pen:'פנסיה',gm:'קופת גמל',hs:'השתלמות'};
+
+async function loadTop3(){
+ try{
+  const r=await fetch('money-market-top3.json?_='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;
+  const d=await r.json();if(!d.funds||!d.funds.length)throw 0;
+  const p2=x=>x==null?'אין נתון':nf(x,2)+'%';
+  const medal=i=>`<span class="sv-medal g${i+1}">${i+1}</span>`;
+  $('top3Body').innerHTML=d.funds.slice(0,3).map((f,i)=>`<div class="sv-top3row">${medal(i)}<div class="nm"><b>${esc(f.name)}</b><span>${esc(f.manager||'')}</span></div><div class="st">דמי ניהול<b>${p2(f.management_fee_pct)}</b></div><div class="st">תשואה 12 ח'<b class="u">${p2(f.return_12m_pct)}</b></div></div>`).join('')
+   +`<div class="hint" style="margin-top:8px;font-size:11px">עודכן: ${esc(d.as_of||'—')}${d.updated_at?" "+esc(new Date(d.updated_at).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})):''} · מקור: ${esc(d.source||'')}</div>`;
+  $('kpi-mm').innerHTML=d.funds[0]?`מובילה: <b>${p2(d.funds[0].return_12m_pct)}</b>`:'';
+ }catch{$('top3Body').innerHTML='<div class="note">אין עדיין נתונים מאומתים להצגה — ממתין לריצה הראשונה של סוכן קרנות כספיות.</div>'}
+}
+let TRACKS_DATA=null,CUR_RISK='all';
+async function loadTracks(){
+ try{const r=await fetch('savings-tracks.json?_='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;TRACKS_DATA=await r.json()}catch{TRACKS_DATA=null}
+ renderTracks();
+}
+function findItem(prod,cat){return TRACKS_DATA&&TRACKS_DATA.items&&TRACKS_DATA.items.find(i=>i.product===prod&&i.category===cat)}
+function allocBar(item){
+ const eq=item&&item.stock_exposure_pct!=null?Math.max(0,Math.min(100,item.stock_exposure_pct)):null;
+ if(eq==null)return '<span class="hint">אין נתון</span>';
+ return `<div class="sv-bar" title="מניות ${nf(eq,0)}% · אג״ח/כספית ${nf(100-eq,0)}%"><i class="eq" style="width:${eq}%"></i><i class="rest" style="width:${100-eq}%"></i></div>`;
+}
+function renderTracks(){
+ const rows=[];
+ for(const prod of ['pen','gm','hs']){
+  const def=window.MEITAV&&MEITAV.TRACKS[prod];if(!def)continue;
+  for(const risk of ['s','b','h']){
+   if(CUR_RISK!=='all'&&CUR_RISK!==risk)continue;
+   const mix=MEITAV.baseMix(prod,risk);
+   const cat=Object.keys(mix).filter(k=>def[k]&&def[k].length).sort((a,b)=>mix[b]-mix[a])[0];
+   const fund=cat&&def[cat][0];if(!fund)continue;
+   const item=findItem(prod,cat);
+   const ytd=item&&item.return_12m_pct!=null?nf(item.return_12m_pct,1)+'%':'<span class="hint">אין נתון מאומת</span>';
+   const riskLabel=item&&item.risk_label?item.risk_label:RISK_HE[risk];
+   rows.push(`<tr><td>${PROD_HE[prod]}<div class="hint" style="margin:0">${esc(fund[0])}</div></td><td>${allocBar(item)}</td><td><span class="sv-risk ${risk}">${esc(riskLabel)}</span></td><td class="n">${ytd}</td></tr>`);
+  }
+ }
+ $('tracksTable').innerHTML=`<tr><th>מוצר / מסלול</th><th>חלוקת נכסים</th><th>רמת סיכון</th><th>תשואה מתחילת השנה</th></tr>`+(rows.length?rows.join(''):'<tr><td colspan="4" class="hint">אין נתונים להצגה</td></tr>');
+ if(TRACKS_DATA){
+  const dt=new Date(TRACKS_DATA.updated_at);
+  $('tracksSrc').innerHTML=`<span style="font-size:11px">עודכן: ${esc(dt.toLocaleDateString('he-IL'))} ${esc(dt.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}))} · מקור: ${esc(TRACKS_DATA.source||'')}</span>`;
+ } else {
+  $('tracksSrc').textContent='הנתונים ממתינים לריצה הראשונה של סוכן הנתונים השבועי.';
+ }
+ for(const prod of ['pen','gm','hs']){const items=(TRACKS_DATA&&TRACKS_DATA.items||[]).filter(i=>i.product===prod&&i.return_12m_pct!=null);const best=items.sort((a,b)=>b.return_12m_pct-a.return_12m_pct)[0];const kpi=prod==='pen'?'kpi-pen':prod==='gm'?'kpi-gm':'kpi-hs';if($(kpi))$(kpi).innerHTML=best?`מובילה: <b>${nf(best.return_12m_pct,1)}%</b>`:'השוואת מסלולים ←';}
+}
+document.querySelectorAll('#riskSeg .tab').forEach(b=>b.onclick=()=>{CUR_RISK=b.dataset.r;document.querySelectorAll('#riskSeg .tab').forEach(x=>x.classList.toggle('on',x===b));renderTracks()});
+loadTop3();loadTracks();
+</script>
+</body></html>

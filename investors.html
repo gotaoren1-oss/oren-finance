@@ -1,6 +1,6 @@
 <!doctype html><html lang="he" dir="rtl"><head><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="favicon-32.png" type="image/png"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://s3.tradingview.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.tailwindcss.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https:; connect-src 'self' https://api.binance.com https://api.coinbase.com https://www.googleapis.com https://accounts.google.com https://*.workers.dev; frame-src https://accounts.google.com https://s3.tradingview.com https://www.tradingview.com; object-src 'none'; base-uri 'self'"><title>FALILO · משקיעים וקרנות</title>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
-<script>try{document.documentElement.dataset.theme=localStorage.getItem('ft')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch{document.documentElement.dataset.theme='light'}</script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ft')||'dark'}catch{document.documentElement.dataset.theme='dark'}</script>
 <style>
 :root{--bg:#f5f5f7;--panel:#fff;--panel2:#ececee;--ink:#1d1d1f;--mut:#6e6e73;--mut2:#707070;
   --g:#135029;--g2:#1d7a40;--gold:#b8860a;--up:#248a3d;--dn:#d70015;--card:#fff;--line:#e3e3e6}
@@ -105,16 +105,91 @@ h4{margin:0 0 12px;font-size:11.5px;color:var(--mut2);letter-spacing:.8px;font-w
 @media(max-width:720px){.two{grid-template-columns:1fr}}
 .foot{color:var(--mut2);font-size:11.5px;margin-top:18px;line-height:1.7}
 @media(max-width:720px){.list{grid-template-columns:1fr}.mid{grid-template-columns:1fr}.chs{grid-template-columns:repeat(2,1fr)}.dv{padding:18px}}
+</style><style id="falilo-polish">
+/* ===== falilo polish 2026-12-30: presentation only, no logic ===== */
+:root{--bg:#fbfbfd;--panel:#ffffff;--card:#ffffff;--panel2:#f1f1f4;--ink:#101014;--tx:#101014;--mut:#565b66;--mut2:#6b7078;--gold:#8a6100;--am:#8a6100;--line:#dedee3;--bd:#dedee3;--tapebg:#101014;--rule:#101014}
+:root[data-theme=dark]{--bg:#050607;--panel:#0d0f12;--card:#0d0f12;--panel2:#15181d;--ink:#f4f6f8;--tx:#f4f6f8;--mut:#a7adb8;--mut2:#8b929e;--gold:#ffd60a;--am:#ffd60a;--line:#23262d;--bd:#23262d;--tapebg:#0a0c0e;--rule:#f4f6f8;--sh:none}
+html{scroll-behavior:smooth}
+body{text-rendering:optimizeLegibility}
+img,svg,video{max-width:100%}
+.num,.n,td.n,.k b,.kp b,table,input,select,.pc .p,.vx-n,.lad b,.mt b{font-variant-numeric:tabular-nums lining-nums}
+.num,td.n,code,kbd{unicode-bidi:isolate}
+code{direction:ltr;font-family:Inter,ui-monospace,monospace;font-size:.92em}
+.ev-l a,.hl a{unicode-bidi:plaintext;overflow-wrap:anywhere}
+.card{border:1px solid var(--line,var(--bd))}
+:root[data-theme=dark] .card{box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}
+h1{letter-spacing:-.01em}
+h2{letter-spacing:-.005em}
+button,a.btn,.tab,summary{min-height:44px}
+summary{display:flex;align-items:center}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.mac-sidebar nav.ms-nav a{min-height:44px}
+.mac-sidebar .ms-user i{background:var(--gold);color:#101014}
+.qa .ic svg{width:34px;height:34px;display:block}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+table{max-width:100%}
+th,td{overflow-wrap:anywhere}
+.empty,.note[role=status]{border-radius:14px}
+/* mobile bottom nav (created by mac-chrome.js) */
+.mnav{display:none}
+@media(max-width:899px){
+ .mnav{display:flex;position:fixed;inset-inline:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:60;gap:2px;padding:6px;border-radius:18px;background:color-mix(in srgb,var(--panel,var(--card)) 88%,transparent);border:1px solid var(--line,var(--bd));backdrop-filter:blur(16px);box-shadow:0 14px 36px rgba(0,0,0,.28)}
+ .mnav a{flex:1;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:13px;color:var(--mut);text-decoration:none;font:600 11px Heebo,sans-serif;white-space:nowrap}
+ .mnav a svg{width:20px;height:20px}
+ .mnav a.cur{background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--ink,var(--tx))}
+ body{padding-bottom:92px}
+ .w{padding-inline:16px}
+ .mnav button.mmore{all:unset;flex:1;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:13px;color:var(--mut);font:600 11px Heebo,sans-serif;cursor:pointer;box-sizing:border-box}
+ .mnav button.mmore svg{width:20px;height:20px}
+ .mnav button.mmore[aria-expanded="true"]{background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--ink,var(--tx))}
+ .mdrawer-backdrop{display:none;position:fixed;inset:0;z-index:79;background:rgba(0,0,0,.5)}
+ body.mdrawer-open{overflow:hidden}
+ body.mdrawer-open .mdrawer-backdrop{display:block}
+ .mac-sidebar .ms-close{display:none}
+ body.mdrawer-open .mac-sidebar{display:flex!important;flex-direction:column;background:var(--bg);position:fixed;inset-block:0;inset-inline-end:0;z-index:80;width:82vw;max-width:320px;box-shadow:-10px 0 40px rgba(0,0,0,.35);overflow-y:auto;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
+ body.mdrawer-open .mac-sidebar .ms-close{display:flex;align-items:center;justify-content:center;width:36px;height:36px;min-height:36px;border-radius:50%;background:var(--panel2);color:var(--ink,var(--tx));margin-bottom:10px;cursor:pointer}
+
+ .mac-sidebar .ms-brand{display:flex;align-items:center;gap:9px;padding:0 6px 16px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+ .mac-sidebar .ms-brand img{width:26px;height:26px;object-fit:contain}
+ .mac-sidebar .ms-brand b{font:800 13.5px Inter,sans-serif;letter-spacing:.14em;color:#000}
+ :root[data-theme=dark] .mac-sidebar .ms-brand b{color:#fff}
+ .mac-sidebar .ms-brand small{display:block;font:600 7.5px Inter;letter-spacing:.3em;color:var(--mut)}
+ .mac-sidebar nav.ms-nav{display:flex;flex-direction:column;gap:2px}
+ .mac-sidebar nav.ms-nav a{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 10px;border-radius:8px;color:var(--ink,var(--tx));text-decoration:none;font:600 13.5px Heebo,sans-serif;white-space:nowrap}
+ .mac-sidebar nav.ms-nav .ms-group{font:700 10.5px Inter,sans-serif;letter-spacing:.08em;color:var(--mut);text-transform:uppercase;padding:14px 10px 4px;opacity:.75}
+ .mac-sidebar nav.ms-nav .ms-group:first-child{padding-top:2px}
+ .mac-sidebar nav.ms-nav a svg{width:17px;height:17px;flex:none;opacity:.75}
+ .mac-sidebar nav.ms-nav a span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .mac-sidebar nav.ms-nav a.cur{background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--ink,var(--tx))}
+ .mac-sidebar nav.ms-nav a.cur svg{opacity:1}
+ .mac-sidebar .ms-sp{flex:1}
+ .mac-sidebar .ms-user{display:flex;align-items:center;gap:9px;padding:10px 6px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mut)}
+ .mac-sidebar .ms-user i{width:24px;height:24px;border-radius:50%;background:var(--g2);color:#fff;display:grid;place-items:center;font:700 11px Inter;font-style:normal}
+}
+@media(max-width:430px){
+ .w{padding-top:18px}
+ .fg{grid-template-columns:1fr}
+ .kp{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+ .k b{font-size:19px}
+ table{font-size:12.5px}
+ th,td{padding:7px 4px}
+ .cmd{grid-template-columns:1fr;gap:2px 0}
+ .cmd code{margin-top:8px}
+}
+@media(min-width:1920px){.w{max-width:1120px}.mac-window{max-width:1440px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+html,body{overflow-x:clip}
+.tw table th:first-child,.tw table td:first-child{position:sticky;inset-inline-start:0;background:var(--panel,var(--card));z-index:1}
 </style></head><body><div class="w">
 <div class="demo" id="demo" style="display:none"></div>
 <a class="home" href="./">← חזרה לדף הראשי</a>
-<div class="top"><img class="logo" src="assets/logo-mark.png" alt="FALILO FINANCE"><div><h1>משקיעים וקרנות</h1><div class="sub">בוחרים מהרשימה ומקבלים את התיק, לפי דיווחי 13F ל-SEC עם תאריך הגשה לכל אחד</div></div><button class="tgl" id="tg" title="מצב יום או לילה">◐</button></div>
+<div class="top"><img class="logo" src="assets/logo-mark.png" alt="FALILO FINANCE"><div><h1>משקיעים וקרנות</h1><div class="sub">בוחרים מהרשימה ומקבלים את התיק, לפי דיווחי 13F ל-SEC עם תאריך הגשה לכל אחד</div></div><button class="tgl" id="tg" aria-label="מעבר בין מצב כהה לבהיר" title="מצב יום או לילה">◐</button></div>
 <div id="app"></div>
 <div class="foot">דיווחי 13F מתפרסמים עד 45 יום אחרי סוף רבעון, ולכן הם תמונת מצב ישנה בכמה שבועות. הם כוללים רק מניות אמריקאיות, בלי שורט, קריפטו או מחיר קנייה. מידע להקשר ולא איתות קנייה.</div>
 </div>
 <div class="copyr">© 2026 falilo FINANCE — כל הזכויות שמורות</div>
 <script src="assets/mac-chrome.js"></script>
-<script>initMacChrome('investors.html')</script>
+<script>initMacChrome('investors.html')</script><script src="assets/fan-nav.js"></script><script>initFanNav('investors.html')</script><script src="assets/top-nav.js"></script><script>initTopNav('investors.html','משקיעים')</script>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -183,7 +258,7 @@ function crow(r,M,right){const bs=`<span class="bs"><span class="u">▲ ${r.buy.
  return `<div class="cr" onclick="this.classList.toggle('open')">${stockLogo(r.t,r.t,36)}<span class="tk">${esc(r.t)}</span>${right==='cnt'?`<div class="bar"><i data-w="${r.n/M*100}"></i></div><span class="cnt">${r.n} מתוך ${M}</span>${bs}`:`<div class="bar"></div>${bs}`}${marks(r.t)}<div class="hs">${r.hs.map(chip).join(' · ')}${right==='cnt'?` <span class="m">· משקל ממוצע ${r.avgP.toFixed(1)}%</span>`:''}</div></div>`}
 const lst=(rows,M,mode,n=20)=>rows.slice(0,n).map(r=>crow(r,M,mode)).join('')+(rows.length>n?`<details style="margin-top:6px"><summary class="m" style="cursor:pointer;padding:8px 4px">עוד ${rows.length-n} מניות</summary>${rows.slice(n).map(r=>crow(r,M,mode)).join('')}</details>`:'');
 function openConsensus(){const D=consData(ACT),C=D.C,ins=consInsights(D);cur='cons';
- $('app').innerHTML=`<div class="back" onclick="home()">→ חזרה לרשימה</div><div class="dv"><div class="hd"><h2>🔁 קונצנזוס משקיעים <span>· דוחות 13F לרבעון ${esc(C.q)} (סוף ${fmtD(C.qe)})</span></h2><div class="tot">נספרו <b>${C.total}</b> משקיעים שהגישו את הרבעון הזה, מהם ${C.active} אקטיביים${C.excluded?` · ${C.excluded} לא נכללו (דוח לרבעון אחר)`:''}</div></div>
+ $('app').innerHTML=`<div class="back" onclick="home()">→ חזרה לרשימה</div><div class="dv"><div class="hd"><h2>קונצנזוס משקיעים <span>· דוחות 13F לרבעון ${esc(C.q)} (סוף ${fmtD(C.qe)})</span></h2><div class="tot">נספרו <b>${C.total}</b> משקיעים שהגישו את הרבעון הזה, מהם ${C.active} אקטיביים${C.excluded?` · ${C.excluded} לא נכללו (דוח לרבעון אחר)`:''}</div></div>
  ${C.unmapped>5?`<div class="note" style="margin-top:10px">ב-${C.unmapped}% מערך האחזקות הנספרות לא זוהה טיקר, ולכן המספרים כאן נמוכים במעט מהמציאות.</div>`:''}<div class="seg2"><div class="${ACT?'':'on'}" onclick="ACT=false;openConsensus()">כל המשקיעים</div><div class="${ACT?'on':''}" onclick="ACT=true;openConsensus()" title="בלי BlackRock, Vanguard, State Street, Norges ובנקים, שמחזיקים כמעט כל מניה">אקטיביים בלבד</div></div>
  <div class="ins2">${ins.map(([t,x])=>`<div class="${t}">${esc(x)}</div>`).join('')}</div>
  <div class="sec2"><h4>מניות שחוזרות אצל כמה משקיעים</h4>${D.rec.length?lst(D.rec,D.M,'cnt'):'<div class="empty">אין מניה שמופיעה אצל שני משקיעים או יותר.</div>'}</div>

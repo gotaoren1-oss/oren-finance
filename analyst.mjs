@@ -157,7 +157,7 @@ export function analyze({ items, S, market, macro, earningsText, filings, crypto
   const todo = [stance.key === 'on' ? 'התנאים תומכים: אפשר לבחון כניסות לפי הכללים במניות עם 3 מתוך 3 אישורים.' : stance.key === 'off' ? 'התנאים לא תומכים: להפחית סיכון ולא להיכנס נגד המגמה.' : 'התנאים מעורבים: בררנות. רק מניות עם אישור מכל המודלים והאנליסטים.', ...(market.conflict ? ['כללי הדיפ וכלל המגמה סותרים: כלל המגמה קובע זהירות.'] : []), ...(evs.length >= 8 ? [`${evs.length} דוחות מדווחים עד מחר: תנודתיות בודדות צפויה, לא להיכנס ערב דוח.`] : []), ...(agree < 55 ? ['העדשות חלוקות: לא כדאי להסתמך על קריאה אחת.'] : [])];
   // ===== מסקנות סופיות: רק מה ששני המודלים (שלך ושל Falilo) מסכימים עליו =====
   const buyList = [], waitList = [], beware = [];
-  const xTxt = c => c && c.daysAgo != null ? (c.state === 'golden' ? `נקודת זהב (EMA 50 חצה מעל 200) לפני ${c.daysAgo} ימים` : `חצייה שלילית (EMA 50 חצה מתחת ל-200) לפני ${c.daysAgo} ימים`) : null;
+  const xTxt = c => c && c.daysAgo != null ? (c.state === 'golden' ? `נקודת זהב (EMA 50 חצה מעל 200) ${c.daysAgo===0?'היום':'לפני '+c.daysAgo+' ימים'}` : `חצייה שלילית (EMA 50 חצה מתחת ל-200) ${c.daysAgo===0?'היום':'לפני '+c.daysAgo+' ימים'}`) : null;
   for (const p of picks) {
     const st = S[p.ticker]; if (!st) continue; const t = p.triple, an = p.analyst, ck = st.checks;
     const both = t.a === true && t.b === true, one = (t.a === true) !== (t.b === true), anNeg = an?.stance === 'neg', anPos = t.c === true, cPos = t.d === true, cNeg = t.dneg === true;
@@ -165,7 +165,7 @@ export function analyze({ items, S, market, macro, earningsText, filings, crypto
     const pro = [], con = [], miss = [!ck.above150 && 'מתחת ל-EMA 150', ck.cross === false && 'EMA 50 מתחת ל-200', !ck.rsi50 && 'RSI מתחת ל-50'].filter(Boolean);
     (t.a ? pro : con).push(t.a ? 'הכללים שלך: כל התנאים מתקיימים (מעל EMA 150, RSI מעל 50, EMA 50 מעל 200)' : `הכללים שלך: ${miss.join(', ') || 'אין אישור מלא'}`);
     (t.b ? pro : con).push(t.b ? `מודל Falilo: ציון ${st.oursScore}${st.ours?.rs ? ', חזקה מ-S&P' : ''}` : `מודל Falilo: ציון ${st.oursScore} (מתחת ל-60)`);
-    if (an) { const d = `${an.label || ''}${an.n ? `, ${an.n} אנליסטים` : ''}${an.target ? `, יעד $${Math.round(an.target)}` : ''}${an.upside != null ? ` (${an.upside > 0 ? '+' : ''}${an.upside.toFixed(0)}% מהמחיר)` : ''}`; (anPos ? pro : an.stance === 'neg' ? con : []).push(`אנליסטים: ${d}`); if (an.stance === 'mid') con.push(`אנליסטים: ניטרלי. ${d}`); }
+    if (an) { const d = `${an.label || ''}${an.n ? `, ${an.n} אנליסטים` : ''}${an.target ? `, יעד $${Math.round(an.target)}` : ''}${an.upside != null ? ` (${an.upside > 0 ? '+' : ''}${an.upside.toFixed(0)}% מהמחיר)` : ''}`; (anPos ? pro : an.stance === 'neg' ? con : []).push(`אנליסטים: ${d}`); if (an.stance === 'mid') con.push(`אנליסטים: ${d}. הדירוג לבדו לא נחשב אישור לפי הכללים (יעד/מספר אנליסטים).`); }
     (cPos ? pro : cNeg ? con : con).push(cPos ? `תוכן חיצוני: ${t.dn} אזכורים בחדשות וביוטיוב, נימה לא שלילית` : cNeg ? `תוכן חיצוני: נימה שלילית ב-${t.dn} אזכורים` : `תוכן חיצוני: אזכורים מעטים (${t.dn}), אין אישור`);
     const xt = xTxt(st.cross), golden = st.cross?.state === 'golden' && st.cross.daysAgo != null && st.cross.daysAgo <= 45, death = st.cross?.state === 'death' && st.cross.daysAgo != null && st.cross.daysAgo <= 45;
     if (xt && (golden || death)) (golden ? pro : con).push(xt + ' (יומי)');

@@ -1,0 +1,29 @@
+name: savings-tracks
+# סוכן מחקר שבועי: תשואות ודמי ניהול אמיתיים למסלולי גמל/פנסיה/השתלמות של מיטב דש, ראו savings-tracks-agent.mjs.
+# שעה: יום שני 09:20 UTC (אחרי money-market ו-market-gauges, כדי לא להתנגש על אותם סודות/quota בו-זמנית).
+# דורש סודות: TAVILY_API_KEY, GEMINI_API_KEY (זהים לאלו של money-market.yml, כבר מוגדרים).
+on:
+  schedule:
+    - cron: '20 9 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: savings-tracks
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: node savings-tracks-agent.mjs
+        env:
+          TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - run: |
+          git config user.name bot && git config user.email bot@users.noreply.github.com
+          git add savings-tracks.json savings-tracks-history.json
+          git diff --cached --quiet || (git commit -m "update savings tracks (gemel/pension/hishtalmut)" && git pull --rebase -q && git push)

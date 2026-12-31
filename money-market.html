@@ -1,4 +1,4 @@
-<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://s3.tradingview.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.tailwindcss.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https:; connect-src 'self' https://api.binance.com https://api.coinbase.com https://www.googleapis.com https://accounts.google.com https://*.workers.dev; frame-src https://accounts.google.com https://s3.tradingview.com https://www.tradingview.com; object-src 'none'; base-uri 'self'"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="favicon-32.png" type="image/png"><title>FALILO · קרן כספית: ריבית דריבית, משיכות ומס</title><link rel="stylesheet" href="fin.css"><script src="mm-core.js"></script>
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://s3.tradingview.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.tailwindcss.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https:; connect-src 'self' https://api.binance.com https://api.coinbase.com https://www.googleapis.com https://accounts.google.com https://*.workers.dev; frame-src https://accounts.google.com https://s3.tradingview.com https://www.tradingview.com; object-src 'none'; base-uri 'self'"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="favicon-32.png" type="image/png"><title>FALILO · קרן כספית: ריבית דריבית, משיכות ומס</title><link rel="stylesheet" href="fin.css"><script>try{document.documentElement.dataset.theme=localStorage.getItem('ft')||'dark'}catch{document.documentElement.dataset.theme='dark'}</script><script src="mm-core.js"></script>
 <style>
 .hero{background:linear-gradient(135deg,#123d25,#0a2314);border:1px solid #2a6a45;border-radius:22px;padding:18px;margin-bottom:14px}
 .hero h2{margin:0 0 4px;font-size:15px;color:var(--mut);font-weight:600}.hero .big{font-size:34px;font-weight:800;direction:ltr;text-align:right}.hero .row{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px}.hero .row div{font-size:12.5px;color:var(--mut)}.hero .row b{display:block;font-size:17px;color:var(--ink);direction:ltr;text-align:right}
@@ -9,10 +9,12 @@ details>summary{cursor:pointer;font-weight:700;padding:6px 0}table input{padding
 .bars{display:flex;align-items:flex-end;gap:4px;height:90px;margin-top:8px;direction:ltr}.bars i{flex:1;background:linear-gradient(180deg,var(--gold),#7a5f1f);border-radius:5px 5px 0 0;position:relative;min-height:2px}.bars i span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font:600 9px Inter,Arial;color:var(--mut);white-space:nowrap}.bl{display:flex;gap:4px;direction:ltr}.bl span{flex:1;text-align:center;font:600 9.5px Inter,Arial;color:var(--mut)}
 </style></head><body><div class="w">
 <a class="home" href="index.html">‹ חזרה לדף הראשי</a>
-<div class="top"><div class="logo">F</div><div><h1>קרן כספית: ריבית דריבית, משיכות ומס</h1><div class="sub">כמה יצטבר, כמה אפשר למשוך כל שנה, וכמה מס ישולם בפועל</div></div></div>
+<div class="top"><img class="logo" src="assets/logo-mark.png" alt="FALILO FINANCE"><div><h1>קרן כספית: ריבית דריבית, משיכות ומס</h1><div class="sub">כמה יצטבר, כמה אפשר למשוך כל שנה, וכמה מס ישולם בפועל</div></div></div>
 <div class="note">כלי חישוב ולימוד בלבד, לא ייעוץ מס או השקעות. התשואה, האינפלציה ודמי הניהול הם הנחות שאת/ה קובע/ת, לא תחזית. המס מחושב לפי כללי הפקודה לקרן נאמנות פטורה (25% על הרווח הריאלי), והבנק עשוי לחשב בהבדלים קלים. מומלץ לאמת מול הבנק או רואה חשבון לפני החלטה.</div>
 
-<div class="card"><h2>⚙️ נתוני ההשקעה</h2>
+<div class="card" id="top3Card"><h2>שלוש הקרנות הכספיות השקליות המובילות השבוע</h2><div id="top3Body" class="hint">טוען…</div></div>
+
+<div class="card"><h2>נתוני ההשקעה</h2>
 <div class="fg">
 <div><label>סכום התחלתי (₪)</label><input id="P" type="number" min="0" step="1000" inputmode="decimal"></div>
 <div><label>מספר שנים</label><input id="years" type="number" min="1" max="40" step="1" inputmode="numeric"></div>
@@ -30,7 +32,7 @@ details>summary{cursor:pointer;font-weight:700;padding:6px 0}table input{padding
 <div class="hint">מס יסף חל על הכנסה חייבת מעל כ-721,560 ₪ בשנה: 3%, ועוד 2% על החלק ההוני שמעל הסף. רלוונטי בעיקר לסכומים גדולים מאוד.</div>
 </div>
 
-<div class="card"><h2>💸 תוכנית משיכה</h2>
+<div class="card"><h2>תוכנית משיכה</h2>
 <div class="seg" id="modeSeg"><button class="tab" data-m="net">סכום נטו קבוע לשנה</button><button class="tab" data-m="gross">סכום ברוטו קבוע לשנה</button></div>
 <div class="fg" style="margin-top:12px">
 <div><label id="amtL">כמה אני רוצה לקבל נטו כל שנה (₪)</label><input id="amt" type="number" min="0" step="500" inputmode="decimal"></div>
@@ -41,7 +43,7 @@ details>summary{cursor:pointer;font-weight:700;padding:6px 0}table input{padding
 </div>
 
 <div id="out"></div>
-<div class="card"><h2>📘 איך המס מחושב (לפי החוק)</h2>
+<div class="card"><h2>איך המס מחושב (לפי החוק)</h2>
 <p style="font-size:13.5px;line-height:1.85;margin:0">קרן כספית היא בדרך כלל קרן נאמנות פטורה: הקרן עצמה לא משלמת מס על מה שהיא צוברת, והמס נוצר רק כשאת/ה <b>פודה</b> יחידות, בשיעור 25% על הרווח <b>הריאלי</b>.<br>
 רווח ריאלי = רווח נומינלי פחות "הסכום האינפלציוני", שהוא העלות של היחידות שנמכרו כפול עליית המדד מיום הקנייה. החלק האינפלציוני פטור ממס.<br>
 המס חל רק על החלק היחסי של הרווח בתוך הסכום שנמשך. אם 20% מהיתרה הם רווח, כל משיכה כוללת כ-20% רווח (בניכוי האינפלציה), וגם אותו המס יחול עליה.<br>
@@ -67,8 +69,8 @@ function run(keep){if(!keep)read();save();const o=opts(),r=MM.simulate(o),base=M
  if(!(S.P>0)){$('out').innerHTML='<div class="card note">הכנס סכום התחלתי.</div>';return}
  h+=`<div class="hero"><h2>היתרה שנשארת בכספית בסוף ${S.years} שנים</h2><div class="big ${r.end>0?'u':'d'}">${M(r.end)}</div><div class="row"><div>בערך של היום (אחרי אינפלציה)<b>${M(r.end/I)}</b></div><div>סה"כ התקבל נטו<b class="u">${M(r.net)}</b></div><div>סה"כ מס ששולם<b class="d">${M(r.taxAll)}</b></div><div>סה"כ נמשך ברוטו<b>${M(r.gross)}</b></div></div></div>`;
  if(short.length)h+=`<div class="warn">⚠ בשנה ${short[0].t} היתרה לא מספיקה כדי לקבל ${M(short[0].wanted)} נטו (נמשך כל מה שנשאר: ${M(short[0].net)} נטו). משיכה נטו שנתית כזו לא ניתנת להמשכה עד סוף התקופה.</div>`;
- h+=`<div class="card"><h2>📈 התפתחות היתרה</h2>${chart([S.P,...r.rows.map(x=>x.end)],[S.P,...base.rows.map(x=>x.end)])}<div class="lgd"><span><i style="background:#38d27f"></i>עם תוכנית המשיכה</span><span><i style="background:#7a8f84"></i>בלי משיכות (צבירה בלבד)</span><span>ציר X: שנים · Y: אלפי ₪</span></div></div>`;
- h+=`<div class="card"><h2>🗓 פירוט לפי שנה</h2><div style="overflow:auto"><table><tr><th>שנה</th><th>תשואה</th><th>יתרה לפני משיכה</th><th>נמשך ברוטו</th><th>רווח ריאלי בו</th><th>מס</th>${S.surtax?'<th>מס יסף</th>':''}<th>נטו לידיים</th><th>מס אפקטיבי</th><th>יתרה בכספית</th></tr>`+r.rows.map(x=>`<tr><td>${x.t}</td><td class="n">${nf(x.ret,2)}%</td><td class="n">${M(x.bal0)}</td><td class="n">${x.W>0?M(x.W):'-'}</td><td class="n">${x.W>0?M(x.rg):'-'}</td><td class="n d">${x.W>0?M(x.tax):'-'}</td>${S.surtax?`<td class="n d">${x.W>0?M(x.sur):'-'}</td>`:''}<td class="n u">${x.W>0?M(x.net):'-'}</td><td class="n">${x.W>0?pc(x.eff):'-'}</td><td class="n"><b>${M(x.end)}</b></td></tr>`).join('')+`</table></div><div class="hint">"מס אפקטיבי" הוא המס מתוך הסכום שנמשך, ולא מתוך הרווח. הוא קטן מ-25% כי חלק מהמשיכה הוא קרן וחלק מהרווח הוא אינפלציה.</div></div>`;
+ h+=`<div class="card"><h2>התפתחות היתרה</h2>${chart([S.P,...r.rows.map(x=>x.end)],[S.P,...base.rows.map(x=>x.end)])}<div class="lgd"><span><i style="background:#38d27f"></i>עם תוכנית המשיכה</span><span><i style="background:#7a8f84"></i>בלי משיכות (צבירה בלבד)</span><span>ציר X: שנים · Y: אלפי ₪</span></div></div>`;
+ h+=`<div class="card"><h2>פירוט לפי שנה</h2><div style="overflow:auto"><table><tr><th>שנה</th><th>תשואה</th><th>יתרה לפני משיכה</th><th>נמשך ברוטו</th><th>רווח ריאלי בו</th><th>מס</th>${S.surtax?'<th>מס יסף</th>':''}<th>נטו לידיים</th><th>מס אפקטיבי</th><th>יתרה בכספית</th></tr>`+r.rows.map(x=>`<tr><td>${x.t}</td><td class="n">${nf(x.ret,2)}%</td><td class="n">${M(x.bal0)}</td><td class="n">${x.W>0?M(x.W):'-'}</td><td class="n">${x.W>0?M(x.rg):'-'}</td><td class="n d">${x.W>0?M(x.tax):'-'}</td>${S.surtax?`<td class="n d">${x.W>0?M(x.sur):'-'}</td>`:''}<td class="n u">${x.W>0?M(x.net):'-'}</td><td class="n">${x.W>0?pc(x.eff):'-'}</td><td class="n"><b>${M(x.end)}</b></td></tr>`).join('')+`</table></div><div class="hint">"מס אפקטיבי" הוא המס מתוך הסכום שנמשך, ולא מתוך הרווח. הוא קטן מ-25% כי חלק מהמשיכה הוא קרן וחלק מהרווח הוא אינפלציה.</div></div>`;
  // הצעות
  const sg=[];
  const tgtN=S.P,tgtR=S.P*I,sN=MM.sustainable(o,tgtN,S.from),sR=MM.sustainable(o,tgtR,S.from),sZ=(()=>{let lo=0,hi=S.P*3;for(let i=0;i<50;i++){const m=(lo+hi)/2,x=MM.simulate({...o,wd:{},plan:{mode:'net',amt:m,from:S.from}});if(x.end>1&&!x.rows.some(y=>y.short))lo=m;else hi=m}return lo})();
@@ -81,10 +83,31 @@ function run(keep){if(!keep)read();save();const o=opts(),r=MM.simulate(o),base=M
  const sur=r.rows.filter(x=>x.sur>1);
  if(S.surtax&&sur.length){const x=sur[0];sg.push(`<div><b>🧾 מס יסף</b><p>בשנה ${x.t} המשיכה כוללת מס יסף של ${M(x.sur)}. פיצול המשיכה בין שתי שנות מס (למשל דצמבר וינואר) מחלק את הרווח בין שנתיים ועלול להקטין את מס היסף, כל עוד כל חצי נשאר מתחת לסף. כדאי לבדוק עם רואה חשבון.</p></div>`)}
  if(!S.surtax)sg.push(`<div><b>ℹ️ מס יסף</b><p>אם סכום המשיכה הרווחי השנתי שלך יחד עם הכנסות אחרות עובר כ-721,560 ₪ בשנה, יתווסף מס יסף. אפשר לבחור "לחשב מס יסף" למעלה.</p></div>`);
- h+=`<div class="card"><h2>💡 הצעות ותובנות לפי החישוב</h2><div class="sg">${sg.join('')}</div><div class="hint" style="margin-top:10px">ההצעות הן חישוב מתמטי לפי ההנחות שהזנת, לא המלצה ולא תחזית. תשואות בפועל משתנות עם הריבית, והמס בפועל נקבע על ידי הבנק.</div></div>`;
+ h+=`<div class="card"><h2>הצעות ותובנות לפי החישוב</h2><div class="sg">${sg.join('')}</div><div class="hint" style="margin-top:10px">ההצעות הן חישוב מתמטי לפי ההנחות שהזנת, לא המלצה ולא תחזית. תשואות בפועל משתנות עם הריבית, והמס בפועל נקבע על ידי הבנק.</div></div>`;
  $('out').innerHTML=h}
 document.querySelectorAll('#modeSeg .tab').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;save();ovTable();run(true)});
 document.querySelectorAll('.card input[id],.card select[id]').forEach(i=>{if(!i.closest('table'))i.oninput=i.onchange=()=>{read();ovTable();run(true)}});
 $('clr').onclick=()=>{S.yields={};S.wd={};save();ovTable();run(true)};
 fill();ovTable();run(false);
-</script></body></html>
+
+async function loadTop3(){
+ const box=$('top3Body');
+ try{
+  const r=await fetch('money-market-top3.json?_='+Date.now(),{cache:'no-store'});
+  if(!r.ok)throw 0;
+  const d=await r.json();
+  if(!d.funds||!d.funds.length){box.innerHTML='<div class="note">אין עדיין נתונים מאומתים להצגה.</div>';return}
+  const p2=x=>x==null?'אין נתון':nf(x,2)+'%';
+  const row=f=>`<tr><td>${f.name}<div class="hint" style="margin:0">${f.manager}${f.is_new?' · קרן חדשה (אין שנה מלאה)':''}</div></td><td class="n">${p2(f.management_fee_pct)}</td><td class="n">${p2(f.return_1m_pct)}</td><td class="n">${p2(f.return_3m_pct)}</td><td class="n"><b>${p2(f.return_12m_pct)}</b></td><td class="n">${f.minimum_units!=null?nf(f.minimum_units):'—'}</td></tr>`;
+  let h=`<table><tr><th>קרן</th><th>דמי ניהול</th><th>תשואה חודש</th><th>תשואה רבעון</th><th>תשואה 12 ח'</th><th>מינימום</th></tr>${d.funds.map(row).join('')}</table>`;
+  if(d.summary)h+=`<p style="margin-top:10px">${d.summary}</p>`;
+  if(d.changes&&d.changes.length)h+=`<div class="warn">השתנה השבוע: ${d.changes.join(' · ')}</div>`;
+  h+=`<div class="hint" style="margin-top:8px;font-size:11px">${d.methodology_text||''}<br>עודכן: ${d.as_of||'—'} ${d.updated_at?'· '+new Date(d.updated_at).toLocaleDateString('he-IL')+' '+new Date(d.updated_at).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}):''} · מקור: ${d.source||''}${d.sources&&d.sources.length?' · '+d.sources.map(u=>`<a href="${u}" target="_blank" rel="noopener">מקור</a>`).join(', '):''}</div>`;
+  box.innerHTML=h;
+ }catch{box.innerHTML='<div class="note">לא ניתן לטעון כרגע את הדירוג השבועי. מנסים שוב בעדכון הבא.</div>'}
+}
+loadTop3();
+</script>
+<script src="assets/mac-chrome.js"></script>
+<script>initMacChrome('money-market.html')</script><script src="assets/fan-nav.js"></script><script>initFanNav('money-market.html')</script><script src="assets/top-nav.js"></script><script>initTopNav('money-market.html','קרנות כספיות')</script>
+</body></html>

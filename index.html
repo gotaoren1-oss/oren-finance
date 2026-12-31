@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
 <script src="calendar.js"></script>
-<script>try{document.documentElement.dataset.theme=localStorage.getItem('ft')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch{document.documentElement.dataset.theme='light'}</script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ft')||'dark'}catch{document.documentElement.dataset.theme='dark'}</script>
 <style>
 :root{--bg:#0b0d12;--card:rgba(255,255,255,.035);--bd:rgba(255,255,255,.08);--tx:#f1f3f7;--mut:#8b919d;--g1:#e6e9f0;--g2:#a7afc0;--g3:#6d7587;--gold:#c9a96e;--brand:#135029;--brand2:#1d7a40;--brandtx:#6fcf9a;--up:#3ecf8e;--dn:#f0616d;--am:#d9b25f}
 @media(prefers-color-scheme:light){:root{--bg:#f4f5f7;--card:rgba(255,255,255,.8);--bd:rgba(15,20,35,.1);--tx:#12151c;--mut:#5f6675;--g1:#232733;--g2:#4a5163;--g3:#7b8294}}
@@ -232,6 +232,9 @@ body.lock{overflow:hidden}
 .tc .vx,.tc .cz{margin:0}
 .qn{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.qn a{display:flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;border:1px solid var(--bd);background:var(--card);color:var(--tx);text-decoration:none;font-size:13.5px;font-weight:600}.qn a:hover{border-color:var(--g2)}
 .grp{display:flex;align-items:center;gap:10px;margin:22px 2px 8px;font-size:12.5px;letter-spacing:.04em;color:var(--mut);font-weight:700}.grp:after{content:"";flex:1;height:1px;background:var(--bd)}
+.grp .reorder{display:inline-flex;gap:2px;margin-inline-start:8px}
+.grp .reorder button{border:0;background:none;padding:0;font:inherit;cursor:pointer;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;color:var(--mut);font-size:11px;line-height:1;transition:background .15s,color .15s}
+.grp .reorder button:hover{background:var(--bd);color:var(--tx)}
 
 /* ===================== macOS desktop chrome (desktop only; mobile unaffected) ===================== */
 @media(min-width:900px){
@@ -256,6 +259,8 @@ body:before{content:"";position:fixed;inset:0;z-index:-2;background:
 :root[data-theme=dark] .mac-sidebar .ms-brand b{color:#fff}
 .mac-sidebar .ms-brand small{display:block;font:600 7.5px Inter;letter-spacing:.3em;color:var(--mut)}
 .mac-sidebar nav.ms-nav{display:flex;flex-direction:column;gap:2px}
+.mac-sidebar nav.ms-nav .ms-group{font:700 10.5px Inter,sans-serif;letter-spacing:.08em;color:var(--mut);text-transform:uppercase;padding:14px 10px 4px;opacity:.75}
+.mac-sidebar nav.ms-nav .ms-group:first-child{padding-top:2px}
 .mac-sidebar nav.ms-nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--tx);text-decoration:none;font:600 13.5px Heebo,sans-serif;white-space:nowrap}
 .mac-sidebar nav.ms-nav a svg{width:17px;height:17px;flex:none;opacity:.75}
 .mac-sidebar nav.ms-nav a span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -272,7 +277,190 @@ body:before{content:"";position:fixed;inset:0;z-index:-2;background:
 @media(max-width:899px){.mac-sidebar{display:none!important}.mac-window{all:unset;display:block}.mac-content{display:contents}}
 .copyr{text-align:center;font-size:11px;color:var(--mut);opacity:.6;margin:18px 0 6px;letter-spacing:.2px}
 </style>
-</head>
+<style id="falilo-polish">:root{--brand:#8a6100;--brand2:#b8860a;--brandtx:#8a6100;--g1:#101014;--g2:#565b66}:root[data-theme=dark]{--brand:#ffd60a;--brand2:#ffd60a;--brandtx:#ffd60a;--g1:#f4f6f8;--g2:#a7adb8}
+
+/* ===== falilo polish 2026-12-30: presentation only, no logic ===== */
+:root{--bg:#fbfbfd;--panel:#ffffff;--card:#ffffff;--panel2:#f1f1f4;--ink:#101014;--tx:#101014;--mut:#565b66;--mut2:#6b7078;--gold:#8a6100;--am:#8a6100;--line:#dedee3;--bd:#dedee3;--tapebg:#101014;--rule:#101014}
+:root[data-theme=dark]{--bg:#050607;--panel:#0d0f12;--card:#0d0f12;--panel2:#15181d;--ink:#f4f6f8;--tx:#f4f6f8;--mut:#a7adb8;--mut2:#8b929e;--gold:#ffd60a;--am:#ffd60a;--line:#23262d;--bd:#23262d;--tapebg:#0a0c0e;--rule:#f4f6f8;--sh:none}
+html{scroll-behavior:smooth}
+body{text-rendering:optimizeLegibility}
+img,svg,video{max-width:100%}
+.num,.n,td.n,.k b,.kp b,table,input,select,.pc .p,.vx-n,.lad b,.mt b{font-variant-numeric:tabular-nums lining-nums}
+.num,td.n,code,kbd{unicode-bidi:isolate}
+code{direction:ltr;font-family:Inter,ui-monospace,monospace;font-size:.92em}
+.ev-l a,.hl a{unicode-bidi:plaintext;overflow-wrap:anywhere}
+.card{border:1px solid var(--line,var(--bd))}
+:root[data-theme=dark] .card{box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}
+h1{letter-spacing:-.01em}
+h2{letter-spacing:-.005em}
+button,a.btn,.tab,summary{min-height:44px}
+summary{display:flex;align-items:center}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.mac-sidebar nav.ms-nav a{min-height:44px}
+.mac-sidebar .ms-user i{background:var(--gold);color:#101014}
+.qa .ic svg{width:34px;height:34px;display:block}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+table{max-width:100%}
+th,td{overflow-wrap:anywhere}
+.empty,.note[role=status]{border-radius:14px}
+/* mobile bottom nav (created by mac-chrome.js) */
+.mnav{display:none}
+@media(max-width:899px){
+ .mnav{display:flex;position:fixed;inset-inline:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:60;gap:2px;padding:6px;border-radius:18px;background:color-mix(in srgb,var(--panel,var(--card)) 88%,transparent);border:1px solid var(--line,var(--bd));backdrop-filter:blur(16px);box-shadow:0 14px 36px rgba(0,0,0,.28)}
+ .mnav a{flex:1;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:13px;color:var(--mut);text-decoration:none;font:600 11px Heebo,sans-serif;white-space:nowrap}
+ .mnav a svg{width:20px;height:20px}
+ .mnav a.cur{background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--ink,var(--tx))}
+ body{padding-bottom:92px}
+ .w{padding-inline:16px}
+ .mnav button.mmore{all:unset;flex:1;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:13px;color:var(--mut);font:600 11px Heebo,sans-serif;cursor:pointer;box-sizing:border-box}
+ .mnav button.mmore svg{width:20px;height:20px}
+ .mnav button.mmore[aria-expanded="true"]{background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--ink,var(--tx))}
+ .mdrawer-backdrop{display:none;position:fixed;inset:0;z-index:79;background:rgba(0,0,0,.5)}
+ body.mdrawer-open{overflow:hidden}
+ body.mdrawer-open .mdrawer-backdrop{display:block}
+ .mac-sidebar .ms-close{display:none}
+ body.mdrawer-open .mac-sidebar{display:flex!important;flex-direction:column;background:var(--bg);position:fixed;inset-block:0;inset-inline-end:0;z-index:80;width:82vw;max-width:320px;box-shadow:-10px 0 40px rgba(0,0,0,.35);overflow-y:auto;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
+ body.mdrawer-open .mac-sidebar .ms-close{display:flex;align-items:center;justify-content:center;width:36px;height:36px;min-height:36px;border-radius:50%;background:var(--panel2);color:var(--ink,var(--tx));margin-bottom:10px;cursor:pointer}
+
+ .mac-sidebar .ms-brand{display:flex;align-items:center;gap:9px;padding:0 6px 16px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+ .mac-sidebar .ms-brand img{width:26px;height:26px;object-fit:contain}
+ .mac-sidebar .ms-brand b{font:800 13.5px Inter,sans-serif;letter-spacing:.14em;color:#000}
+ :root[data-theme=dark] .mac-sidebar .ms-brand b{color:#fff}
+ .mac-sidebar .ms-brand small{display:block;font:600 7.5px Inter;letter-spacing:.3em;color:var(--mut)}
+ .mac-sidebar nav.ms-nav{display:flex;flex-direction:column;gap:2px}
+ .mac-sidebar nav.ms-nav a{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 10px;border-radius:8px;color:var(--ink,var(--tx));text-decoration:none;font:600 13.5px Heebo,sans-serif;white-space:nowrap}
+ .mac-sidebar nav.ms-nav .ms-group{font:700 10.5px Inter,sans-serif;letter-spacing:.08em;color:var(--mut);text-transform:uppercase;padding:14px 10px 4px;opacity:.75}
+ .mac-sidebar nav.ms-nav .ms-group:first-child{padding-top:2px}
+ .mac-sidebar nav.ms-nav a svg{width:17px;height:17px;flex:none;opacity:.75}
+ .mac-sidebar nav.ms-nav a span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .mac-sidebar nav.ms-nav a.cur{background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--ink,var(--tx))}
+ .mac-sidebar nav.ms-nav a.cur svg{opacity:1}
+ .mac-sidebar .ms-sp{flex:1}
+ .mac-sidebar .ms-user{display:flex;align-items:center;gap:9px;padding:10px 6px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mut)}
+ .mac-sidebar .ms-user i{width:24px;height:24px;border-radius:50%;background:var(--g2);color:#fff;display:grid;place-items:center;font:700 11px Inter;font-style:normal}
+}
+@media(max-width:430px){
+ .w{padding-top:18px}
+ .fg{grid-template-columns:1fr}
+ .kp{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+ .k b{font-size:19px}
+ table{font-size:12.5px}
+ th,td{padding:7px 4px}
+ .cmd{grid-template-columns:1fr;gap:2px 0}
+ .cmd code{margin-top:8px}
+}
+@media(min-width:1920px){.w{max-width:1120px}.mac-window{max-width:1440px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+html,body{overflow-x:clip}
+.tw table th:first-child,.tw table td:first-child{position:sticky;inset-inline-start:0;background:var(--panel,var(--card));z-index:1}
+
+/* ===== דשבורד ראשי חדש (31.12.2026) ===== */
+.dzstatus{font:700 12.5px Heebo;border-radius:99px;padding:5px 13px;border:1px solid currentColor;white-space:nowrap}
+.dzstatus[data-tone=up]{color:var(--up)}.dzstatus[data-tone=dn]{color:var(--dn)}.dzstatus[data-tone=am]{color:var(--am)}
+.dzclocks{display:flex;gap:6px}
+.dzclk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--card);min-height:44px;box-sizing:border-box}
+.dzclk b{font:700 10px Inter;letter-spacing:.06em;color:var(--mut);text-transform:uppercase}
+.dzclk span,.dzclk .ny{font:700 15px Inter;direction:ltr}
+.dzclk small{font-size:10px;color:var(--mut)}
+.dz{margin:12px 0 24px;--dzbg:#f5f5f7;--dzcard:#ffffff;--dzpanel2:#f1f1f4;--dzbd:#e3e3e6;--dztx:#1d1d1f;--dzmut:#6e6e73;--dzgreen:#1d7a40;--dzup:#248a3d;--dzdn:#d70015;--dzgold:#b8860a}
+:root[data-theme=dark] .dz{--dzbg:#000000;--dzcard:#111113;--dzpanel2:#17181b;--dzbd:#1c1c1e;--dztx:#f5f5f7;--dzmut:#8e8e93;--dzgreen:#1d7a40;--dzup:#32d74b;--dzdn:#ff453a;--dzgold:#ffd60a}
+.dz-cols{display:grid;grid-template-columns:1fr;gap:12px;align-items:stretch}
+.dzcard{background:var(--dzcard);border:1px solid var(--dzbd);border-radius:20px;padding:16px;min-width:0;display:flex;flex-direction:column;box-sizing:border-box;color:var(--dztx)}
+.dz .up{color:var(--dzup)}.dz .dn{color:var(--dzdn)}.dz .mut{color:var(--dzmut)}
+.dzttl{display:block;font:700 14px Heebo;margin-bottom:10px}
+.dztick{display:flex;flex-wrap:wrap;gap:8px 10px;direction:ltr;justify-content:flex-start}
+.dztick span{display:inline-flex;gap:6px;align-items:baseline;font:600 13px Inter;color:var(--dzmut);padding:5px 10px;border:1px solid var(--dzbd);border-radius:99px;white-space:nowrap}
+.dztick b{color:var(--dztx)}
+.dztick em{font-style:normal}
+.dztick em.up{color:var(--dzup)}
+.dztick em.dn{color:var(--dzdn)}
+.dzwk{font:700 9px Inter;letter-spacing:.05em;color:var(--dzgold);border:1px solid var(--dzgold);border-radius:99px;padding:1px 6px;margin-inline-start:4px}
+.dzbrief{--c:var(--dzup);flex:1}
+.dzbrief-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.dzbrief p{margin:8px 0 0;font-size:14.5px}
+.dzchip{font:700 12px Heebo;border:1px solid currentColor;border-radius:99px;padding:3px 11px;white-space:nowrap}
+.dzmore{display:inline-block;margin-top:10px;color:var(--brandtx);text-decoration:none;font-weight:700;font-size:13.5px;min-height:44px;display:inline-flex;align-items:center}
+.dzleader{--c:var(--dzup);flex:1;border-inline-start:4px solid var(--c)}
+.dzleader-t{display:flex;gap:10px;align-items:baseline;margin-top:8px}
+.dzleader-t b{font-size:26px}
+.dzleader p{margin:6px 0 0;font-size:14px}
+.dztags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.dztags span{font-size:11.5px;color:var(--dzmut);border:1px solid var(--dzbd);border-radius:99px;padding:2px 8px}
+.dzgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dzg{border:1px solid var(--dzbd);border-radius:14px;padding:10px 12px;min-width:0}
+.dzg-h{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap}
+.dzg-h b{font-size:12.5px}
+.dzg-bar{height:6px;border-radius:9px;background:var(--dzbd);margin-top:8px;overflow:hidden}
+.dzg-bar i{display:block;height:100%;border-radius:9px}
+.dzg small{display:block;margin-top:6px;color:var(--dzmut);font-size:11.5px}
+.dzmini{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:14px}
+.dzml{font:700 10.5px Inter;letter-spacing:.06em;color:var(--dzmut);text-transform:uppercase}
+.dzsec{font-size:12px;border:1px solid var(--dzbd);border-radius:99px;padding:2px 9px}
+.dzsec.up{color:var(--dzup);border-color:color-mix(in srgb,var(--dzup) 45%,transparent)}
+.dzsec.dn{color:var(--dzdn);border-color:color-mix(in srgb,var(--dzdn) 45%,transparent)}
+.dznews{padding:9px 0;border-top:1px solid var(--dzbd)}
+.dznews:first-child{border:0}
+.dznews a{color:var(--dztx);text-decoration:none;font-weight:600;font-size:13.5px;display:block}
+.dznews small{color:var(--dzmut);font-size:11.5px}
+.dzearn{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--dzbd)}
+.dzearn:first-child{border:0}
+.dzc{display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid var(--dzbd);font-size:13.5px}
+.dzc:first-child{border:0}
+.dzbot{flex:1}
+.dzbot a{color:var(--brandtx)}
+.dztools{display:grid;grid-template-columns:1fr;gap:12px}
+.dztool{--c:var(--dzgreen);border:1px solid var(--dzbd);border-radius:16px;padding:14px;border-top:3px solid var(--c);min-width:0}
+.dztool b{display:block;margin-bottom:4px;font-size:13.5px}
+.dztool a{display:flex;gap:9px;align-items:flex-start;text-decoration:none;color:var(--dztx);padding:8px 0;border-top:1px solid var(--dzbd);min-height:44px;box-sizing:border-box}
+.dztool a:first-of-type{border:0}
+.dztool a>span{width:18px;height:18px;flex:none;color:var(--c);margin-top:3px}
+.dztool a svg{width:18px;height:18px;display:block}
+.dztool a div{min-width:0}
+.dztool a div b{display:block;font-size:13px;font-weight:700;margin:0}
+.dztool a div small{display:block;color:var(--dzmut);font-size:11.5px;white-space:normal}
+@media(min-width:1024px){
+ .dz-cols{grid-template-columns:260px 1fr 320px}
+ .dzcard[data-k="tick"]{grid-column:1;grid-row:1;order:1}
+ .dzcard[data-k="cal"]{grid-column:1;grid-row:2;order:2}
+ .dzcard[data-k="bot"]{grid-column:1;grid-row:3;order:3;display:flex}
+ .dzcard[data-k="brief"]{grid-column:2;grid-row:1;order:4}
+ .dzcard[data-k="gauges"]{grid-column:2;grid-row:2;order:5}
+ .dzcard[data-k="leader"]{grid-column:3;grid-row:1;order:6}
+ .dzcard[data-k="news"]{grid-column:3;grid-row:2;order:7}
+ .dzcard[data-k="earn"]{grid-column:3;grid-row:3;order:8}
+ .dzcard[data-k="tools"]{grid-column:1/-1;grid-row:4;order:9}
+ .dztools{grid-template-columns:repeat(4,1fr)}
+}
+@media(min-width:768px) and (max-width:1023px){
+ .dz-cols{grid-template-columns:1fr 1fr}
+ .dzcard[data-k="tick"]{grid-column:1/-1;grid-row:1;order:1}
+ .dzcard[data-k="brief"]{grid-column:1;grid-row:2;order:2}
+ .dzcard[data-k="leader"]{grid-column:2;grid-row:2;order:3}
+ .dzcard[data-k="gauges"]{grid-column:1;grid-row:3;order:4}
+ .dzcard[data-k="news"]{grid-column:2;grid-row:3;order:5}
+ .dzcard[data-k="earn"]{grid-column:2;grid-row:4;order:6}
+ .dzcard[data-k="cal"]{grid-column:1;grid-row:4;order:7}
+ .dzcard[data-k="bot"]{display:none}
+ .dzcard[data-k="tools"]{grid-column:1/-1;grid-row:5;order:8}
+ .dztools{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:767px){
+ .dz-cols{grid-template-columns:1fr}
+ .dzcard[data-k="tick"]{order:1}
+ .dzcard[data-k="brief"]{order:2}
+ .dzcard[data-k="leader"]{order:3}
+ .dzcard[data-k="gauges"]{order:4}
+ .dzcard[data-k="news"]{order:5}
+ .dzcard[data-k="earn"]{order:6}
+ .dzcard[data-k="cal"]{order:7}
+ .dzcard[data-k="bot"]{display:none}
+ .dzcard[data-k="tools"]{order:8}
+ .dztools{grid-template-columns:1fr}
+ .dzgrid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:1023px){.dzcard[data-k="bot"]{display:none}}
+@media(max-width:380px){.dzgrid{grid-template-columns:1fr}.dzclk{padding:4px 8px}.dzclk span,.dzclk .ny{font-size:13px}}
+</style></head>
 <body>
 <div id="intro" aria-hidden="true">
   <div class="lockup" id="lockup">
@@ -329,14 +517,27 @@ body:before{content:"";position:fixed;inset:0;z-index:-2;background:
 <div class="topbar"><span id="tbd">NEW YORK</span><span>FALILO FINANCE · <b>MARKET INTELLIGENCE</b></span></div>
 <div class="mac-window" id="macWindow">
 <aside class="mac-sidebar">
+  <button type="button" class="ms-close" aria-label="סגירה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="ms-brand"><img src="assets/logo-mark.png" alt=""><div><b>falilo</b><small>FINANCE</small></div></div>
   <nav class="ms-nav">
+    <div class="ms-group">ראשי</div>
     <a href="index.html" class="cur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 6-7 3 3"/></svg><span>שוק</span></a>
+    <div class="ms-group">ההשקעות שלי</div>
     <a href="portfolio.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>התיק שלי</span></a>
     <a href="gemel.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 7h7a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h8"/></svg><span>גמל ופנסיה</span></a>
-    <a href="investors.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M6 20V10M12 20V4M18 20v7"/></svg><span>משקיעים</span></a>
-    <a href="savings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 9a5 5 0 0 0-5-5H9a6 6 0 0 0-6 6c0 2 1 3 1 3v4h3v-2h6v2h3v-5s2-1 2-3Z"/><circle cx="15" cy="7" r=".6" fill="currentColor"/></svg><span>חיסכון</span></a>
+    <a href="savings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 9a5 5 0 0 0-5-5H9a6 6 0 0 0-6 6c0 2 1 3 1 3v4h3v-2h6v2h3v-5s2-1 2-3Z"/><circle cx="15" cy="7" r=".6" fill="currentColor"/></svg><span>חסכונות</span></a>
     <a href="loans.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v9h14v-9"/></svg><span>הלוואות</span></a>
+    <a href="investors.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M6 20V10M12 20V4M18 20v7"/></svg><span>משקיעים</span></a>
+    <div class="ms-group">כלים וניתוח</div>
+    <a href="stock.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span>ניתוח מניה</span></a>
+    <a href="backtest.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span>בקטסט אסטרטגיות</span></a>
+    <a href="money-market.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg><span>קרנות כספיות</span></a>
+    <a href="israel.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v18"/><path d="M4 4h12l-2 4 2 4H4"/></svg><span>שוק ישראלי</span></a>
+    <a href="alerts.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span>התראות</span></a>
+    <div class="ms-group">מדריכים</div>
+    <a href="trading-guide.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>בקרה למסחר</span></a>
+    <a href="us-market-guide.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18"/></svg><span>מדריך שוק אמריקאי</span></a>
+    <div class="ms-group">מערכת</div>
     <a href="bot.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M12 9V5m-4 8v2m8-2v2"/><circle cx="9" cy="4.5" r="1" fill="currentColor" stroke="none"/></svg><span>בוט</span></a>
     <a href="about.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8v.01"/></svg><span>אודות</span></a>
   </nav>
@@ -344,7 +545,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-2;background:
   <div class="ms-user"><i>F</i><span>משתמש אישי</span></div>
 </aside>
 <div class="mac-content">
-<nav><div class="logo"><img class="brandmark" id="navLogo" src="assets/logo-mark.png" alt="FALILO FINANCE"><div><span>FALILO</span><small>FINANCE</small></div></div><div class="nl"><a href="#markets">שווקים</a><a href="#brief">המסקנה</a><a href="#macro">מאקרו</a><a href="#crypto">קריפטו</a><a href="#earn">דוחות</a><a href="#control">בקרה</a><a href="#picks">פירוט מניות</a><a href="#signals">סורק</a><a href="investors.html">משקיעים</a><a href="portfolio.html">התיק שלי</a><a href="about.html">אודות</a><a href="#behind">מאחורי הקלעים</a></div><div class="sp"></div><div class="clock"><div class="ny" id="ny">--:--:--</div><small id="nyd"></small></div><div class="sess" id="sess" data-s="closed"><i></i><b id="sl"></b><small id="sc"></small></div><div class="live"><i></i><span id="upd">טוען…</span></div><button class="tgl" id="tg" title="מצב יום או ערב">◐</button><button class="rbtn" id="rb" title="רענן עכשיו"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg><span>רענן</span></button></nav>
+<nav><div class="logo" style="width:0;padding:0;margin:0;overflow:hidden;opacity:0"><img class="brandmark" id="navLogo" src="assets/logo-mark.png" alt="FALILO FINANCE"><div><span>FALILO</span><small>FINANCE</small></div></div><div class="nl"><a href="#markets">שווקים</a><a href="#brief">המסקנה</a><a href="#macro">מאקרו</a><a href="#crypto">קריפטו</a><a href="#earn">דוחות</a><a href="#control">בקרה</a><a href="#picks">פירוט מניות</a><a href="#signals">סורק</a><a href="investors.html">משקיעים</a><a href="portfolio.html">התיק שלי</a><a href="about.html">אודות</a><a href="#behind">מאחורי הקלעים</a></div><div class="sp"></div><div class="dzstatus" id="dzStatus" data-tone="am" role="status">טוען…</div><div class="dzclocks"><div class="dzclk"><b>ישראל</b><span id="il">--:--</span></div><div class="dzclk clock"><div class="ny" id="ny">--:--:--</div><small id="nyd"></small></div><div class="dzclk sess" id="sess" data-s="closed"><i></i><b id="sl"></b><small id="sc"></small></div></div><div class="live"><i></i><span id="upd">טוען…</span></div><button class="tgl" id="tg" aria-label="מעבר בין מצב כהה לבהיר" title="מצב יום או ערב">◐</button><button class="rbtn" id="rb" title="רענן עכשיו"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg><span>רענן</span></button></nav>
 <div class="tape"><div id="tape"></div></div><div id="nb"></div><div id="warn"></div>
 <main id="m"><div class="sk"></div></main>
 <footer>כלי מחקר המבוסס על מקורות חיצוניים ולא ייעוץ השקעות. ניתוח אוטומטי עלול לטעות, ויש לבדוק בעצמך לפני כל החלטה.</footer>
@@ -663,8 +864,75 @@ function multiSvg(ser){ser=ser.filter(s=>s.v&&s.v.length>5);if(!ser.length)retur
   g+=`<line x1="${Lm}" x2="${w-Rm}" y1="${Y(100)}" y2="${Y(100)}" stroke="var(--mut)" stroke-dasharray="3 4" opacity=".6"/>`;
   return`<svg class="chart" viewBox="0 0 ${w} ${hh}">${g}${N.map((v,i)=>`<path d="M${v.map((x,j)=>(Lm+(w-Lm-Rm)*j/(v.length-1)).toFixed(1)+','+Y(x).toFixed(1)).join('L')}" fill="none" stroke="${ser[i].c}" stroke-width="2.2" stroke-linejoin="round" pathLength="1" style="stroke-dasharray:1;stroke-dashoffset:1;animation:dr 1.6s ${i*.15}s forwards"/>`).join('')}</svg><div class="lgd">${ser.map((s,i)=>`<span><i style="background:${s.c}"></i>${esc(s.n)} ${sgn(N[i].at(-1)-100)}</span>`).join('')}</div>`}
 function donut(parts){const t=parts.reduce((a,x)=>a+x.v,0)||1,r=52,C=2*Math.PI*r;let off=0;return`<svg viewBox="0 0 140 140"><circle cx="70" cy="70" r="${r}" fill="none" stroke="var(--bd)" stroke-width="16"/>${parts.map(x=>{const l=x.v/t*C,s=`<circle cx="70" cy="70" r="${r}" fill="none" stroke="${x.c}" stroke-width="16" stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"/>`;off+=l;return s}).join('')}<text x="70" y="68" text-anchor="middle" style="font:800 26px Inter;fill:var(--tx)">${t}</text><text x="70" y="86" text-anchor="middle" style="font:600 10px Inter;fill:var(--mut)">נכסים</text></svg>`}
-function pulseV(d){const S=d.signals||{};if(!S.SPY)return'';const names={SPY:'S&P 500',QQQ:'NASDAQ 100','^VIX':'VIX','BTC-USD':'BTC','ETH-USD':'ETH'},card=k=>{const v=S[k];if(!v)return'';const c=k==='^VIX'?(v.chg>=0?'var(--dn)':'var(--up)'):cc(v.chg);return`<div class="pc rv"><b>${names[k]}</b><div class="p" ${NM[k]?`data-live="${k}"`:''}>${n2(v.price)}</div><span class="c" style="color:${cc(v.chg)}">${v.chg>=0?'▲':'▼'} ${Math.abs(v.chg).toFixed(2)}%</span>${areaSvg(v.spark,{mini:1,color:c})}</div>`},s=S.SPY,ln=[];if(s.e50)ln.push({v:s.e50,c:'#e3b341',n:'EMA 50'});if(s.e150)ln.push({v:s.e150,c:'#7a8cff',n:'EMA 150'});
-  return H('markets','השווקים עכשיו','60 ימי המסחר האחרונים. הקווים המקווקווים הם ממוצעים נעים (EMA) לפי האסטרטגיה שלך')+`<div class="pulse">${['SPY','QQQ','^VIX','BTC-USD','ETH-USD'].map(card).join('')}</div><div class="grid" style="margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))"><div class="card rv"><b>S&P 500</b> <span class="mut num" style="font-size:13px">${n2(s.price)} · EMA 50 ${n2(s.e50)} · EMA 150 ${n2(s.e150)}</span>${areaSvg(s.spark,{color:cc(s.spark.at(-1)-s.spark[0]),lines:ln})}</div><div class="card rv" style="--i:2"><b>ביצועים יחסיים (100 = תחילת התקופה)</b>${multiSvg([{v:S.SPY.spark,n:'S&P 500',c:'#7fa89a'},{v:S.QQQ?.spark,n:'NASDAQ 100',c:'#4a82c4'},{v:S['BTC-USD']?.spark,n:'BTC',c:'#e3a23b'},{v:S.NVDA?.spark,n:'NVDA',c:'#35d08a'}])}</div></div></section>`}
+function pulseV(d){const S=d.signals||{};if(!S.SPY)return'';const names={SPY:'SPY · S&P 500',QQQ:'QQQ · NASDAQ 100','^VIX':'VIX','BTC-USD':'BTC','ETH-USD':'ETH'},card=k=>{const v=S[k];if(!v)return'';const c=k==='^VIX'?(v.chg>=0?'var(--dn)':'var(--up)'):cc(v.chg);return`<div class="pc rv"><b>${names[k]}</b><div class="p" ${NM[k]?`data-live="${k}"`:''}>${n2(v.price)}</div><span class="c" style="color:${cc(v.chg)}">${v.chg>=0?'▲':'▼'} ${Math.abs(v.chg).toFixed(2)}%</span>${areaSvg(v.spark,{mini:1,color:c})}</div>`},s=S.SPY,ln=[];if(s.e50)ln.push({v:s.e50,c:'#e3b341',n:'EMA 50'});if(s.e150)ln.push({v:s.e150,c:'#7a8cff',n:'EMA 150'});
+  return H('markets','השווקים עכשיו','60 ימי המסחר האחרונים. הקווים המקווקווים הם ממוצעים נעים (EMA) לפי האסטרטגיה שלך')+`<div class="pulse">${['SPY','QQQ','^VIX','BTC-USD','ETH-USD'].map(card).join('')}</div><div class="grid" style="margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))"><div class="card rv"><b>SPY · עוקב S&P 500</b> <span class="mut num" style="font-size:13px">${n2(s.price)} · EMA 50 ${n2(s.e50)} · EMA 150 ${n2(s.e150)}</span>${areaSvg(s.spark,{color:cc(s.spark.at(-1)-s.spark[0]),lines:ln})}</div><div class="card rv" style="--i:2"><b>ביצועים יחסיים (100 = תחילת התקופה)</b>${multiSvg([{v:S.SPY.spark,n:'SPY',c:'#7fa89a'},{v:S.QQQ?.spark,n:'QQQ',c:'#4a82c4'},{v:S['BTC-USD']?.spark,n:'BTC',c:'#e3a23b'},{v:S.NVDA?.spark,n:'NVDA',c:'#35d08a'}])}</div></div></section>`}
+// ===== לוח הבקרה הראשי (דשבורד משולב 1+3, 31.12.2026) =====
+function dzTone(level){return level===2?'var(--dzdn)':level===1?'var(--dzgold)':'var(--dzup)'}
+function dzGaugeLive(label,val,note,level){const c=dzTone(level),pct=val==null?0:Math.max(4,Math.min(100,Math.abs(val)));
+  return `<div class="dzg"><div class="dzg-h"><b>${label}</b>${val==null?'<span class="mut">אין נתון</span>':`<span class="num" style="color:${c}">${val}</span>`}</div><div class="dzg-bar"><i style="width:${pct}%;background:${c}"></i></div><small>${esc(note)}</small></div>`}
+function dzGaugeWeekly(label,g){
+  if(!g||g.value==null)return `<div class="dzg"><div class="dzg-h"><b>${label} <span class="dzwk">שבועי</span></b><span class="mut">אין נתון מאומת</span></div><small class="mut">${esc(g&&g.note||'עדיין לא נאסף על ידי הסוכן השבועי')}</small></div>`;
+  return `<div class="dzg"><div class="dzg-h"><b>${label} <span class="dzwk" title="${g.as_of?'נכון ל-'+esc(g.as_of):''}">שבועי</span></b><span class="num">${g.value}${esc(g.unit||'')}</span></div><small>${esc(g.note||'')}</small></div>`}
+function dashboardV(d){
+  const S=d.signals||{},vix=S['^VIX'],spy=S.SPY,qqq=S.QQQ,btc=S['BTC-USD'],eth=S['ETH-USD'];
+  const fx=d.fx,fng=d.market?.fng,crisis=d.crisis,a=d.analysis||{},b=a.brief;
+  const G=(GAUGES&&GAUGES.gauges)||{};
+  const tk=(label,v)=>!v||v.price==null?'':`<span>${label} <b class="num">${n2(v.price)}</b> <em class="${cls(v.chg)}">${v.chg>=0?'▲':'▼'}${Math.abs(v.chg).toFixed(2)}%</em></span>`;
+  const fxTk=fx&&fx.rate?`<span>שקל/דולר <b class="num">${fx.rate.toFixed(2)}</b></span>`:'';
+  const wkTk=(label,g)=>g&&g.value!=null?`<span>${label} <b class="num">${g.value}${esc(g.unit||'')}</b><i class="dzwk">שבועי</i></span>`:`<span class="mut">${label} <i class="dzwk">שבועי · אין נתון</i></span>`;
+  const ticker=[tk('VIX',vix),tk('S&amp;P 500',spy),tk('נאסד״ק 100',qqq),tk('BTC',btc),tk('ETH',eth),fxTk,wkTk('S5FI',G.s5fi),wkTk('DXY',G.dxy)].filter(Boolean).join('');
+  const cal=(d.macro?.items||[]).slice(0,4).map(x=>`<div class="dzc"><span>${esc(x.name)}</span><b style="color:${TONE[x.tone]}">${esc(x.value)}</b></div>`).join('')||'<p class="mut" style="margin:0">אין אירועים מתוזמנים ללוח היום</p>';
+  const botCard=`<b class="dzttl">בוט</b><div class="dzbot"><p class="mut" style="margin:0;font-size:13px">חיבור להתראה אחרונה ואזהרות פתוחות מהבוט עדיין לא זמין כאן — <a href="bot.html">להגדרות הבוט ‹</a></p></div>`;
+  const stTone={on:0,mid:1,off:2}[b?.stance?.key]??1,stCol=dzTone(stTone);
+  const briefTeaser=b?`<div class="dzbrief" style="--c:${stCol}"><div class="dzbrief-h"><b class="dzttl" style="margin:0">המסקנה להיום · FALILO BRIEF</b><span class="dzchip" style="color:${stCol};border-color:${stCol}">${esc(b.stance.label)}</span></div><p>${esc((b.verdict&&b.verdict.bottom)||'')}</p><a href="#brief" class="dzmore">לפירוט המלא ‹</a></div>`:`<b class="dzttl">המסקנה להיום</b><p class="mut">אין עדיין מסקנה זמינה.</p>`;
+  const vixLv=vix&&vix.price!=null?(vix.price>=30?2:vix.price>=22?1:0):null;
+  const fngLv=fng&&fng.value!=null?(fng.value<=20||fng.value>=80?1:0):null;
+  const crLv=crisis&&crisis.score!=null?(crisis.score>=60?2:crisis.score>=40?1:0):null;
+  const gauges=[
+    dzGaugeLive('VIX',vix?.price!=null?n2(vix.price):null,vix?.price!=null?(vix.price>=30?'תנודתיות גבוהה מאוד':vix.price>=22?'תנודתיות מוגברת':'תנודתיות רגילה, שוק רגוע יחסית'):'אין נתון',vixLv),
+    dzGaugeWeekly('S5FI · רוחב שוק',G.s5fi),
+    dzGaugeWeekly('DXY · מדד הדולר',G.dxy),
+    dzGaugeWeekly('תשואת 10 שנים',G.us10y),
+    dzGaugeLive('פחד וחמדנות',fng?.value!=null?fng.value:null,fng?.value!=null?(fng.value<=20?'פחד קיצוני בשוק':fng.value>=80?'חמדנות קיצונית בשוק':(fng.label||'טווח רגיל')):'אין נתון',fngLv),
+    dzGaugeLive('מד סיכון למשבר',crisis?.score??null,crisis?.say||'אין נתון',crLv)
+  ].join('');
+  const secTop=(a.sectors||[]).slice(0,3).map(s=>`<span class="dzsec ${s.score>=0?'up':'dn'}">${esc(s.name)} ${s.score>0?'+':''}${s.score}</span>`).join('')||'<span class="mut">אין נתונים</span>';
+  const radMini=(d.events||[]).slice(0,2).map(e=>`<span class="dzsec ${e.tone==='neg'?'dn':'up'}">${esc(e.ticker)} · ${esc(e.kindHe||'')}</span>`).join('')||'<span class="mut">אין אירועים חדשים</span>';
+  const events=d.events||[],leader=events.find(e=>e.tone!=='neg')||events[0];
+  const leaderCard=leader?`<div class="dzleader" style="--c:${leader.tone==='neg'?'var(--dzdn)':'var(--dzup)'}"><span class="dzchip">מובילה מהרדאר היום</span><div class="dzleader-t"><b class="num">${esc(leader.ticker)}</b>${leader.chg!=null?`<em class="${cls(leader.chg)}">${sgn(leader.chg)}</em>`:''}</div><p>${esc((leader.links&&leader.links[0]&&leader.links[0].title)||leader.kindHe||'')}</p><div class="dztags">${leader.official?'<span>מקור רשמי</span>':''}${leader.ageH!=null?`<span>${leader.ageH<1?'לפני פחות משעה':'לפני '+leader.ageH+' שעות'}</span>`:''}</div><a href="#radar" class="dzmore">לכל האירועים ‹</a></div>`:`<span class="dzchip">מובילה מהרדאר היום</span><p class="mut">לא זוהה אירוע בולט היום</p>`;
+  const allNews=[...(d.headlines?.market||[]).map(x=>({...x,k:'שוק'})),...(d.headlines?.crypto||[]).map(x=>({...x,k:'קריפטו'}))].sort((x,y)=>new Date(y.date)-new Date(x.date)).slice(0,5);
+  const newsRows=allNews.map(h=>`<div class="dznews"><a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(h.title)}</a><small>${esc(h.k)} · ${esc(h.src||'')} · ${age(Math.round((Date.now()-new Date(h.date))/36e5))}</small></div>`).join('')||'<p class="mut">אין כותרות טריות כרגע</p>';
+  const earnRows=(a.earnings||[]).slice(0,4).map(e=>`<div class="dzearn"><b class="num">${esc(e.ticker)}</b><span class="chip">${esc(e.date)}</span></div>`).join('')||'<p class="mut">אין דוחות קרובים ידועים</p>';
+  const ic=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+  const grpTool=(title,color,items)=>`<div class="dztool" style="--c:${color}"><b>${title}</b>${items.map(([h,t,s,i])=>`<a href="${h}"><span>${i}</span><div><b>${t}</b><small>${s}</small></div></a>`).join('')}</div>`;
+  const tools=grpTool('שוק וניתוח','var(--dzgreen)',[
+    ['stock.html','ניתוח מניה','חיפוש וניתוח טכני לכל מניה',ic('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>')],
+    ['backtest.html','בקטסט אסטרטגיות','בדיקת כללים על נתוני עבר',ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>')],
+    ['trading-guide.html','בקרה למסחר','האסטרטגיה שלי, שלב אחר שלב',ic('<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>')]
+  ])+grpTool('מניות והשקעות','#4a82c4',[
+    ['portfolio.html','התיק שלי','מעקב החזקות ותשואות',ic('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>')],
+    ['investors.html','משקיעים','מה הכסף הגדול קונה',ic('<path d="M3 20h18M6 20V10M12 20V4M18 20v7"/>')],
+    ['us-market-guide.html','מדריך שוק אמריקאי','ללמוד איך קוראים את השוק',ic('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18"/>')]
+  ])+grpTool('הכסף שלי','var(--dzgold)',[
+    ['gemel.html','גמל ופנסיה','השוואת קרנות וביצועים',ic('<path d="M12 3v18M7 7h7a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h8"/>')],
+    ['savings.html','חסכונות','פנסיה, גמל, השתלמות וקרנות כספיות',ic('<path d="M19 9a5 5 0 0 0-5-5H9a6 6 0 0 0-6 6c0 2 1 3 1 3v4h3v-2h6v2h3v-5s2-1 2-3Z"/>')],
+    ['loans.html','משכנתאות והלוואות','חישוב החזר חודשי וריבית',ic('<path d="M3 11l9-7 9 7"/><path d="M5 10v9h14v-9"/>')]
+  ])+grpTool('מערכת ואוטומציה','#5ec9d9',[
+    ['money-market.html','קרנות כספיות','שלוש הקרנות המובילות השבוע',ic('<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>')],
+    ['alerts.html','התראות','ניהול התראות מחיר ואירועים',ic('<path d="M6 8a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 0 0 4 0"/>')],
+    ['bot.html','בוט טלגרם','עדכונים ישירות לטלגרם',ic('<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M12 9V5m-4 8v2m8-2v2"/><circle cx="9" cy="4.5" r="1" fill="currentColor" stroke="none"/>')]
+  ]);
+  return `<div class="dz"><div class="dz-cols">
+   <div class="dzcard" data-k="tick"><b class="dzttl">מדדים חיים</b><div class="dztick">${ticker}</div></div>
+   <div class="dzcard" data-k="brief">${briefTeaser}</div>
+   <div class="dzcard" data-k="leader">${leaderCard}</div>
+   <div class="dzcard" data-k="gauges"><b class="dzttl">המחוונים החשובים שלנו</b><div class="dzgrid">${gauges}</div><div class="dzmini"><span class="dzml">סקטורים מובילים</span>${secTop}<span class="dzml" style="margin-inline-start:10px">עוד מהרדאר</span>${radMini}</div></div>
+   <div class="dzcard" data-k="news"><b class="dzttl">חדשות שוק ההון וקריפטו</b>${newsRows}</div>
+   <div class="dzcard" data-k="earn"><b class="dzttl">דוחות כספיים קרובים</b>${earnRows}</div>
+   <div class="dzcard" data-k="cal"><b class="dzttl">היום בלוח</b>${cal}</div>
+   <div class="dzcard" data-k="bot">${botCard}</div>
+   <div class="dzcard" data-k="tools"><b class="dzttl">הכלים שלי</b><div class="dztools">${tools}</div></div>
+  </div></div>`}
 function hero(d){const a=d.analysis,p=d.prices||{},mo=a?.mood||{},sc=Number.isFinite(+mo.score)?+mo.score:50;
   return`<div class="hero"><div class="card rv"><span class="chip">תמונת מצב מ-${esc(new Date(d.updated).toLocaleString('he-IL',{timeZone:'America/New_York',dateStyle:'short',timeStyle:'short'}))} ET</span><h1>לאן השוק הולך</h1>${a?`<p style="font-size:17px">${esc(a.summary)}</p>`:`<p class="mut">אין תמונת מצב זמינה כרגע. הכללים הטכניים והבקרה מוצגים למטה.</p>`}${macroTiles(d)}</div>${a?gauge(sc,sc,col(sc),esc(mo.label||'מצב השוק'),'',2):''}</div>`}
 
@@ -719,7 +987,7 @@ function cryptoV(d,a){const c=d.crypto;if(!c)return'';const ca=a.crypto||{},co=(
   const wh=(c.whales||[]).map(w=>`<div style="padding:10px 0;border-top:1px solid var(--bd)"><div style="display:flex;justify-content:space-between;gap:8px"><b class="num">${esc(w.coin)} ${Number(Math.round(w.amount)).toLocaleString('en-US')}</b><b class="num" style="color:var(--am)">${usd(w.usd)}</b></div><small class="mut">${ago(Math.round((Date.now()-new Date(w.time))/6e4))}${w.from||w.to?` · ${esc(shrt(w.from)||'?')} ← ${esc(shrt(w.to)||'?')}`:''} · ${w.url?lk(w.url,'בסייר'):''}</small></div>`).join('')||'<p class="mut">אין העברות מעל 5 מיליון דולר בטווח הנבדק, או שהמקור לא זמין (ראה למטה).</p>';
   const cmV=c.cmc?`<div class="card rv" style="--i:4;grid-column:1/-1"><b>CoinMarketCap · טופ 20 לפי שווי שוק</b>${(c.cross||[]).length?`<span class="mut" style="font-size:12.5px;display:block;margin-top:2px">בדיקת הצלבה מול CoinGecko: ${c.cross.map(x=>`${esc(x.sym)} ${x.diff>=0?'+':''}${x.diff.toFixed(2)}%`).join(' · ')} ${c.cross.some(x=>Math.abs(x.diff)>1)?'<b class="am">פער מעל 1%: אחד המקורות מאחר</b>':'(תואם)'}</span>`:''}<div style="overflow-x:auto;margin-top:8px"><table style="width:100%;border-collapse:collapse;font-size:14px;direction:ltr"><tr class="mut" style="font-size:12px;text-align:right"><th style="text-align:left;padding:6px 4px">#</th><th style="text-align:left">מטבע</th><th style="text-align:right">מחיר</th><th style="text-align:right">1ש׳</th><th style="text-align:right">24ש׳</th><th style="text-align:right">7י׳</th></tr>${c.cmc.coins.map(x=>`<tr style="border-top:1px solid var(--bd)"><td class="mut" style="padding:7px 4px">${x.rank}</td><td><b>${esc(x.sym)}</b> <span class="mut nm" style="font-size:12px">${esc(x.name)}</span></td><td class="num" style="text-align:right">$${x.price>=1?x.price.toLocaleString('en-US',{maximumFractionDigits:2}):x.price.toPrecision(3)}</td>${[x.ch1,x.ch24,x.ch7].map(v=>`<td class="num ${cls(v)}" style="text-align:right">${sgn(v)}</td>`).join('')}</tr>`).join('')}</table></div></div>`:'';
   const sr=(c.sources||[]).map(s=>`<span class="chip" style="color:${s.ok?'var(--up)':'var(--dn)'};border-color:${s.ok?'var(--up)':'var(--dn)'}" title="${esc(s.detail)}">${esc(s.name)}${s.ok&&s.at?' · '+ago(Math.round((Date.now()-new Date(s.at))/6e4)):s.ok?'':' · לא זמין'}</span>`).join('');
-  return H('crypto','קריפטו וארנקים גדולים','מחירים, מדדי שוק והעברות גדולות ברשת. כל מקור נבדק בנפרד ומסומן בגיל הנתון שלו')+`<div class="grid">${hlV(d.headlines?.crypto,'📰 חדשות קריפטו עכשיו',HNOTE)}<div class="card rv"><p style="margin:0 0 8px">${esc(ca.view)}</p>${(()=>{const b=d.signals?.['BTC-USD']?.spark;return b?`<div style="margin:10px 0 4px"><span class="lbl" style="margin:0">ביטקוין · 60 ימים</span>${areaSvg(b,{color:cc(b.at(-1)-b[0]),h:160})}</div>`:''})()}${co.map(coin).join('')||'<span class="mut">אין נתוני מחיר</span>'}</div><div class="card rv" style="--i:2"><b>מדדי שוק הקריפטו</b>${c.fng?.history?.length>3?`<div style="margin-top:8px"><span class="lbl" style="margin:0">פחד וחמדנות · ${c.fng.history.length} ימים אחרונים</span>${areaSvg(c.fng.history,{mini:1,color:'var(--am)'})}</div>`:''}${rd||'<p class="mut">אין נתונים</p>'}</div><div class="card rv" style="--i:3"><b>העברות גדולות (6 שעות אחרונות)</b>${wh}<p class="mut" style="font-size:12.5px;margin:10px 0 0">העברה גדולה אינה בהכרח קנייה או מכירה: היא יכולה להיות תנועה בין ארנקים של אותו גוף, או החזר עודף. הצגת בעלות (בורסה/לווייתן) דורשת מפתח Whale Alert.</p></div>${cmV}</div><div style="margin-top:14px">${sr}</div></section>`}
+  return H('crypto','קריפטו וארנקים גדולים','מחירים, מדדי שוק והעברות גדולות ברשת. כל מקור נבדק בנפרד ומסומן בגיל הנתון שלו')+`<div class="grid">${hlV(d.headlines?.crypto,'חדשות קריפטו עכשיו',HNOTE)}<div class="card rv"><p style="margin:0 0 8px">${esc(ca.view)}</p>${(()=>{const b=d.signals?.['BTC-USD']?.spark;return b?`<div style="margin:10px 0 4px"><span class="lbl" style="margin:0">ביטקוין · 60 ימים</span>${areaSvg(b,{color:cc(b.at(-1)-b[0]),h:160})}</div>`:''})()}${co.map(coin).join('')||'<span class="mut">אין נתוני מחיר</span>'}</div><div class="card rv" style="--i:2"><b>מדדי שוק הקריפטו</b>${c.fng?.history?.length>3?`<div style="margin-top:8px"><span class="lbl" style="margin:0">פחד וחמדנות · ${c.fng.history.length} ימים אחרונים</span>${areaSvg(c.fng.history,{mini:1,color:'var(--am)'})}</div>`:''}${rd||'<p class="mut">אין נתונים</p>'}</div><div class="card rv" style="--i:3"><b>העברות גדולות (6 שעות אחרונות)</b>${wh}<p class="mut" style="font-size:12.5px;margin:10px 0 0">העברה גדולה אינה בהכרח קנייה או מכירה: היא יכולה להיות תנועה בין ארנקים של אותו גוף, או החזר עודף. הצגת בעלות (בורסה/לווייתן) דורשת מפתח Whale Alert.</p></div>${cmV}</div><div style="margin-top:14px">${sr}</div></section>`}
 
 function newsV(d){return H('feeds','המקורות שנקראו','רק מידע טרי: חדשות עד 36 שעות וסרטונים עד 72 שעות. פריטים ישנים מוסרים לפני הניתוח')+`<div class="card rv"><div class="tabs" id="ft"><button class="a" data-t="news">חדשות (${(d.news||[]).length})</button><button data-t="yt">יוטיוב (${(d.yt||[]).length})</button><button data-t="f">13F (${(d.filings||[]).length})</button></div><div class="feed" id="feed"></div></div></section>`}
 function feed(d,t){const l=t=='news'?(d.news||[]).slice(0,40):t=='yt'?(d.yt||[]).slice(0,30):(d.filings||[]).slice(0,25);
@@ -744,28 +1012,28 @@ const ring=k=>L.map((_,i)=>pt(i,R*k).map(v=>v.toFixed(1)).join(',')).join(' ');
 const poly=L.map((l,i)=>pt(i,R*(.5+l.score*.5)).map(v=>v.toFixed(1)).join(',')).join(' ');
 return `<svg class="bf-radar" viewBox="0 0 260 232" role="img" aria-label="מכ״ם עדשות">${[.25,.5,.75,1].map(k=>`<polygon points="${ring(k)}" fill="none" stroke="var(--bd)" stroke-width="${k==.5?1.4:1}" ${k==.5?'stroke-dasharray="3 3"':''}/>`).join('')}${L.map((_,i)=>{const p=pt(i,R);return`<line x1="${cx}" y1="${cy}" x2="${p[0].toFixed(1)}" y2="${p[1].toFixed(1)}" stroke="var(--bd)"/>`}).join('')}<polygon points="${poly}" fill="var(--brand2)" fill-opacity=".22" stroke="var(--brand2)" stroke-width="2" stroke-linejoin="round"/>${L.map((l,i)=>{const p=pt(i,R*(.5+l.score*.5)),q=pt(i,R+16),c=l.score>.15?'var(--up)':l.score<-.15?'var(--dn)':'var(--am)';return`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4.5" fill="${c}" stroke="var(--card)" stroke-width="1.5"/><text x="${q[0].toFixed(1)}" y="${(q[1]+3).toFixed(1)}" text-anchor="middle">${l.name}</text>`}).join('')}</svg>`}
 function briefV(d){const b=d.analysis&&d.analysis.brief;if(!b)return'';const col={on:'var(--up)',off:'var(--dn)',mid:'var(--am)'}[b.stance.key],L=b.lenses,A='‎',v=b.verdict||{buy:[],wait:[],beware:[],mktWarn:[]};
-const lad=(()=>{const rows=b.levels.map(l=>({n:l.n,v:l.v,d:l.d}));rows.push({n:'S&P 500 עכשיו',v:b.price,d:0,now:1});rows.sort((x,y)=>y.v-x.v);return rows.map(r=>`<div class="r${r.now?' now':''}"><span>${r.n}</span><b>${r.v.toFixed(1)}${r.now?'':' · '+(r.d>0?'+':'')+r.d.toFixed(1)+'%'}</b></div>`).join('')})();
+const lad=(()=>{const rows=b.levels.map(l=>({n:l.n,v:l.v,d:l.d}));rows.push({n:'SPY עכשיו (עוקב S&P 500)',v:b.price,d:0,now:1});rows.sort((x,y)=>y.v-x.v);return rows.map(r=>`<div class="r${r.now?' now':''}"><span>${r.n}</span><b>${r.v.toFixed(1)}${r.now?'':' · '+(r.d>0?'+':'')+r.d.toFixed(1)+'%'}</b></div>`).join('')})();
 const dl=b.delta,dt=dl?[`מאז ${dl.sinceH<1?'לפני פחות משעה':'לפני '+dl.sinceH+' שעות'}`,dl.moodDelta?`ציון מצב השוק ${dl.moodDelta>0?'+':''}${dl.moodDelta}`:'ציון מצב השוק ללא שינוי',...dl.added.map(t=>'נוספה: '+t),...dl.removed.map(t=>'ירדה: '+t),...dl.flips.map(f=>`${f.t}: ${f.from}→${f.to}`),...(dl.spyFlip?[dl.spyFlip]:[])]:[];
 const scn=b.scenarios.map(s=>`<div style="--c:var(--${s.tone})"><b>אם ${s.if}</b><span>${s.then}</span></div>`).join('');
 const pc=(x,onlyCon)=>(!onlyCon&&x.pro&&x.pro.length||x.con&&x.con.length)?`<ul class="pcl">${onlyCon?'':(x.pro||[]).map(t=>`<li class="y">${t}</li>`).join('')}${(x.con||[]).map(t=>`<li class="n">${t}</li>`).join('')}</ul>`:'';
-const held=t=>{const a=INV?.heldBy?.[t];if(!a||!a.length)return'';const by={};(INV.list||[]).forEach(x=>by[x.id]=x);const lbl=h=>h.exit?'יצא':h.isNew?'חדש':h.ch>0?'▲ הגדיל':h.ch<0?'▼ קיצץ':'';return`<div class="held">🏦 בתיק של: ${a.slice(0,4).map(h=>`<a href="investors.html?i=${h.id}">${esc(by[h.id]?.he||h.name)}${lbl(h)?` <em>${lbl(h)}</em>`:''}</a>`).join(' · ')}${a.length>4?` · ועוד ${a.length-4}`:''} <small>(13F, ${(a[0].filed||'').split('-').reverse().join('.')})</small></div>`};
+const held=t=>{const a=INV?.heldBy?.[t];if(!a||!a.length)return'';const by={};(INV.list||[]).forEach(x=>by[x.id]=x);const lbl=h=>h.exit?'יצא':h.isNew?'חדש':h.ch>0?'▲ הגדיל':h.ch<0?'▼ קיצץ':'';return`<div class="held">בתיק של: ${a.slice(0,4).map(h=>`<a href="investors.html?i=${h.id}">${esc(by[h.id]?.he||h.name)}${lbl(h)?` <em>${lbl(h)}</em>`:''}</a>`).join(' · ')}${a.length>4?` · ועוד ${a.length-4}`:''} <small>(13F, ${(a[0].filed||'').split('-').reverse().join('.')})</small></div>`};
 const buyCard=x=>`<div class="vd-i"><div class="vd-t"><b>${x.ticker}${star(x.ticker)}</b><span class="num">${A}$${x.price}</span></div><small>${x.why}</small>${pc(x)}${held(x.ticker)}<div class="vch">${[['כללים שלך',x.v.rules],['Falilo',x.v.falilo],['אנליסטים',x.v.analysts],['חדשות ויוטיוב',x.v.content]].map(([n,y])=>`<i class="${y==null?'na':y?'y':'n'}">${y==null?'–':y?'✔':'✘'} ${n}</i>`).join('')}</div><div class="vd-m"><span>תמיכה (EMA 150): ${A}${x.support} (${A}${x.supportD}%)</span>${x.target?`<span>יעד אנליסטים: ${A}$${Number(x.target).toFixed(0)}</span>`:''}</div></div>`;
 const wCard=x=>`<div class="vd-i"><div class="vd-t"><b>${x.ticker}${star(x.ticker)}</b>${x.price?`<span class="num">${A}$${x.price}</span>`:''}</div><small>${x.why}</small>${pc(x,1)}${held(x.ticker)}</div>`;
 const XK={golden:['✦ נקודת זהב','up'],death:['▼ חצייה שלילית','dn'],nearGolden:['↗ קרובה לנקודת זהב','am'],nearDeath:['↘ קרובה לחצייה שלילית','am']};
 const tag=(t,c)=>`<i class="xt ${c||''}">${t}</i>`;
 const xnote='<small class="xn">הממוצעים מאחרים: החצייה מתרחשת אחרי שחלק מהמהלך כבר קרה. יומי הוא המסנן העיקרי, שבועי אמין לטווח ארוך אבל מאוחר יותר. חצייה עם נפח גבוה אמינה יותר, ובשוק מדשדש יש הרבה איתותי שווא.</small>';
-const closedV=(v.closed&&v.closed.length)?`<div class="xc cl"><h4>⛔ חציות שנסגרו (התהפכו בחזרה)</h4>${v.closed.map(c=>`<div class="xcl"><b>${c.ticker}</b> <span>${c.tf}</span> ${c.note}</div>`).join('')}</div>`:'';
-const crossV=((v.crossEvents&&v.crossEvents.length)?`<div class="xc"><h4>נקודת זהב וחצייה שלילית (EMA 50 מול 200)</h4><div class="xg">${v.crossEvents.map(e=>{const k=XK[e.kind],fr=e.kind==='golden'||e.kind==='death';return`<div class="xi" style="--c:var(--${k[1]})"><b>${e.ticker}</b><em>${k[0]}</em><small>${e.tf} · ${e.age!=null?'לפני '+e.age+' '+e.unit:'פער '+A+e.spread+'%'}</small>${fr?`<div class="xts">${e.volOk===true?tag('נפח גבוה ✔','y'):e.volOk===false?tag('נפח נמוך','n'):''}${e.choppy?tag('שוק מדשדש: אות חלש','n'):''}${e.whip?tag('איתות שווא אפשרי','n'):''}</div>`:''}</div>`}).join('')}</div>${xnote}</div>`:`<div class="xc"><h4>חציית EMA 50 / EMA 200</h4><p class="mut" style="margin:0;font-size:13px">אין כרגע חצייה טרייה או קרובה בנכסים הנסרקים.</p>${xnote}</div>`)+closedV;
-const jr=v.journal||[],js=v.jstat,jrnV=`<div class="xc"><h4>יומן המלצות · האם ההסכמה עבדה?</h4>${jr.length?`<div class="tw"><table class="cd"><tr><th>מניה</th><th>נכנסה</th><th>ימים</th><th>מחיר כניסה</th><th>עכשיו</th><th>תשואה</th><th>מול S&amp;P</th><th>סטטוס</th></tr>${jr.map(j=>`<tr><td>${j.ticker}</td><td class="n">${j.first}</td><td class="n">${j.days}</td><td class="n">${j.entry}</td><td class="n">${j.now??'–'}</td><td class="n ${j.ret>0?'up':j.ret<0?'dn':''}">${j.ret!=null?(j.ret>0?'+':'')+j.ret+'%':'–'}</td><td class="n ${j.alpha>0?'up':j.alpha<0?'dn':''}">${j.alpha!=null?(j.alpha>0?'+':'')+j.alpha+'%':'–'}</td><td>${j.still?'ברשימה':'ירדה ('+j.left+')'}</td></tr>`).join('')}</table></div>${js?`<small class="xn">מדגם ${js.n} מניות: ${js.win} ברווח, ${js.beat} ניצחו את S&amp;P, תשואה ממוצעת ${js.avg>0?'+':''}${js.avg}%. מדגם קטן, לא הוכחה.</small>`:'<small class="xn">המעקב התחיל עכשיו. התוצאות יופיעו אחרי כמה ימים.</small>'}`:'<p class="mut" style="margin:0;font-size:13px">היומן מתחיל להיבנות מההרצה הבאה: כל מניה שמופיעה ב"המקורות מסכימים" נרשמת עם מחיר הכניסה, וכך נראה אם ההמלצות עבדו.</p>'}</div>`;
+const closedV=(v.closed&&v.closed.length)?`<div class="xc cl"><h4>חציות שנסגרו (התהפכו בחזרה)</h4>${v.closed.map(c=>`<div class="xcl"><b>${c.ticker}</b> <span>${c.tf}</span> ${c.note}</div>`).join('')}</div>`:'';
+const crossV=((v.crossEvents&&v.crossEvents.length)?`<div class="xc"><h4>נקודת זהב וחצייה שלילית (EMA 50 מול 200)</h4><div class="xg">${v.crossEvents.map(e=>{const k=XK[e.kind],fr=e.kind==='golden'||e.kind==='death';return`<div class="xi" style="--c:var(--${k[1]})"><b>${e.ticker}</b><em>${k[0]}</em><small>${e.tf} · ${e.age!=null?(e.age===0?'היום':'לפני '+e.age+' '+e.unit):'פער '+A+e.spread+'%'}</small>${fr?`<div class="xts">${e.volOk===true?tag('נפח גבוה ✔','y'):e.volOk===false?tag('נפח נמוך','n'):''}${e.choppy?tag('שוק מדשדש: אות חלש','n'):''}${e.whip?tag('איתות שווא אפשרי','n'):''}</div>`:''}</div>`}).join('')}</div>${xnote}</div>`:`<div class="xc"><h4>חציית EMA 50 / EMA 200</h4><p class="mut" style="margin:0;font-size:13px">אין כרגע חצייה טרייה או קרובה בנכסים הנסרקים.</p>${xnote}</div>`)+closedV;
+const jr=v.journal||[],js=v.jstat,jrnV=`<div class="xc"><h4>יומן המלצות · האם ההסכמה עבדה?</h4>${jr.length?`<div class="tw"><table class="cd"><tr><th>מניה</th><th>נכנסה</th><th>ימים ברשימה</th><th>מחיר כניסה</th><th>עכשיו</th><th>תשואה</th><th>מול S&amp;P</th><th>סטטוס</th></tr>${jr.map(j=>`<tr><td>${j.ticker}</td><td class="n">${j.first}</td><td class="n">${j.days}</td><td class="n">${j.entry}</td><td class="n">${j.now??'–'}</td><td class="n ${j.ret>0?'up':j.ret<0?'dn':''}">${j.ret!=null?(j.ret>0?'+':'')+j.ret+'%':'–'}</td><td class="n ${j.alpha>0?'up':j.alpha<0?'dn':''}">${j.alpha!=null?(j.alpha>0?'+':'')+j.alpha+'%':'–'}</td><td>${j.still?'ברשימה':'ירדה ('+j.left+')'}</td></tr>`).join('')}</table></div>${js?`<small class="xn">מדגם מחושב: ${js.n} מניות עם תשואה מדודה: ${js.win} ברווח, ${js.beat} ניצחו את S&amp;P, תשואה ממוצעת ${js.avg>0?'+':''}${js.avg}%. מדגם קטן, לא הוכחה.</small>`:'<small class="xn">המעקב התחיל עכשיו. התוצאות יופיעו אחרי כמה ימים.</small>'}`:'<p class="mut" style="margin:0;font-size:13px">היומן מתחיל להיבנות מההרצה הבאה: כל מניה שמופיעה ב"המקורות מסכימים" נרשמת עם מחיר הכניסה, וכך נראה אם ההמלצות עבדו.</p>'}</div>`;
 const buyHead='המקורות מסכימים';
 return `<details class="bf card" id="brief" ${isOpen('brief')?'open':''} style="--c:${col}"><summary class="bf-h"><b>FALILO BRIEF</b><small>המסקנה של היום</small><div class="bf-st" style="--c:${col}"><span>${b.stance.label}</span><em>${b.stance.en}</em></div><i class="chev"></i></summary>
 <div class="vd"><div class="vd-top" style="--c:${col}"><b>המסקנה להיום</b><p>${v.bottom||''}</p></div>
-${crossV}<div class="vd-g"><div class="vd-c up2"><h4>✔ ${buyHead}</h4>${v.buy.length?v.buy.map(buyCard).join(''):'<p class="mut vd-e">'+(v.buyMode==='off'?'המגמה הכללית שלילית, לכן אין המלצה כרגע.':'אין כרגע מניה שהמקורות מסכימים עליה.')+'</p>'}${v.wait.length?`<h4 style="margin-top:14px">⏳ ממתינים (אין הסכמה מלאה או שהמחיר רץ)</h4>${v.wait.slice(0,3).map(wCard).join('')}`:''}</div>
+${crossV}<div class="vd-g"><div class="vd-c up2"><h4>✔ ${buyHead}</h4>${v.buy.length?v.buy.map(buyCard).join(''):'<p class="mut vd-e">'+(v.buyMode==='off'?'המגמה הכללית שלילית, לכן אין המלצה כרגע.':'אין כרגע מניה שהמקורות מסכימים עליה.')+'</p>'}${v.wait.length?`<h4 style="margin-top:14px">ממתינים (אין הסכמה מלאה או שהמחיר רץ)</h4>${v.wait.slice(0,3).map(wCard).join('')}`:''}</div>
 <div class="vd-c dn2"><h4>⚠ ממה להיזהר</h4>${v.beware.length?v.beware.slice(0,4).map(wCard).join(''):'<p class="mut vd-e">אין מניות בולטות להיזהר מהן.</p>'}${v.mktWarn.length?`<h4 style="margin-top:14px">סיכוני שוק</h4><div class="dl">${v.mktWarn.map(t=>`<span>${t}</span>`).join('')}</div>`:''}</div></div>
 ${jrnV}<details class="how"><summary>איך הגענו לזה: העדשות, הרמות והתרחישים</summary><div class="bf-b"><div><h4>מכ״ם הסכמה</h4>${radar(L)}<div class="bf-ag"><b style="color:${col}">${A}${b.agree}%</b> ${b.agreeLabel}</div><div class="bf-ls">${L.map(l=>`<div><span>${l.name}</span><b class="${l.score>.15?'up':l.score<-.15?'dn':'am'}">${l.note}</b></div>`).join('')}</div></div>
-<div><h4>סולם רמות · S&amp;P 500</h4><div class="lad">${lad}</div><div class="scn" style="margin-top:14px">${b.scenarios.slice(0,2).map(s=>`<div style="--c:var(--${s.tone})"><b>אם ${s.if}</b><span>${s.then}</span></div>`).join('')}</div></div>
+<div><h4>סולם רמות · SPY (עוקב S&amp;P 500)</h4><div class="lad">${lad}</div><div class="scn" style="margin-top:14px">${b.scenarios.slice(0,2).map(s=>`<div style="--c:var(--${s.tone})"><b>אם ${s.if}</b><span>${s.then}</span></div>`).join('')}</div></div>
 <div><h4>תרחישים נוספים</h4><div class="scn" style="margin-top:0">${b.scenarios.slice(2).map(s=>`<div style="--c:var(--${s.tone})"><b>אם ${s.if}</b><span>${s.then}</span></div>`).join('')||'<span class="mut">אין תרחישים נוספים כרגע</span>'}</div>${dt.length?`<h4 style="margin-top:16px">מה השתנה</h4><div class="dl">${dt.map(t=>`<span>${t}</span>`).join('')}</div>`:''}${b.events.length?`<h4 style="margin-top:16px">דוחות עד מחר</h4><div class="dl">${b.events.map(e=>`<span>${e.ticker} · ${e.date}</span>`).join('')}</div>`:''}</div></div></details><small class="mut vd-n">מניה מופיעה ברשימה רק אם הכללים שלך ומודל Falilo חיוביים, וגם מקור נוסף מאשר (אנליסטים או חדשות ויוטיוב). לסווינג ולטווח ארוך. כלי מחקר, לא ייעוץ השקעות.</small></div></details>`}
-const FS=(()=>{try{return JSON.parse(localStorage.getItem('fo')||'{}')}catch(e){return{}}})(),DEFOPEN={markets:1,earn:1,radar:1,brief:1},isOpen=id=>id in FS?!!FS[id]:!!DEFOPEN[id],saveFS=()=>{try{localStorage.setItem('fo',JSON.stringify(FS))}catch(e){}};
+const FS=(()=>{try{return JSON.parse(localStorage.getItem('fo')||'{}')}catch(e){return{}}})(),DEFOPEN={brief:1},isOpen=id=>id in FS?!!FS[id]:!!DEFOPEN[id],saveFS=()=>{try{localStorage.setItem('fo',JSON.stringify(FS))}catch(e){}};
 document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('summary');if(s&&s.parentElement&&s.parentElement.id){const dt=s.parentElement;setTimeout(()=>{FS[dt.id]=dt.open;saveFS()},0)}const b=e.target.closest&&e.target.closest('[data-fo]');if(b){const o=b.dataset.fo==='1';document.querySelectorAll('#m details[id]').forEach(x=>{x.open=o;FS[x.id]=o});saveFS()}});
 const FOLD={crisis:1,markets:1,control:1,earn:1,radar:1,macro:1,regime:1,signals:1,picks:1,sectors:1,risks:1,src:1,tv:1,feeds:1,behind:1,health:1,crypto:1};
 function fold(h){const st=[];return h.replace(/<section id="(\w+)">(<h2[^>]*>.*?<\/h2>)?(<p class="sub[^"]*">.*?<\/p>)?|<\/section>/g,(m,id,h2,sub)=>{if(m==='</section>')return st.pop()?'</details>':'</section>';const f=FOLD[id];st.push(f);if(!f)return m;return`<details class="fold" id="${id}"${isOpen(id)?' open':''}><summary>${(h2||'').replace(/ class="[^"]*"/,'')}<span class="sub">${(sub||'').replace(/<\/?p[^>]*>/g,'')}</span></summary>`})}
@@ -777,7 +1045,7 @@ const card=e=>`<div class="ev" style="--c:${tc[e.tone]}"><div class="ev-h"><b>${
 const neg=E.filter(e=>e.tone==='neg'),oth=E.filter(e=>e.tone!=='neg');
 const body=E.length?`<div class="evg"><div><h4 class="up2" style="color:var(--dn)">⚠ אזהרות · חברות שכדאי להיזהר מהן</h4>${neg.map(card).join('')||'<p class="mut vd-e">אין אזהרות חדשות.</p>'}</div><div><h4 style="color:var(--up)">✔ חיובי ומעורב · החלטות, השקעות ושינויים</h4>${oth.map(card).join('')||'<p class="mut vd-e">אין אירועים חיוביים חדשים.</p>'}</div></div>`:'<p class="mut" style="margin:0;font-size:13.5px">לא זוהו אירועי הנהלה או החלטות חברה חדשים ב-4 הימים האחרונים. הרדאר נבדק בכל הרצה.</p>';
 return H('radar','RADAR · חשיבת הנהלות והחלטות חברה','שינויי הנהלה, חקירות, תחזיות, השקעות ורכישות. מקורות: דיווחי 8-K רשמיים ל-SEC וכותרות חדשות')+`<div class="card">${body}${hs.length?`<small class="xn">${hs.map(x=>(x.ok?'✔ ':'✘ ')+x.name.replace('RADAR · ','')+': '+x.detail).join(' · ')}</small>`:''}<small class="xn">הסיווג נעשה לפי כללים על כותרות ודיווחים, לא קריאה של הכתבה המלאה. חברות קשורות (לקוחות, מתחרות, ספקים) מוצגות לבדיקה בלבד, לא כתחזית. אירוע שזוהה כבר השפיע על המחיר, ולכן מוצג כמה המניה זזה. לא ייעוץ השקעות.</small></div></section>`}
-const heroW=d=>{const mo=(d.analysis&&d.analysis.mood)||{};return `<details class="fold hfold" id="hero" ${isOpen('hero')?'open':''}><summary><h2>לאן השוק הולך</h2><span class="sub">${mo.label?mo.label+' · '+mo.score:''}</span></summary>${hero(d)}${d.headlines?.market?.length?`<div class="grid" style="margin-top:16px">${hlV(d.headlines.market,'📰 חדשות שוק אמריקאי עכשיו',HNOTE)}</div>`:''}</details>`};
+const heroW=d=>{const mo=(d.analysis&&d.analysis.mood)||{};return `<details class="fold hfold" id="hero" ${isOpen('hero')?'open':''}><summary><h2>לאן השוק הולך</h2><span class="sub">${mo.label?mo.label+' · '+mo.score:''}</span></summary>${hero(d)}${d.headlines?.market?.length?`<div class="grid" style="margin-top:16px">${hlV(d.headlines.market,'חדשות שוק אמריקאי עכשיו',HNOTE)}</div>`:''}</details>`};
 const fbar='<div class="fbar"><button data-fo="0">⌃ מזער הכל</button><button data-fo="1">⌄ פתח הכל</button></div>';
 
 // ---- VIX בולט ----
@@ -787,7 +1055,7 @@ function vixTop(d){const v=d.signals?.['^VIX'];if(!v||v.price==null)return'';con
   const ban=lv>=2?`<div class="vx-b">⚠ <b>VIX ${p.toFixed(1)} · ${lab}.</b> ${hist} כלי מחקר בלבד, לא המלצה.</div>`:'';
   if(lv>=3)document.title='⚠ VIX '+p.toFixed(0)+' · '+document.title.replace(/^⚠ VIX \d+ · /,'');
   return `<div class="vx lv${lv}" style="--c:${c}"><div class="vx-h"><div class="vx-n"><small>VIX · מדד הפחד</small>${p.toFixed(2)}</div><div class="vx-m"><b>${lab}</b><span>${ch}</span><span>ממוצע רב שנתי כ-19-20 · מתעדכן עם כל ריענון נתונים (${esc(age(Math.max(0,Math.round((Date.now()-new Date(d.updated))/36e5))))})</span></div><div class="vx-s">${v.spark?areaSvg(v.spark,{mini:1,color:c}):''}</div></div><div class="vx-r"><i style="left:${pos}%"></i></div>${ban}</div>`}
-const quickV=()=>`<div class="qa"><a href="savings.html"><span class="ic">🏦</span><div><b>חיסכון ארוך טווח</b><span>פנסיה, קופת גמל להשקעה והשתלמות</span></div><i>‹</i></a><a href="loans.html"><span class="ic">🏠</span><div><b>משכנתאות והלוואות</b><span>החזר חודשי, ריבית וסך התשלום</span></div><i>‹</i></a></div>`;
+const quickV=()=>`<div class="qa"><a href="savings.html"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 21h18M5 21v-8M9.5 21v-8M14.5 21v-8M19 21v-8M12 3l9 5H3z"/></svg></span><div><b>חסכונות</b><span>פנסיה, קופת גמל, השתלמות וקרנות כספיות</span></div><i>‹</i></a><a href="loans.html"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></span><div><b>משכנתאות והלוואות</b><span>החזר חודשי, ריבית וסך התשלום</span></div><i>‹</i></a></div>`;
 // ---- מד משבר ----
 function crisisGauge(sc,c){const R=84,cx=100,cy=100,a=Math.PI*(1-sc/100),x=cx+R*Math.cos(a),y=cy-R*Math.sin(a),arc=(f,t,col)=>{const a1=Math.PI*(1-f),a2=Math.PI*(1-t);return `<path d="M${cx+R*Math.cos(a1)},${cy-R*Math.sin(a1)} A${R},${R} 0 0 1 ${cx+R*Math.cos(a2)},${cy-R*Math.sin(a2)}" stroke="${col}" stroke-width="14" fill="none" opacity=".92"/>`};
   return `<svg viewBox="0 0 200 118">${arc(0,.2,'#35d08a')}${arc(.2,.4,'#e3b341')}${arc(.4,.6,'#ff9a3c')}${arc(.6,1,'#ff5a4d')}<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--tx)" stroke-width="3" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="6" fill="var(--tx)"/><text class="sc" x="${cx}" y="${cy-26}" text-anchor="middle">${sc}</text></svg>`}
@@ -804,25 +1072,31 @@ function crisisTop(d){const c=d.crisis;if(!c||c.score==null)return'';let prev=nu
   try{localStorage.setItem('falilo_cz_seen',JSON.stringify({lv,score:c.score,t:Date.now()}))}catch{}
   const top=(c.items||[]).filter(x=>x.st===2).map(x=>x.name).slice(0,3).join(', '),chg=worse?` <b>התראה: הרמה עלתה מאז הביקור הקודם שלך.</b>`:better?` הרמה ירדה מאז הביקור הקודם שלך.`:'';
   if(lv>=2&&!/^🚨/.test(document.title))document.title='🚨 מד משבר '+c.score+' · '+document.title.replace(/^(⚠ VIX \d+ · )?/,'');
-  if(lv>=2)return `<a class="cz hi" href="#crisis" style="--c:${c.color}"><span>🚨</span><span class="n">${c.score}</span><span><b>מד סיכון למשבר: ${esc(c.label)}.</b> ${esc(c.say)}${top?' מדדים במצב אזהרה: '+esc(top)+'.':''}${chg} כלי מחקר בלבד, לא המלצה.</span><span class="go">לפירוט ‹</span></a>`;
-  return `<a class="cz" href="#crisis" style="--c:${c.color}"><span>🛡</span><span>מד סיכון למשבר:</span><span class="n">${c.score}</span><b>${esc(c.label)}</b>${chg}<span class="go">פירוט ‹</span></a>`}
+  if(lv>=2)return `<a class="cz hi" href="#crisis" style="--c:${c.color}"><span aria-hidden="true">!</span><span class="n">${c.score}</span><span><b>מד סיכון למשבר: ${esc(c.label)}.</b> ${esc(c.say)}${top?' מדדים במצב אזהרה: '+esc(top)+'.':''}${chg} כלי מחקר בלבד, לא המלצה.</span><span class="go">לפירוט ‹</span></a>`;
+  return `<a class="cz" href="#crisis" style="--c:${c.color}"><span aria-hidden="true">◆</span><span>מד סיכון למשבר:</span><span class="n">${c.score}</span><b>${esc(c.label)}</b>${chg}<span class="go">פירוט ‹</span></a>`}
+// ---- המלצת היום: מניות שעברו דירוג 90-100 במודל הטכני (אותו שדה combined כמו בבוט הטלגרם) ----
+function hotPickTop(d){const S=d.signals||{};
+  const picks=Object.entries(S).filter(([t,v])=>t!=='^VIX'&&!/^\^/.test(t)&&!/-USD$/.test(t)&&v&&v.combined!=null&&v.combined>=90).sort((a,b)=>b[1].combined-a[1].combined).slice(0,5);
+  if(!picks.length)return'';
+  const list=picks.map(([t,v])=>`<b>${esc(t)}</b> ${v.combined}`).join(' · ');
+  return `<a class="cz hi" href="#signals" style="--c:#38d27f"><span aria-hidden="true">◎</span><span class="n">${picks.length}</span><span><b>המלצת היום:</b> מניות שקיבלו דירוג גבוה (90-100) לפי המודל הטכני של האתר: ${list}. כלי מחקר בלבד, לפי כללים קבועים, לא המלצת השקעה אישית.</span><span class="go">פירוט ‹</span></a>`}
 // ---- שורת תנאי מסחר: מרכזת את כל האותות לשורה אחת ----
 function tradeV(d){const S=d.signals||{},vx=S['^VIX'],c=d.crisis,rk=(d.market?.rules||[]).filter(r=>r.state===true&&!/^VIX/.test(r.label)),R=[];let lv=0;
   const add=(l,t,short)=>{R.push({l,t,short:short||t});lv=Math.max(lv,l)};
   if(vx&&vx.price!=null){const p=+vx.price;if(p>=30)add(2,'VIX '+p.toFixed(1)+': רמת פחד גבוהה, תנודתיות חריגה בשוק','VIX '+p.toFixed(0));else if(p>=25)add(1,'VIX '+p.toFixed(1)+': תנודתיות מוגברת','VIX '+p.toFixed(0));if(vx.chg!=null&&vx.chg>=15)add(1,'VIX קפץ '+vx.chg.toFixed(0)+'% היום','VIX +'+vx.chg.toFixed(0)+'%')}
   if(c&&c.score!=null){if(c.score>=60)add(2,'מד סיכון למשבר '+c.score+' ('+c.label+')','מד משבר '+c.score);else if(c.score>=40)add(1,'מד סיכון למשבר '+c.score+' ('+c.label+')','מד משבר '+c.score)}
-  [['SPY','S&P 500'],['QQQ','נאסד"ק 100']].forEach(([k,n])=>{const v=S[k];if(v&&v.chg!=null){if(v.chg<=-3)add(2,n+' ירד '+Math.abs(v.chg).toFixed(1)+'% ביום אחד',n+' '+v.chg.toFixed(1)+'%');else if(v.chg<=-1.5)add(1,n+' ירד '+Math.abs(v.chg).toFixed(1)+'% היום',n+' '+v.chg.toFixed(1)+'%')}});
+  [['SPY','SPY (S&P 500)'],['QQQ','QQQ (נאסד"ק 100)']].forEach(([k,n])=>{const v=S[k];if(v&&v.chg!=null){if(v.chg<=-3)add(2,n+' ירד '+Math.abs(v.chg).toFixed(1)+'% ביום אחד',n+' '+v.chg.toFixed(1)+'%');else if(v.chg<=-1.5)add(1,n+' ירד '+Math.abs(v.chg).toFixed(1)+'% היום',n+' '+v.chg.toFixed(1)+'%')}});
   rk.forEach(r=>add(1,'כלל סיכון פעיל: '+r.label,r.label));if(rk.length>=2)lv=2;
-  const ico=['✓','⚠','🚫'][lv],head=['תנאים רגילים למסחר','זהירות במסחר','תנאים קשים: עדיף לא לסחור'][lv],A='‎';
+  const ico=['✓','!','✕'][lv],head=['תנאים רגילים למסחר','זהירות במסחר','תנאים קשים: עדיף לא לסחור'][lv],A='‎';
   let prev=null;try{prev=JSON.parse(localStorage.getItem('falilo_tc_seen')||'null')}catch{}
   try{localStorage.setItem('falilo_tc_seen',JSON.stringify({lv,vix:vx?.price??null,t:Date.now()}))}catch{}
   const since=prev&&prev.lv!=null&&prev.lv!==lv?'<div class="sn">מאז הביקור האחרון שלך: '+(lv>prev.lv?'<b>הרמה עלתה</b>':'הרמה ירדה')+' ('+['רגיל','זהירות','קשה'][prev.lv]+' ← '+['רגיל','זהירות','קשה'][lv]+')'+(prev.vix!=null&&vx?.price!=null?' · VIX '+(+prev.vix).toFixed(1)+' ← '+(+vx.price).toFixed(1):'')+'</div>':'';
   if(lv>=2&&!/^🚫/.test(document.title))document.title='🚫 '+document.title.replace(/^(🚫|🚨|⚠ VIX \d+) ?·? ?/,'');
-  const sp=S.SPY,mets='<div class="mt">'+(lv===0&&vx&&vx.price!=null?'<span>VIX <b>'+(+vx.price).toFixed(1)+'</b></span>':'')+(lv===0&&c&&c.score!=null?'<span>מד משבר <b>'+c.score+'</b></span>':'')+(sp&&sp.chg!=null?'<span>S&amp;P <b style="color:'+(sp.chg>=0?'var(--up)':'var(--dn)')+'">'+A+(sp.chg>0?'+':'')+sp.chg.toFixed(2)+'%</b></span>':'')+'</div>';
+  const sp=S.SPY,mets='<div class="mt">'+(lv===0&&vx&&vx.price!=null?'<span>VIX <b>'+(+vx.price).toFixed(1)+'</b></span>':'')+(lv===0&&c&&c.score!=null?'<span>מד משבר <b>'+c.score+'</b></span>':'')+(sp&&sp.chg!=null?'<span>SPY <b style="color:'+(sp.chg>=0?'var(--up)':'var(--dn)')+'">'+A+(sp.chg>0?'+':'')+sp.chg.toFixed(2)+'%</b></span>':'')+'</div>';
   const chips=R.length?R.map(x=>'<span class="r">'+esc(x.short)+'</span>').join(''):'<span>אין חריגות באותות שנבדקו</span>';
   const body=(R.length?'<ul>'+R.map(x=>'<li>'+esc(x.t)+'</li>').join('')+'</ul>':'<div class="sn">VIX, מד המשבר, תנועת המדדים וכללי הסיכון בטווח הרגיל.</div>')+since+'<div class="sn" style="color:var(--mut);font-size:12px">מצב השוק לפי כללים קבועים, לא הוראה ולא תחזית. מתעדכן עם כל ריענון נתונים.</div>';
   return '<details class="tc lv'+lv+'" id="tc"'+(lv>=2?' open':'')+'><summary><span class="tv"><i>'+ico+'</i>'+head+'</span><span class="ch">'+chips+'</span>'+mets+'<span class="tg">פירוט ⌄</span></summary><div class="tb">'+body+vixTop(d)+crisisTop(d)+'</div></details>'}
-const toolsV=()=>'<div class="qn"><a href="portfolio.html">💼 התיק שלי</a><a href="gemel.html">גמל ופנסיה</a><a href="savings.html">🏦 חיסכון ארוך טווח</a><a href="loans.html">🏠 משכנתאות והלוואות</a><a href="bot.html">🤖 בוט טלגרם</a></div>';
+const toolsV=()=>'<div class="qn"><a href="portfolio.html">התיק שלי</a><a href="gemel.html">גמל ופנסיה</a><a href="savings.html">חסכונות</a><a href="loans.html">משכנתאות והלוואות</a><a href="bot.html">בוט טלגרם</a></div>';
 const ncField=(id,label,val,w)=>`<label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut)">${label}<input type="number" id="${id}" value="${val}" step="0.01" oninput="ncCalc()" style="width:${w}px;padding:7px 9px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:600 14px Inter,sans-serif"></label>`;
 const profitCalcV=()=>`<div class="card rv" style="margin:14px 0">
 <b>מחשבון רווח נקי מהיר</b>
@@ -846,7 +1120,15 @@ function secMap(h){const re=/<section id="(\w+)">|<\/section>/g,o={};let m,dep=0
 const grp=t=>'<div class="grp">'+t+'</div>';
 function view(d){const M={...secMap(pulseV(d)),...secMap(radarV(d)),...secMap(crisisV(d)),...secMap(macroV(d)),...secMap(regime(d)),...secMap(controlV(d)),...secMap(signalsV(d)),...(d.analysis?secMap(analysisV(d,d.analysis)):{}),...secMap(tvV()),...secMap(newsV(d)),...secMap(behindV(d)),...secMap(healthV(d))},
   P=ids=>ids.map(i=>M[i]||'').join('');
-  const h=tradeV(d)+toolsV()+profitCalcV()+fbar+grp('מצב השוק עכשיו')+P(['markets'])+briefV(d)+grp('היום: דוחות ואירועים')+P(['earn','radar'])+heroW(d)+grp('סיכון ומאקרו')+P(['crisis','risks','macro','regime'])+grp('מחקר וכלים')+P(['signals','picks','sectors','control','crypto','src'])+grp('מערכת')+P(['tv','feeds','behind','health']);return fold(h)}
+  const h=dashboardV(d)+hotPickTop(d)+tradeV(d)+fbar
+    +grp('מצב השוק עכשיו')+P(['markets'])
+    +grp('סיכון ומשברים')+P(['crisis','regime'])
+    +briefV(d)
+    +grp('דוחות קרובים ואירועים')+P(['earn','radar'])
+    +grp('כלים ומחשבונים')+profitCalcV()
+    +grp('מחקר מעמיק')+P(['risks','macro','signals','picks','sectors','control','crypto','src'])
+    +grp('מערכת')+P(['tv','feeds','behind','health']);
+  return fold(h)}
 
 function anim(){const io=new IntersectionObserver(e=>e.forEach(x=>{if(!x.isIntersecting)return;const el=x.target;el.classList.add('on');io.unobserve(el);
     el.querySelectorAll('.v').forEach(c=>c.style.strokeDashoffset=326.7*(1-c.dataset.s/100));
@@ -870,7 +1152,7 @@ function sessionAt(n){const t=trading(n.ds),nx=trading(addD(n.ds,1))&&n.ds>=LAUN
  const dd=Math.floor(L/86400),r=L%86400,p2=x=>String(x).padStart(2,'0');
  return{s,l,tg,txt:(dd?dd+' ימים ':'')+`${p2(Math.floor(r/3600))}:${p2(Math.floor(r%3600/60))}:${p2(r%60)}`}}
 const session=()=>sessionAt(nyNow());
-function tick(){try{$('#tbd').textContent='NEW YORK · '+new Date().toLocaleDateString('en-US',{timeZone:'America/New_York',weekday:'long',year:'numeric',month:'long',day:'numeric'}).toUpperCase()}catch{}const n=nyNow(),s=session();$('#ny').textContent=`${n.hour}:${n.minute}:${n.second}`;$('#nyd').textContent='ניו יורק · '+n.ds+' · ישראל '+new Date().toLocaleTimeString('he-IL',{timeZone:'Asia/Jerusalem',hour:'2-digit',minute:'2-digit'});const e=$('#sess');e.dataset.s=s.s;$('#sl').textContent=s.l;$('#sc').textContent=s.tg+' בעוד '+s.txt}
+function tick(){try{$('#tbd').textContent='NEW YORK · '+new Date().toLocaleDateString('en-US',{timeZone:'America/New_York',weekday:'long',year:'numeric',month:'long',day:'numeric'}).toUpperCase()}catch{}const n=nyNow(),s=session();$('#ny').textContent=`${n.hour}:${n.minute}:${n.second}`;$('#nyd').textContent='ניו יורק · '+n.ds+' · ישראל '+new Date().toLocaleTimeString('he-IL',{timeZone:'Asia/Jerusalem',hour:'2-digit',minute:'2-digit'});const e=$('#sess');e.dataset.s=s.s;$('#sl').textContent=s.l;$('#sc').textContent=s.tg+' בעוד '+s.txt;const il=$('#il');if(il)il.textContent=new Date().toLocaleTimeString('he-IL',{timeZone:'Asia/Jerusalem',hour:'2-digit',minute:'2-digit'})}
 
 let D=null,INV=null;const star=t=>{try{return JSON.parse(localStorage.getItem('falilo_pf')||'[]').includes(t)?' <span class="pfs" title="בתיק שלך (נראה רק במכשיר הזה)">★ בתיק שלך</span>':''}catch{return''}};
 function fresh(){if(!D)return;const lr=D.lastRun||{},bad=(D.health||[]).filter(h=>!h.ok&&/מחירים|עדכניות|YouTube|מאקרו|CoinGecko · מחירים|SEC|CNBC|MarketWatch/.test(h.name));let w='';
@@ -886,14 +1168,45 @@ function tape(d){const SG=d.signals||{},ks=['SPY','QQQ','^VIX','BTC-USD','ETH-US
 function bind(d){const tabs=(sel,fn)=>$(sel)?.querySelectorAll('button').forEach(b=>b.onclick=()=>{$(sel).querySelectorAll('button').forEach(x=>x.classList.remove('a'));b.classList.add('a');fn(b)});
   tabs('#ft',b=>feed(d,b.dataset.t));tabs('#sf',b=>{$('#sg').innerHTML=sgrid(d,b.dataset.f)});feed(d,'news')}
 (()=>{const t=document.querySelector('.tape');if(!t||matchMedia('(prefers-reduced-motion:reduce)').matches)return;let hold=false;['touchstart','mouseenter'].forEach(e=>t.addEventListener(e,()=>hold=true));['touchend','mouseleave'].forEach(e=>t.addEventListener(e,()=>setTimeout(()=>hold=false,1500)));let x=0;(function f(){if(!hold){x+=.6;const half=t.scrollWidth/2;if(half>0){if(x>=half)x=0;t.scrollLeft=x}}requestAnimationFrame(f)})()})();
-(function(){try{if(localStorage.getItem('nb_night')||new Date()>new Date('2027-02-01'))return;const e=document.getElementById('nb');e.innerHTML='<div class="nb">🌙 מ-6.12.2026 נאסד"ק במסחר 23 שעות, 5 ימים בשבוע: מסחר לילה 21:00-4:00 שעון ניו יורק, והפסקה טכנית 20:00-21:00. אין מסחר לילה בערב לפני יום חג סגור (למשל 24.12, חוזרים ב-27.12 ב-21:00). הניתוח שלנו מבוסס על נרות סגירה יומיים ולכן לא משתנה, אבל מחירי הלילה דלילים ופחות אמינים לקבלת החלטות.<button title="הסתר" onclick="localStorage.setItem(\'nb_night\',1);this.parentNode.remove()">✕</button></div>'}catch(e){}})();
+(function(){try{if(localStorage.getItem('nb_night')||new Date()>new Date('2027-02-01'))return;const e=document.getElementById('nb');e.innerHTML='<div class="nb">מ-6.12.2026 נאסד"ק במסחר 23 שעות, 5 ימים בשבוע: מסחר לילה 21:00-4:00 שעון ניו יורק, והפסקה טכנית 20:00-21:00. אין מסחר לילה בערב לפני יום חג סגור (למשל 24.12, חוזרים ב-27.12 ב-21:00). הניתוח שלנו מבוסס על נרות סגירה יומיים ולכן לא משתנה, אבל מחירי הלילה דלילים ופחות אמינים לקבלת החלטות.<button title="הסתר" onclick="localStorage.setItem(\'nb_night\',1);this.parentNode.remove()">✕</button></div>'}catch(e){}})();
 setInterval(tick,1000);tick();setInterval(fresh,30000);
 let last='';
+// סידור מחדש של קבוצות הדשבורד: המשתמשת יכולה להזיז קבוצה שלמה למעלה/למטה (לא את באנר תנאי המסחר העליון, שנשאר קבוע)
+function applyBlockOrder(){
+ const root=$('#m');if(!root)return;
+ const kids=Array.from(root.children),g0=kids.findIndex(c=>c.classList.contains('grp'));
+ if(g0<0)return;
+ const rest=kids.slice(g0),blocks=[];let cur=null;
+ rest.forEach(el=>{
+  if(el.classList.contains('grp')){const id=el.dataset.blk||el.textContent.trim();el.dataset.blk=id;cur={id,els:[el]};blocks.push(cur)}
+  else if(cur)cur.els.push(el)
+ });
+ let order;try{order=JSON.parse(localStorage.getItem('blkOrder')||'null')}catch(e){order=null}
+ let ordered=Array.isArray(order)?order.map(id=>blocks.find(b=>b.id===id)).filter(Boolean):blocks.slice();
+ blocks.forEach(b=>{if(!ordered.includes(b))ordered.push(b)});
+ ordered.forEach(b=>b.els.forEach(el=>root.appendChild(el)));
+ ordered.forEach((b,i)=>{
+  const g=b.els[0];let ctl=g.querySelector('.reorder');
+  if(!ctl){ctl=document.createElement('span');ctl.className='reorder';g.appendChild(ctl)}
+  const up=i>0,down=i<ordered.length-1;
+  ctl.innerHTML=(up?'<button type="button" data-dir="up" aria-label="הזז קבוצה זו למעלה" title="הזז למעלה">▲</button>':'')+(down?'<button type="button" data-dir="down" aria-label="הזז קבוצה זו למטה" title="הזז למטה">▼</button>':'');
+  ctl.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{
+   const dir=btn.dataset.dir,idx=ordered.indexOf(b),swap=dir==='up'?idx-1:idx+1;
+   if(swap<0||swap>=ordered.length)return;
+   const o2=ordered.slice();[o2[idx],o2[swap]]=[o2[swap],o2[idx]];
+   try{localStorage.setItem('blkOrder',JSON.stringify(o2.map(x=>x.id)))}catch(e){}
+   applyBlockOrder()
+  })
+ })
+}
+function dzStatus(d){const e=$('#dzStatus');if(!e)return;const mo=d.analysis?.mood;if(!mo||mo.score==null){e.textContent='טוען מצב שוק…';e.dataset.tone='am';return}const sc=+mo.score,tone=sc>=60?'up':sc<=40?'dn':'am';e.dataset.tone=tone;e.textContent=(mo.label||'מצב השוק')+' · '+sc}
 async function load(force){try{const d=await(await fetch('data.json?'+Date.now(),{cache:'no-store'})).json();D=d;if(d.calendar&&d.calendar.holidays&&d.calendar.holidays.length>8){setCal(d.calendar);CALNOTE=d.calendar.note||''}fresh();if(!INV)try{const r=await fetch('investors.json?'+Date.now(),{cache:'no-store'});if(r.ok)INV=await r.json()}catch{}
+  if(!GAUGES)try{const r=await fetch('market-gauges.json?'+Date.now(),{cache:'no-store'});if(r.ok)GAUGES=await r.json()}catch{}
   if(!d.updated){$('#m').innerHTML='<div class="card"><h2>עוד אין נתונים</h2><p class="mut">הרץ את update-data ב-GitHub Actions. אחרי ההרצה הראשונה הדף יתמלא לבד.</p></div>';return}
-  tape(d);const sig=d.updated+(d.lastRun?.at||'');if(sig===last&&!force)return;last=sig;
-  $('#m').innerHTML=view(d);anim();bind(d);tvInit();ncCalc()
+  tape(d);dzStatus(d);const sig=d.updated+(d.lastRun?.at||'');if(sig===last&&!force)return;last=sig;
+  $('#m').innerHTML=view(d);anim();bind(d);tvInit();ncCalc();applyBlockOrder()
  }catch(e){console.error(e);$('#upd').textContent='אין נתונים עדיין'}}
+let GAUGES=null;
 
 // שכבה חיה: מחירי BTC ו-ETH מתעדכנים בדפדפן כל 15 שניות (Binance, גיבוי Coinbase), בלי תלות בהרצה האוטומטית
 const LIVE={};async function liveCrypto(){try{const r=await fetch('https://api.binance.com/api/v3/ticker/24hr?symbols=%5B%22BTCUSDT%22,%22ETHUSDT%22%5D',{cache:'no-store'});if(!r.ok)throw 0;for(const x of await r.json())LIVE[x.symbol.slice(0,3)+'-USD']={p:+x.lastPrice,ch:+x.priceChangePercent,t:Date.now()}}catch{try{for(const s of['BTC','ETH']){const j=await(await fetch(`https://api.coinbase.com/v2/prices/${s}-USD/spot`,{cache:'no-store'})).json();LIVE[s+'-USD']={p:+j.data.amount,ch:null,t:Date.now()}}}catch{return}}
@@ -903,5 +1216,26 @@ document.getElementById('tg').onclick=()=>{const d=document.documentElement,n=d.
 document.getElementById('rb').onclick=async e=>{const b=e.currentTarget;b.classList.add('spin');await Promise.all([load(true),liveCrypto()]);setTimeout(()=>b.classList.remove('spin'),700)};
 load();setInterval(load,30000);document.addEventListener('visibilitychange',()=>!document.hidden&&load());
 </script>
+<nav class="mnav" aria-label="ניווט ראשי">
+<a href="index.html" class="cur" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 6-7 3 3"/></svg><span>שוק</span></a>
+<a href="portfolio.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>התיק שלי</span></a>
+<a href="gemel.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 7h7a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h8"/></svg><span>גמל ופנסיה</span></a>
+<a href="investors.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M6 20V10M12 20V4M18 20v7"/></svg><span>משקיעים</span></a>
+<a href="bot.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M12 9V5m-4 8v2m8-2v2"/><circle cx="9" cy="4.5" r="1" fill="currentColor" stroke="none"/></svg><span>בוט</span></a>
+<button type="button" class="mmore" aria-haspopup="true" aria-expanded="false" aria-label="עוד עמודים"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg><span>עוד</span></button>
+</nav>
+<div class="mdrawer-backdrop"></div>
+<script>
+(function(){
+ var body=document.body,more=document.querySelector('nav.mnav .mmore'),backdrop=document.querySelector('.mdrawer-backdrop'),closeBtn=document.querySelector('.mac-sidebar .ms-close');
+ function openDrawer(){body.classList.add('mdrawer-open');more.setAttribute('aria-expanded','true')}
+ function closeDrawer(){body.classList.remove('mdrawer-open');more.setAttribute('aria-expanded','false')}
+ more.onclick=function(){body.classList.contains('mdrawer-open')?closeDrawer():openDrawer()};
+ backdrop.onclick=closeDrawer;closeBtn.onclick=closeDrawer;
+ document.querySelectorAll('.mac-sidebar nav.ms-nav a').forEach(function(a){a.addEventListener('click',closeDrawer)});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDrawer()});
+})();
+</script>
+<script src="assets/fan-nav.js"></script><script>initFanNav('index.html')</script><script src="assets/top-nav.js"></script><script>initTopNav('index.html','דף הבית')</script>
 </body>
 </html>

@@ -1,0 +1,30 @@
+name: money-market
+# סוכן מחקר שבועי: טופ-3 קרנות כספיות אמיתיות (Tavily+Gemini), ראו money-market-agent.mjs.
+# אין מקור רשמי/חינמי לנתוני קרנות נאמנות בישראל (רשות ני"ע לא מפרסמת ב-data.gov.il), לכן זהו הצינור היחיד.
+# שעה: יום שני 09:00 UTC (לפני savings-tracks/market-gauges, כדי לא להתנגש על אותם סודות/quota בו-זמנית).
+# דורש סודות: TAVILY_API_KEY, GEMINI_API_KEY (כבר מוגדרים ב-GitHub Actions secrets).
+on:
+  schedule:
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: money-market
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: node money-market-agent.mjs
+        env:
+          TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - run: |
+          git config user.name bot && git config user.email bot@users.noreply.github.com
+          git add money-market-top3.json money-market-top3-history.json
+          git diff --cached --quiet || (git commit -m "update money-market top3" && git pull --rebase -q && git push)

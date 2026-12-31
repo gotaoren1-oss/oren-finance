@@ -1,5 +1,5 @@
 <!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://s3.tradingview.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.tailwindcss.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https:; connect-src 'self' https://api.binance.com https://api.coinbase.com https://www.googleapis.com https://accounts.google.com https://*.workers.dev; frame-src https://accounts.google.com https://s3.tradingview.com https://www.tradingview.com; object-src 'none'; base-uri 'self'"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="favicon-32.png" type="image/png"><title>FALILO · אודות</title><link rel="stylesheet" href="fin.css">
-<script>try{document.documentElement.dataset.theme=localStorage.getItem('ft')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch{document.documentElement.dataset.theme='light'}</script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ft')||'dark'}catch{document.documentElement.dataset.theme='dark'}</script>
 <style>
 .hero-vid{position:relative;border-radius:20px;overflow:hidden;margin-bottom:18px;background:#000;aspect-ratio:16/9}
 .hero-vid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.78}
@@ -28,7 +28,7 @@
 </style>
 </head><body><div class="w">
 <a class="home" href="index.html">‹ חזרה לדף הראשי</a>
-<div class="top"><img class="logo" src="assets/logo-mark.png" alt="FALILO FINANCE"><div><h1>אודות</h1><div class="sub">מבט אל תוך רצפת המסחר, וכמה מהמשפטים שעיצבו את עולם ההשקעות</div></div><button class="tgl" id="tg" title="מצב יום או לילה">◐</button></div>
+<div class="top"><img class="logo" src="assets/logo-mark.png" alt="FALILO FINANCE"><div><h1>אודות</h1><div class="sub">מבט אל תוך רצפת המסחר, וכמה מהמשפטים שעיצבו את עולם ההשקעות</div></div><button class="tgl" id="tg" aria-label="מעבר בין מצב כהה לבהיר" title="מצב יום או לילה">◐</button></div>
 
 <div class="hero-vid" id="hv">
   <video id="hvv" muted autoplay loop playsinline webkit-playsinline preload="auto"></video>
@@ -71,7 +71,7 @@
 </div>
 <div class="copyr">© 2026 falilo FINANCE — כל הזכויות שמורות</div>
 <script src="assets/mac-chrome.js"></script>
-<script>initMacChrome('about.html')</script>
+<script>initMacChrome('about.html')</script><script src="assets/fan-nav.js"></script><script>initFanNav('about.html')</script><script src="assets/top-nav.js"></script><script>initTopNav('about.html','אודות')</script>
 <script>
 const $=id=>document.getElementById(id);
 $('tg').onclick=()=>{const d=document.documentElement,n=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('ft',n)}catch{}};

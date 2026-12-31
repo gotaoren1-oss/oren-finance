@@ -1,0 +1,29 @@
+name: market-gauges
+# סוכן מחקר שבועי: S5FI (רוחב שוק), DXY (מדד הדולר), תשואת אג"ח 10 שנים - אין להם מקור חינמי חי, ראו market-gauges-agent.mjs.
+# שעה: יום שני 09:10 UTC (10 דקות אחרי money-market, כדי לא להתנגש על אותם סודות/quota בו-זמנית).
+# דורש סודות: TAVILY_API_KEY, GEMINI_API_KEY (זהים לאלו של money-market.yml, כבר מוגדרים).
+on:
+  schedule:
+    - cron: '10 9 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: market-gauges
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: node market-gauges-agent.mjs
+        env:
+          TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - run: |
+          git config user.name bot && git config user.email bot@users.noreply.github.com
+          git add market-gauges.json market-gauges-history.json
+          git diff --cached --quiet || (git commit -m "update market gauges (s5fi/dxy/us10y)" && git pull --rebase -q && git push)

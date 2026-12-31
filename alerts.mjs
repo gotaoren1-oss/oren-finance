@@ -8,7 +8,7 @@ const HARD = (t, S, monthly, fundamentals, leaders) => {
   const s = S[t];
   if (s?.status === 'red') reasons.push('מודל טכני (א׳): אדום');
   if (s?.verdict === 'חלש') reasons.push('מודל ב׳ (Oren Finance): חלש');
-  if (s?.cross?.state === 'death' && s.cross.daysAgo != null && s.cross.daysAgo <= 15) reasons.push(`חציית מוות טרייה (EMA 50/200, לפני ${s.cross.daysAgo} ימים)`);
+  if (s?.cross?.state === 'death' && s.cross.daysAgo != null && s.cross.daysAgo <= 15) reasons.push(`חציית מוות טרייה (EMA 50/200, ${s.cross.daysAgo===0?'היום':'לפני '+s.cross.daysAgo+' ימים'})`);
   const alt = fundamentals?.items?.[t]?.altman;
   if (alt?.zone === 'מצוקה') reasons.push(`Altman Z-Score באזור מצוקה (${alt.z})`);
   const ld = leaders?.items?.[t];

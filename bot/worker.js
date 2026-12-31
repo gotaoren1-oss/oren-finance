@@ -9,11 +9,12 @@ const NOTE = 'מידע לפי כללים קבועים. לא ייעוץ השקע�
 const MORNING = '06:00', WEEKLY = '20:00' /* ראשון */;
 const PRE_ET = '08:30', OPEN_ET = '09:35', CLOSE_ET = '16:10', CLOSE_EARLY_ET = '13:10';
 const BIG_STOCK = 5, BIG_CRYPTO = 8, SECTOR_SHOCK = 3;   // סף שינוי יומי באחוזים להתראה
+const RADAR_MIN = 90;   // סף דירוג (combined) להתראת "ראדר" על מניה בודדת
 const CRYPTO_ALIAS = new Set(['BTC', 'ETH', 'SOL', 'XRP', 'ADA', 'DOGE', 'LTC', 'DOT', 'AVAX', 'LINK', 'BNB', 'MATIC', 'TRX']);
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const n1 = (x, d = 1) => x == null || isNaN(x) ? '?' : (+x).toFixed(d);
-const sg = x => x == null || isNaN(x) ? '' : (x > 0 ? '+' : '') + (+x).toFixed(2) + '%';
+const sg = x => x == null || isNaN(x) ? '' : (x > 0 ? '+' : '') + (+x).toFixed(1) + '%';
 const usd = x => x == null ? '?' : (+x >= 1000 ? '$' + Math.round(+x).toLocaleString('en-US') : '$' + (+x).toFixed(2));
 const toMin = hm => { const [h, m] = hm.split(':').map(Number); return h * 60 + m };
 const isCry = t => /-USD$/.test(t);
@@ -39,8 +40,8 @@ export function conditions(d) {
   const add = (l, t) => { R.push(t); lv = Math.max(lv, l) };
   if (vx && vx.price != null) { const p = +vx.price; if (p >= 30) add(2, `VIX ${n1(p)}: רמת פחד גבוהה, תנודתיות חריגה`); else if (p >= 25) add(1, `VIX ${n1(p)}: תנודתיות מוגברת`); if (vx.chg != null && vx.chg >= 15) add(1, `VIX קפץ ${n1(vx.chg, 0)}% היום`) }
   if (c && c.score != null) { if (c.score >= 60) add(2, `מד סיכון למשבר ${c.score} (${c.label})`); else if (c.score >= 40) add(1, `מד סיכון למשבר ${c.score} (${c.label})`) }
-  for (const [k, n] of [['SPY', 'S&P 500'], ['QQQ', 'נאסד"ק 100']]) { const v = S[k]; if (v && v.chg != null) { if (v.chg <= -3) add(2, `${n} ירד ${n1(Math.abs(v.chg))}% ביום אחד`); else if (v.chg <= -1.5) add(1, `${n} ירד ${n1(Math.abs(v.chg))}% היום`) } }
-  const rk = (d.market?.rules || []).filter(r => r.state === true && !/^VIX/.test(r.label)); rk.forEach(r => add(1, 'כלל סיכון פעיל: ' + r.label)); if (rk.length >= 2) lv = 2;
+  for (const [k, n] of [['SPY', 'SPY (S&P 500)'], ['QQQ', 'QQQ (נאסד"ק 100)']]) { const v = S[k]; if (v && v.chg != null) { if (v.chg <= -3) add(2, `${n} ירד ${n1(Math.abs(v.chg))}% ביום אחד`); else if (v.chg <= -1.5) add(1, `${n} ירד ${n1(Math.abs(v.chg))}% היום`) } }
+  const rk = (d.market?.rules || []).filter(r => r.state === true && !/^VIX/.test(r.label)); rk.forEach(r => { if (!/3 ימים אדומים/.test(r.label)) add(1, 'כלל סיכון פעיל: ' + r.label); else lv = Math.max(lv, 1) }); if (rk.length >= 2) lv = 2;
   if (vx && vx.price != null && +vx.price >= 22 && +vx.price < 25) add(1, `VIX ${n1(vx.price)}: מעל 22 מעיד על חרדה בשוק`);
   const hot = (c?.items || []).filter(i => i.st >= 1); if (hot.length >= 2) lv = Math.max(lv, 1);
   for (const [k, n] of [['SPY', 'S&P 500'], ['QQQ', 'נאסד"ק 100']]) if (S[k]?.checks?.above150 === false && !R.some(x => x.includes(n) && /150/.test(x)) && !rk.some(r => /150/.test(r.label) && r.label.includes(n.split(' ')[0]))) add(1, `${n} מתחת ל-EMA 150: מגמה שלילית לפי האסטרטגיה`);
@@ -60,7 +61,7 @@ export function fMarket(d) {
   const S = d.signals || {}, c = conditions(d), st = d.analysis?.brief?.stance, mo = d.analysis?.mood, L = [`<b>${c.head}</b>`];
   c.reasons.forEach(r => L.push('• ' + esc(r)));
   if (st) L.push(`<b>מצב השוק:</b> ${esc(st.label)}${mo ? ` · מצב רוח בחדשות: ${esc(mo.label)} (${mo.score})` : ''}`);
-  const row = [['SPY', 'S&P 500'], ['QQQ', 'נאסד"ק 100'], ['BTC-USD', 'BTC (24ש׳)']].map(([k, n]) => S[k] ? `${n} ${sg(S[k].chg)}` : '').filter(Boolean).join(' · '); if (row) L.push(row);
+  const row = [['SPY', 'SPY (S&P 500)'], ['QQQ', 'QQQ (נאסד"ק 100)'], ['BTC-USD', 'BTC (24ש׳)']].map(([k, n]) => S[k] ? `${n} ${sg(S[k].chg)}` : '').filter(Boolean).join(' · '); if (row) L.push(row);
   L.push(asOfLine(d));
   return L.join('\n');
 }
@@ -74,9 +75,69 @@ export function sectorRows(d) { return (d.analysis?.sectors || []).map(s => ({ n
 export function fSectors(d, withThemes = true) {
   const R = sectorRows(d), L = ['<b>🏭 סקטורים</b>'];
   if (!R.length) return '';
-  const f = r => `${esc(r.name)} ${sg(r.chg)}`; L.push('מובילים: ' + R.slice(0, 3).map(f).join(' · ')); L.push('נחלשים: ' + R.slice(-3).reverse().map(f).join(' · '));
+  const f = r => `${esc(r.name)} ${sg(r.chg)}`, allNeg = R.every(r => r.chg < 0), allPos = R.every(r => r.chg > 0);
+  if (allNeg) { const best = R[0]; L.push(`כל הסקטורים ירדו; הירידה הקטנה ביותר הייתה ב${esc(best.name)} (${sg(best.chg)}).`) }
+  else if (allPos) { const worst = R[R.length - 1]; L.push(`כל הסקטורים עלו; העלייה הקטנה ביותר הייתה ב${esc(worst.name)} (${sg(worst.chg)}).`) }
+  else { L.push('מובילים: ' + R.slice(0, 3).map(f).join(' · ')); L.push('נחלשים: ' + R.slice(-3).reverse().map(f).join(' · ')) }
   if (withThemes) { const th = (d.analysis?.themes || []).slice(0, 4); if (th.length) L.push('נושאים בחדשות: ' + th.map(t => `${esc(t.topic)}${t.sentiment ? ' (' + esc(t.sentiment) + ')' : ''}`).join(' · ')) }
   return L.join('\n');
+}
+// ---------- בלוקים קומפקטיים להודעות המתוזמנות (תקציר בוקר / התראת שינוי / סגירה) ----------
+const STRONG = p => p > 0 ? 'עלה' : 'ירד';
+export function ema150Dist(s) { if (!s || s.price == null || s.e150 == null) return null; const dist = (s.price / s.e150 - 1) * 100; return { above: dist >= 0, dist: Math.abs(dist) } }
+export function fEma150Line(d) {
+  const S = d.signals || {}, L = [];
+  for (const [k, n] of [['SPY', 'S&P 500'], ['QQQ', 'נאסד"ק 100']]) { const e = ema150Dist(S[k]); if (!e) continue; const cur = e.above ? 'a' : 'b', prev = (d._prevEma150 || {})[k]; let chg = ''; if (prev && prev !== cur) chg = e.above ? ' · חזר מעל ' : ' · ירד מתחת ל'; L.push(`${n} ${e.above ? 'מעל' : 'מתחת ל'}-EMA 150 (${n1(e.dist)}%${e.above ? ' מעל' : ' מתחת'})${chg}`) }
+  return L.join(' · ');
+}
+export function fRedDays(d) {
+  const S = d.signals || {}; if (!(S.SPY?.reds || S.QQQ?.reds)) return '';
+  return '3 ימים אדומים ברצף ב-S&P 500: לפי האסטרטגיה זה סימן היסטורי אפשרי ליום ירוק, לא הבטחה.';
+}
+export function fCrisisLine(d) {
+  const c = d.crisis; if (!c || c.score == null) return 'מד סיכון למשבר: אין נתון כרגע.';
+  const word = c.score >= 60 ? (c.label || 'חריג') : c.score >= 40 ? (c.label || 'מוגבר') : c.score >= 20 ? (c.label || 'עירני') : (c.label || 'רגוע');
+  const hot = (c.items || []).filter(x => x.st >= 1).sort((a, b) => b.st - a.st);
+  return `סיכון משבר: ${c.score}/100 · ${esc(word)}` + (hot.length ? ` — חורג: ${hot.map(x => esc(x.name)).join(', ')}.` : '.');
+}
+// חדשות שוק ההון + קריפטו יחד, בעברית בלבד (נושא+משמעות, בלי כותרת אנגלית ובלי קישור), עד n, ללא כפילות נושא
+export function fMarketNewsHe(d, n = 3) {
+  const all = [...(d.headlines?.market || []), ...(d.headlines?.crypto || [])].filter(h => h.topic && h.meaning);
+  const seen = new Set(), out = [];
+  for (const h of all) { const k = h.key || h.topic; if (seen.has(k)) continue; seen.add(k); out.push(h); if (out.length >= n) break }
+  if (!out.length) return '';
+  const L = ['<b>📰 חדשות</b>'];
+  out.forEach(h => L.push(`• ${h.tone === 'neg' ? '⚠' : h.tone === 'pos' ? '✔' : '•'} ${esc(h.topic)}: ${esc(h.meaning)}`));
+  return L.join('\n');
+}
+// הצלבות אסטרטגיות: מניות שבהן הכללים הטכניים, מודל Falilo ועוד מקור לפחות מסכימים
+export function fCrossings(d, n = 3) {
+  const buy = (d.analysis?.brief?.verdict?.buy || []).slice(0, n); if (!buy.length) return '';
+  const L = ['<b>🎯 הצלבת אסטרטגיות</b>'];
+  buy.forEach(r => L.push(`• <b>${esc(r.ticker)}</b> ${usd(r.price)} · ${esc(r.why || 'מספר מקורות מסכימים')}`));
+  return L.join('\n');
+}
+// עד n מניות למעקב (לא בהכרח בתיק): סטטוס אחד וסיבה אחת לכל אחת
+export function fWatch(d, n = 3) {
+  const o = topOpps(d, n); if (!o.length) return '';
+  const L = ['<b>👀 למעקב</b>'];
+  o.forEach(r => L.push(`• <b>${esc(r.ticker)}</b> ${usd(r.price)} · ${r.grp === 'buy' ? 'מעקב' : 'המתנה'} · ${esc(short(r.grp === 'wait' && r.why ? r.why : (r.pro || [])[0] || '', 90))}`));
+  return L.join('\n');
+}
+// התיק: רק אם יש שינוי מהותי, קרבה ליעד/סטופ, דוח קרוב או אירוע חריג
+export async function fPortfolioMaterial(d, env, cfg, f) {
+  if (!(cfg.holdings || []).length) return '';
+  const rows = await holdingsRows(d, env, cfg, f), L = [];
+  for (const r of rows) {
+    if (!r.p) continue;
+    const near = r.stop && r.p.price <= r.stop * 1.03, nearTgt = r.tgt && r.p.price >= r.tgt * 0.97, big = r.p.chg != null && Math.abs(r.p.chg) >= 3;
+    const er = (d.analysis?.earnings || []).find(e => e.ticker === r.t), ev = (d.events || []).find(e => e.ticker === r.t && e.ageH != null && e.ageH <= 24 && confidentEvent(e));
+    if (!(near || nearTgt || big || er || ev)) continue;
+    const bits = [r.pl != null ? sg(r.pl) + ' מהקנייה' : '', near ? 'קרוב ל-stop' : '', nearTgt ? 'קרוב ליעד' : '', er ? 'דוח קרוב ' + er.date : '', ev ? esc(ev.kindHe) : ''].filter(Boolean);
+    L.push(`• <b>${esc(r.t)}</b> ${usd(r.p.price)} · ${bits.join(' · ')}`);
+  }
+  if (!L.length) return '';
+  return ['<b>💼 התיק</b>', ...L].join('\n');
 }
 export function fNews(d, n = 6, mineSet) {
   const H = (d.headlines?.market || []).filter(h => h.title), L = [`<b>📰 חדשות מרכזיות</b>`];
@@ -96,11 +157,11 @@ export function fOpps(d) {
   const o = topOpps(d, 5), c = conditions(d);
   if (!o.length) return 'אין כרגע מניות שעוברות את הכללים. זה מצב לגיטימי, לא חייבים להיות בשוק.';
   const L = ['<b>🎯 חמש מניות בולטות לפי הכללים</b>' + (c.lv ? `\n${c.head}: ייתכן שהזמן לא מתאים לכניסות חדשות.` : '')];
-  o.forEach((r, i) => L.push(`\n${i + 1}. <b>${esc(r.ticker)}</b> ${usd(r.price)} · ${r.grp === 'buy' ? 'מקורות מסכימים' : 'עדיף להמתין'}${r.target ? ` · יעד אנליסטים ${usd(r.target)} (${r.upside > 0 ? '+' : ''}${r.upside}%)` : ''}${r.support ? ` · תמיכה ${usd(r.support)}` : ''}${r.rsi != null ? ` · RSI ${n1(r.rsi, 0)}` : ''}\n   ${esc(r.grp === 'wait' && r.why ? r.why : (r.pro || [])[0] || '')}${(r.con || [])[0] ? '\n   ⚠ ' + esc(r.con[0]) : ''}`));
+  o.forEach((r, i) => L.push(`\n${i + 1}. <b>${esc(r.ticker)}</b> ${usd(r.price)} · ${r.grp === 'buy' ? 'מקורות מסכימים' : 'עדיף להמתין'}${r.target ? ` · יעד אנליסטים ${usd(r.target)} (${r.upside > 0 ? '+' : ''}${n1(r.upside)}%)` : ''}${r.support ? ` · תמיכה ${usd(r.support)}` : ''}${r.rsi != null ? ` · RSI ${n1(r.rsi, 0)}` : ''}\n   ${esc(r.grp === 'wait' && r.why ? r.why : (r.pro || [])[0] || '')}${(r.con || [])[0] ? '\n   ⚠ ' + esc(r.con[0]) : ''}`));
   L.push('\n' + NOTE); return L.join('\n');
 }
 export function fDanger(d, short_ = false) {
-  const v = d.analysis?.brief?.verdict || {}, L = [], ev = (d.events || []).filter(e => e.tone === 'neg').slice(0, 4);
+  const v = d.analysis?.brief?.verdict || {}, L = [], ev = (d.events || []).filter(e => e.tone === 'neg' && confidentEvent(e)).slice(0, 4);
   const cr = conditions(d).reasons.join(' '); (v.mktWarn || []).forEach(x => { const t = typeof x === 'string' ? x : x.title || x.text || ''; if ((/VIX/.test(t) && /VIX/.test(cr)) || (/EMA 150/.test(t) && /EMA 150/.test(cr))) return; L.push('⚠ ' + esc(t)) });
   (d.analysis?.risks || []).filter(r => r.level >= 2).slice(0, short_ ? 2 : 3).forEach(r => L.push(`⚠ <b>${esc(r.title)}</b>: ${esc(short(r.detail, 130))}`));
   if (ev.length) { L.push('\n<b>אזהרות חברה (דיווחים וכותרות):</b>'); ev.forEach(e => L.push(`• <b>${esc(e.ticker)}</b> ${esc(e.kindHe)} · ${esc(short(e.links?.[0]?.title, 90))}`)) }
@@ -135,7 +196,7 @@ export async function holdingsRows(d, env, cfg, f) { const out = []; for (const 
 export function holdFlags(d, t) {
   const v = d.analysis?.brief?.verdict || {}, F = [];
   if ((v.beware || []).some(r => r.ticker === t)) F.push('⚠ ברשימת "היזהר"'); if ((v.buy || []).some(r => r.ticker === t)) F.push('✔ מקורות מסכימים');
-  (d.events || []).filter(e => e.ticker === t && e.ageH != null && e.ageH <= 72).forEach(e => F.push(`${e.tone === 'neg' ? '⚠' : e.tone === 'pos' ? '✔' : '•'} ${esc(e.kindHe)}: ${esc(short(e.links?.[0]?.title, 90))}`));
+  (d.events || []).filter(e => e.ticker === t && e.ageH != null && e.ageH <= 72 && confidentEvent(e)).forEach(e => F.push(`${e.tone === 'neg' ? '⚠' : e.tone === 'pos' ? '✔' : '•'} ${esc(e.kindHe)}: ${esc(short(e.links?.[0]?.title, 90))}`));
   const er = (d.analysis?.earnings || []).find(e => e.ticker === t); if (er) F.push(`📅 דוח רבעוני ${er.date}`);
   return F;
 }
@@ -169,8 +230,8 @@ export async function fStock(d, env, t, f) {
   if (!p && !s) return `אין לי נתונים על ${esc(t)}. האתר עוקב אחרי רשימה מוגבלת של מניות. אפשר עדיין להוסיף אותה לתיק עם /hold ${esc(t)} מחיר.`;
   const L = [`<b>${esc(t)}</b> ${p ? usd(p.price) : ''}${p?.chg != null ? ' (' + sg(p.chg) + ')' : ''}`];
   if (s) { const ab = s.checks?.above150; L.push(`מצב טכני: ${ab === true ? 'מעל' : ab === false ? 'מתחת ל' : ''}־EMA 150${s.rsi != null ? ' · RSI ' + n1(s.rsi, 0) : ''}${s.cross?.state ? ' · ' + (s.cross.state === 'golden' ? 'חצייה זהב' : 'חצייה שלילית') + ' לפני ' + s.cross.daysAgo + ' ימים' : ''}`); if (s.stop) L.push(`Stop לפי ATR: ${usd(s.stop)}${s.stopPct ? ' (' + n1(s.stopPct) + '% מתחת)' : ''} · ציון ${s.combined ?? '?'} (${esc(s.status || s.verdict || '')})`) }
-  if (row) { if (row.target) L.push(`יעד אנליסטים ${usd(row.target)} (${row.upside > 0 ? '+' : ''}${row.upside}%)${row.support ? ' · תמיכה ' + usd(row.support) : ''}`); (row.pro || []).slice(0, 2).forEach(x => L.push('✔ ' + esc(short(x, 120)))); (row.con || []).slice(0, 2).forEach(x => L.push('⚠ ' + esc(short(x, 120)))) }
-  (d.events || []).filter(e => e.ticker === t).slice(0, 3).forEach(e => L.push(`${e.tone === 'neg' ? '⚠' : e.tone === 'pos' ? '✔' : '•'} <b>${esc(e.kindHe)}</b>: ${link(e.links?.[0]?.url, short(e.links?.[0]?.title, 90))}`));
+  if (row) { if (row.target) L.push(`יעד אנליסטים ${usd(row.target)} (${row.upside > 0 ? '+' : ''}${n1(row.upside)}%)${row.support ? ' · תמיכה ' + usd(row.support) : ''}`); (row.pro || []).slice(0, 2).forEach(x => L.push('✔ ' + esc(short(x, 120)))); (row.con || []).slice(0, 2).forEach(x => L.push('⚠ ' + esc(short(x, 120)))) }
+  (d.events || []).filter(e => e.ticker === t && confidentEvent(e)).slice(0, 3).forEach(e => L.push(`${e.tone === 'neg' ? '⚠' : e.tone === 'pos' ? '✔' : '•'} <b>${esc(e.kindHe)}</b>: ${link(e.links?.[0]?.url, short(e.links?.[0]?.title, 90))}`));
   const er = (d.analysis?.earnings || []).find(e => e.ticker === t); if (er) L.push(`📅 דוח רבעוני ${er.date}`);
   const re = new RegExp('(\\$' + t.replace(/[.\-]/g, '\\$&') + '\\b|\\b' + t.replace(/[.\-]/g, '\\$&') + '\\b)'), nw = (d.news || []).filter(n => re.test(n.title)).slice(0, 3); if (nw.length) { L.push('<b>חדשות:</b>'); nw.forEach(n => L.push(`• ${link(n.url, short(n.title))} <i>(${esc(n.src)})</i>`)) }
   L.push('\n' + NOTE); return L.join('\n');
@@ -178,17 +239,33 @@ export async function fStock(d, env, t, f) {
 
 // ---------- הודעות מתוזמנות ----------
 const warnBlock = (d, short_ = true, title = '⚠ לשים לב') => { const dg = fDanger(d, short_); return /^לא זוהו/.test(dg) ? '' : `<b>${title}</b>\n${dg}` };
+// שיוך כותרת למניה נחשב בטוח רק בדיווח רשמי או התאמה ממספר מקורות — למנוע שיוך שגוי (למשל כותרת על SNAP שמיוחסת ל-META)
+const confidentEvent = e => e && (e.official === true || /^[2-9]\d*\s/.test(e.conf || ''));
 export async function build(kind, d, env, cfg, f, now = new Date()) {
   const il = ilNow(now), et = etNow(now), mine = new Set((cfg.holdings || []).map(h => h.t)), has = mine.size > 0, c = conditions(d), L = [];
   const dayHe = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'][il.dow];
   if (kind === 'morning') {
-    const closed = !tradingDay(d, il.ds);
-    L.push(`<b>☀️ בוקר טוב · FALILO · יום ${dayHe}</b>${closed ? '\nשוק המניות האמריקאי סגור היום. הקריפטו פעיל.' : ''}`, fMarket(d)); { const w = warnBlock(d, false, '⚠ סכנות וחששות'); if (w) L.push('\n' + w) } L.push('\n' + fRisk(d));
-    const sc = fSectors(d); if (sc) L.push('\n' + sc); const nw = fNews(d, 6, mine); if (nw) L.push('\n' + nw); const cr = fCrypto(d); if (cr) L.push('\n' + cr);
-    L.push('\n' + fOpps(d));
-    if (has) { L.push('\n' + await fPortfolio(d, env, cfg, f)); }
-    const e7 = earnLine(d, cfg, il.ds, addDays(il.ds, 7), 'דוחות היום ובשבוע הקרוב'); if (e7) L.push('\n' + e7);
-    if (d.crisis?.score >= 40) L.push('\n' + fPension(d));
+    const closed = !tradingDay(d, il.ds), S = d.signals || {};
+    const statusWord = c.lv >= 2 ? '🚫 תנאים קשים' : c.lv === 1 ? '⚠️ זהירות' : '✅ רגיל';
+    const headReasons = c.reasons.filter(r => !/EMA 150/.test(r)); const rd = fRedDays(d); const e150 = fEma150Line(d);
+    const concl = [...headReasons]; if (rd) concl.push('3 ימים אדומים ברצף'); if (e150) concl.push(e150.replace(/\s·.*/, '').replace(/ \(.*?\)/, '')); // תקציר קצר לכותרת
+    L.push(`<b>☀️ FALILO בוקר · יום ${dayHe}${closed ? ' (שוק המניות סגור)' : ''}</b>`);
+    L.push(`${statusWord}${concl.length ? ': ' + concl.join('; ') + '.' : ': אין חריגות מיוחדות.'}`);
+    const row = [['SPY', 'S&P 500'], ['QQQ', 'נאסד"ק 100'], ['BTC-USD', 'BTC']].map(([k, n]) => S[k] ? `${n} ${sg(S[k].chg)}` : '').filter(Boolean).join(' · ');
+    if (row) L.push('\nשוק: ' + row + (S['^VIX'] ? ' · VIX ' + n1(S['^VIX'].price) : ''));
+    L.push(fCrisisLine(d));
+    // מה חשוב: עד 3 נקודות — הצלבת אסטרטגיות מובילה, EMA150 אם חצה, חדשה רלוונטית אחת
+    const imp = [];
+    const topCross = (d.analysis?.brief?.verdict?.buy || [])[0]; if (topCross) imp.push(`הצלבת אסטרטגיות: <b>${esc(topCross.ticker)}</b> ${usd(topCross.price)} · ${esc(short(topCross.why || '', 90))}`);
+    if (rd && imp.length < 3) imp.push(fRedDays(d));
+    if (e150 && imp.length < 3) imp.push(e150);
+    if (imp.length < 3) { const all = [...(d.headlines?.market || []), ...(d.headlines?.crypto || [])].filter(h => h.topic && h.meaning); const seenT = new Set(); for (const h of all) { if (imp.length >= 3) break; const k = h.key || h.topic; if (seenT.has(k)) continue; seenT.add(k); imp.push(`${esc(h.topic)}: ${esc(h.meaning)}`) } }
+    if (imp.length) L.push('\n<b>מה חשוב:</b>\n' + imp.slice(0, 3).map(x => '• ' + x).join('\n'));
+    const wt = fWatch(d, 3); if (wt) L.push('\n' + wt);
+    if (has) { const pm = await fPortfolioMaterial(d, env, cfg, f); if (pm) L.push('\n' + pm) }
+    const e3 = earnLine(d, cfg, il.ds, addDays(il.ds, 3), 'דוחות קרובים'); if (e3) L.push('\n' + e3);
+    L.push('\n' + asOfLine(d) + '\nפירוט מלא: ' + SITE);
+    L.push(NOTE);
   } else if (kind === 'pre') {
     L.push(`<b>🌅 טרום מסחר · פתיחה בעוד כשעה</b>`, fMarket(d)); { const w = warnBlock(d); if (w) L.push('\n' + w) } L.push(fRisk(d));
     const e0 = earnLine(d, cfg, et.ds, et.ds, 'דוחות היום'); if (e0) L.push('\n' + e0);
@@ -199,10 +276,14 @@ export async function build(kind, d, env, cfg, f, now = new Date()) {
     if (has) L.push('\n' + await fPortfolio(d, env, cfg, f, { title: '💼 התיק בפתיחה', brief: true, sort: true }));
     const sc = fSectors(d, false); if (sc) L.push('\n' + sc);
   } else if (kind === 'close') {
-    L.push(`<b>🌙 סגירת מסחר · סיכום היום</b>`, fMarket(d)); { const w = warnBlock(d); if (w) L.push('\n' + w) } L.push(fRisk(d));
-    if (has) L.push('\n' + await fPortfolio(d, env, cfg, f, { title: '💼 התיק בסגירה', sort: true }));
-    const sc = fSectors(d); if (sc) L.push('\n' + sc); const nx = nextTrading(d, et.ds), e1 = earnLine(d, cfg, et.ds, nx, 'דוחות הערב ומחר'); if (e1) L.push('\n' + e1);
-    const nw = fNews(d, 4, mine); if (nw) L.push('\n' + nw); const cr = fCrypto(d, false); if (cr) L.push('\n' + cr);
+    const S = d.signals || {};
+    L.push(`<b>🌙 סגירת מסחר</b>`);
+    const row = [['SPY', 'S&P 500'], ['QQQ', 'נאסד"ק 100'], ['BTC-USD', 'BTC']].map(([k, n]) => S[k] ? `${n} ${sg(S[k].chg)}` : '').filter(Boolean).join(' · ');
+    if (row) L.push(row + (S['^VIX'] ? ' · VIX ' + n1(S['^VIX'].price) : ''));
+    const rd = fRedDays(d); if (rd) L.push(rd); const e150 = fEma150Line(d); if (e150) L.push(e150);
+    if (has) { const pm = await fPortfolioMaterial(d, env, cfg, f); if (pm) L.push('\n' + pm) }
+    const nx = nextTrading(d, et.ds), e1 = earnLine(d, cfg, et.ds, nx, 'דוחות מחר'); if (e1) L.push('\n' + e1);
+    L.push('\n' + asOfLine(d) + '\n' + NOTE);
   } else if (kind === 'weekly') {
     L.push(`<b>📆 מבט לשבוע הקרוב</b>`, fMarket(d)); { const w = warnBlock(d); if (w) L.push('\n' + w) } L.push(fRisk(d)); const e = earnLine(d, cfg, il.ds, addDays(il.ds, 7), 'דוחות בשבוע הקרוב'); if (e) L.push('\n' + e);
     const sc = fSectors(d); if (sc) L.push('\n' + sc); const cr = fCrypto(d, false); if (cr) L.push('\n' + cr);
@@ -320,13 +401,20 @@ export async function tick(env, now = new Date(), f = fetch) {
       if (old.a === true && cur.a === false) { await N(`📉 <b>${esc(h.t)}</b> ירדה מתחת ל-EMA 150 (${usd(s.price)})`); log.push('ema- ' + h.t) } else if (old.a === false && cur.a === true) { await N(`📈 <b>${esc(h.t)}</b> חזרה מעל EMA 150 (${usd(s.price)})`); log.push('ema+ ' + h.t) }
       if (cur.c && cur.c !== old.c) { await N(`${cur.c === 'golden' ? '✨' : '⚠️'} <b>${esc(h.t)}</b>: ${cur.c === 'golden' ? 'חצייה זהב (EMA 50 מעל 200)' : 'חצייה שלילית (EMA 50 מתחת ל-200)'}`); log.push('cross ' + h.t) }
       if (s.rsi != null && (s.rsi >= 75 || s.rsi <= 25) && once('rsi|' + h.t, il.ds)) { await N(`ℹ️ <b>${esc(h.t)}</b> RSI ${n1(s.rsi, 0)}: ${s.rsi >= 75 ? 'קנייה מוגזמת, תנועה חדה כלפי מעלה' : 'מכירה מוגזמת, תנועה חדה כלפי מטה'}`); log.push('rsi ' + h.t) } }
+    // 8.4) הצלבת אסטרטגיות: התראה נפרדת רק כשמניה חדשה נכנסת לרשימת "המקורות מסכימים" (לא על כל רענון)
+    for (const r of (d.analysis?.brief?.verdict?.buy || [])) { if (once('crossing|' + r.ticker, il.ds)) { await N(`🎯 <b>הצלבת אסטרטגיות: ${esc(r.ticker)}</b> ${usd(r.price)}\n${esc(r.why || 'מספר מקורות מסכימים על המניה הזו.')}\n${NOTE}`, { crit: true, kb: MENU }); log.push('crossing ' + r.ticker) } }
+    // 8.5) ראדר: כל מניה (לא רק בתיק) שהגיעה לדירוג גבוה (90-100) לפי המודל הטכני של האתר
+    for (const [t, s] of Object.entries(d.signals || {})) {
+      if (t === '^VIX' || isCry(t) || /^[\^]/.test(t) || s?.combined == null) continue;
+      if (s.combined >= RADAR_MIN && once('radar|' + t, il.ds)) { await N(`🎯 <b>${esc(t)} קיבלה דירוג גבוה (${s.combined}/100)</b> · ${esc(s.verdict)} · ${usd(s.price)}${s.chg != null ? ` (${sg(s.chg)})` : ''}\n${NOTE}`, { crit: true, kb: MENU }); log.push('radar ' + t) }
+    }
     // 9) הלם סקטוריאלי וקריפטו בלחץ (למי שמחזיק קריפטו)
     for (const r of sectorRows(d)) if (Math.abs(r.chg) >= SECTOR_SHOCK && ext && once('sec|' + r.etf, il.ds)) { await N(`🏭 <b>סקטור ${esc(r.name)} ${sg(r.chg)} היום</b> (${esc(r.etf)})`); log.push('sector ' + r.etf) }
     const holdsCry = [...mine].some(isCry), btc = d.signals?.['BTC-USD'] || (d.crypto?.coins || []).find(x => x.sym === 'BTC'), btcChg = btc?.chg ?? btc?.ch24;
     if (holdsCry && btcChg != null && btcChg <= -BIG_CRYPTO && once('btc', il.ds)) { await N(`📉 <b>קריפטו בלחץ</b>: BTC ${sg(btcChg)} ביממה${d.crypto?.fng ? ` · פחד וחמדנות ${d.crypto.fng.value} (${esc(d.crypto.fng.label)})` : ''}`, { crit: true }); log.push('crypto stress') }
     // 10) אירועים על מניות בתיק: אזהרה, חיובי ומעורב
     const seen = new Set(st.seen || []), first = !st.seen; let sent = 0;
-    for (const e of d.events || []) { if (seen.has(e.id)) continue; seen.add(e.id); if (first || !mine.has(e.ticker) || e.ageH == null || e.ageH > 24 || sent >= 5) continue; sent++; await N(`${e.tone === 'neg' ? '⚠️' : e.tone === 'pos' ? '✅' : 'ℹ️'} <b>${esc(e.ticker)}</b> · ${esc(e.kindHe)} (${esc(e.conf || '')})\n${esc(e.links?.[0]?.title || '')}${e.links?.[0]?.url ? '\n' + e.links[0].url : ''}`, { crit: e.tone === 'neg' }); log.push('event ' + e.id) }
+    for (const e of d.events || []) { if (seen.has(e.id)) continue; seen.add(e.id); if (first || !mine.has(e.ticker) || e.ageH == null || e.ageH > 24 || sent >= 5 || !confidentEvent(e)) continue; sent++; await N(`${e.tone === 'neg' ? '⚠️' : e.tone === 'pos' ? '✅' : 'ℹ️'} <b>${esc(e.ticker)}</b> · ${esc(e.kindHe)} (${esc(e.conf || '')})\n${esc(e.links?.[0]?.title || '')}${e.links?.[0]?.url ? '\n' + e.links[0].url : ''}`, { crit: e.tone === 'neg' }); log.push('event ' + e.id) }
     st.seen = [...seen].slice(-300);
   }
   // 11) נתונים לא מעודכנים (פעם בשש שעות)
@@ -344,6 +432,17 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
     if (u.pathname === '/tg' && req.method === 'POST') { if (!same(req.headers.get('x-telegram-bot-api-secret-token'), await hook(env))) return new Response('no', { status: 401 }); const up = await req.json().catch(() => null); if (up) await onUpdate(env, up); return new Response('ok') }
     if (u.pathname === '/setup') { if (!same(u.searchParams.get('key'), env.SYNC_TOKEN)) return new Response('no', { status: 401 }); const a = await tg(env, 'setWebhook', { url: u.origin + '/tg', secret_token: await hook(env), allowed_updates: ['message', 'callback_query'] }); await tg(env, 'setMyCommands', { commands: [['menu', 'תפריט'], ['market', 'מצב שוק'], ['risk', 'VIX ומשבר'], ['sectors', 'סקטורים'], ['news', 'חדשות'], ['crypto', 'קריפטו'], ['opps', 'חמש בולטות'], ['danger', 'סכנות'], ['portfolio', 'התיק שלי'], ['earn', 'דוחות קרובים'], ['pension', 'פנסיה וגמל'], ['alerts', 'התראות'], ['week', 'מבט שבועי'], ['mute', 'השתקה'], ['help', 'עזרה']].map(([command, description]) => ({ command, description })) }); const me = await tg(env, 'getMe', {}); return new Response(JSON.stringify({ webhook: a, bot: me.result?.username }, null, 1), { headers: { 'content-type': 'application/json' } }) }
+    if (u.pathname === '/price' && req.method === 'GET') {
+      // מחיר בזמן אמת לכל טיקר (לא רק לרשימת המעקב של הדשבורד) — לשימוש "התיק שלי" (portfolio.html).
+      // קריאה ציבורית בלי טוקן: רק נתוני מחיר (קריאה), אותו סיכון כמו data.json הציבורי של האתר. מוגבל ל-CORS של מקור האתר בלבד.
+      const raw = (u.searchParams.get('t') || '').split(',').map(s => s.trim().toUpperCase()).filter(s => /^[A-Z][A-Z0-9.\-]{0,9}$/.test(s));
+      const syms = [...new Set(raw)].slice(0, 15);
+      if (!syms.length) return J({ error: 'missing t' }, req, 400);
+      let d = {}; try { d = await getData(env) } catch { }
+      const out = {};
+      await Promise.all(syms.map(async t => { const p = await priceOf(d, env, t); if (p) out[t] = p }));
+      return J(out, req);
+    }
     if (u.pathname === '/state' || u.pathname === '/sync') {
       const auth = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, ''); if (!same(auth, env.SYNC_TOKEN)) return J({ error: 'unauthorized' }, req, 401);
       let cfg = await loadCfg(env);

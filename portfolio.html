@@ -1,7 +1,7 @@
 <!doctype html><html lang="he" dir="rtl"><head><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="favicon-32.png" type="image/png"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://s3.tradingview.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.tailwindcss.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https:; connect-src 'self' https://api.binance.com https://api.coinbase.com https://www.googleapis.com https://accounts.google.com https://*.workers.dev; frame-src https://accounts.google.com https://s3.tradingview.com https://www.tradingview.com; object-src 'none'; base-uri 'self'"><title>FALILO · התיק שלי</title>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
 <script src="portfolio-config.js"></script><script src="portfolio-core.js"></script>
-<script>try{document.documentElement.dataset.theme=localStorage.getItem('ft')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch{document.documentElement.dataset.theme='light'}</script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ft')||'dark'}catch{document.documentElement.dataset.theme='dark'}</script>
 <style>
 :root{--bg:#f5f5f7;--panel:#fff;--panel2:#ececee;--g:#135029;--g2:#1d7a40;--gold:#b8860a;--ink:#1d1d1f;--mut:#6e6e73;--mut2:#707070;--up:#248a3d;--dn:#d70015;--line:#e3e3e6;--card:#fff}
 :root[data-theme=dark]{--bg:#000000;--panel:#111113;--panel2:#17181b;--g:#1d7a40;--g2:#32d74b;--gold:#ffd60a;--ink:#f5f5f7;--mut:#8e8e93;--mut2:#767676;--up:#32d74b;--dn:#ff453a;--line:#1c1c1e;--card:#111113}
@@ -93,10 +93,85 @@ h4{margin:22px 0 10px;font-size:17px;color:var(--up);font-weight:600}.h4s{font-s
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--panel2);border:none;border-radius:99px;padding:10px 20px;font-size:14px;z-index:200;animation:up .3s ease}
 .empty{padding:36px 10px;text-align:center;color:var(--mut);line-height:1.8}.foot{color:var(--mut2);font-size:12px;margin-top:18px;line-height:1.7}
 @media(max-width:720px){.kp{grid-template-columns:repeat(2,1fr)}.k.big{grid-column:span 2}.st,.fg,.ana{grid-template-columns:repeat(2,1fr)}.trr{grid-template-columns:64px 44px 1fr 1fr 92px}.trr .hd2{display:none}.led .trr{grid-template-columns:64px 80px 44px 1fr 1fr 92px}.led .trr .hd2{display:none}}
+</style><style id="falilo-polish">
+/* ===== falilo polish 2026-12-30: presentation only, no logic ===== */
+:root{--bg:#fbfbfd;--panel:#ffffff;--card:#ffffff;--panel2:#f1f1f4;--ink:#101014;--tx:#101014;--mut:#565b66;--mut2:#6b7078;--gold:#8a6100;--am:#8a6100;--line:#dedee3;--bd:#dedee3;--tapebg:#101014;--rule:#101014}
+:root[data-theme=dark]{--bg:#050607;--panel:#0d0f12;--card:#0d0f12;--panel2:#15181d;--ink:#f4f6f8;--tx:#f4f6f8;--mut:#a7adb8;--mut2:#8b929e;--gold:#ffd60a;--am:#ffd60a;--line:#23262d;--bd:#23262d;--tapebg:#0a0c0e;--rule:#f4f6f8;--sh:none}
+html{scroll-behavior:smooth}
+body{text-rendering:optimizeLegibility}
+img,svg,video{max-width:100%}
+.num,.n,td.n,.k b,.kp b,table,input,select,.pc .p,.vx-n,.lad b,.mt b{font-variant-numeric:tabular-nums lining-nums}
+.num,td.n,code,kbd{unicode-bidi:isolate}
+code{direction:ltr;font-family:Inter,ui-monospace,monospace;font-size:.92em}
+.ev-l a,.hl a{unicode-bidi:plaintext;overflow-wrap:anywhere}
+.card{border:1px solid var(--line,var(--bd))}
+:root[data-theme=dark] .card{box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}
+h1{letter-spacing:-.01em}
+h2{letter-spacing:-.005em}
+button,a.btn,.tab,summary{min-height:44px}
+summary{display:flex;align-items:center}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.mac-sidebar nav.ms-nav a{min-height:44px}
+.mac-sidebar .ms-user i{background:var(--gold);color:#101014}
+.qa .ic svg{width:34px;height:34px;display:block}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+table{max-width:100%}
+th,td{overflow-wrap:anywhere}
+.empty,.note[role=status]{border-radius:14px}
+/* mobile bottom nav (created by mac-chrome.js) */
+.mnav{display:none}
+@media(max-width:899px){
+ .mnav{display:flex;position:fixed;inset-inline:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:60;gap:2px;padding:6px;border-radius:18px;background:color-mix(in srgb,var(--panel,var(--card)) 88%,transparent);border:1px solid var(--line,var(--bd));backdrop-filter:blur(16px);box-shadow:0 14px 36px rgba(0,0,0,.28)}
+ .mnav a{flex:1;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:13px;color:var(--mut);text-decoration:none;font:600 11px Heebo,sans-serif;white-space:nowrap}
+ .mnav a svg{width:20px;height:20px}
+ .mnav a.cur{background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--ink,var(--tx))}
+ body{padding-bottom:92px}
+ .w{padding-inline:16px}
+ .mnav button.mmore{all:unset;flex:1;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:13px;color:var(--mut);font:600 11px Heebo,sans-serif;cursor:pointer;box-sizing:border-box}
+ .mnav button.mmore svg{width:20px;height:20px}
+ .mnav button.mmore[aria-expanded="true"]{background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--ink,var(--tx))}
+ .mdrawer-backdrop{display:none;position:fixed;inset:0;z-index:79;background:rgba(0,0,0,.5)}
+ body.mdrawer-open{overflow:hidden}
+ body.mdrawer-open .mdrawer-backdrop{display:block}
+ .mac-sidebar .ms-close{display:none}
+ body.mdrawer-open .mac-sidebar{display:flex!important;flex-direction:column;background:var(--bg);position:fixed;inset-block:0;inset-inline-end:0;z-index:80;width:82vw;max-width:320px;box-shadow:-10px 0 40px rgba(0,0,0,.35);overflow-y:auto;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
+ body.mdrawer-open .mac-sidebar .ms-close{display:flex;align-items:center;justify-content:center;width:36px;height:36px;min-height:36px;border-radius:50%;background:var(--panel2);color:var(--ink,var(--tx));margin-bottom:10px;cursor:pointer}
+
+ .mac-sidebar .ms-brand{display:flex;align-items:center;gap:9px;padding:0 6px 16px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+ .mac-sidebar .ms-brand img{width:26px;height:26px;object-fit:contain}
+ .mac-sidebar .ms-brand b{font:800 13.5px Inter,sans-serif;letter-spacing:.14em;color:#000}
+ :root[data-theme=dark] .mac-sidebar .ms-brand b{color:#fff}
+ .mac-sidebar .ms-brand small{display:block;font:600 7.5px Inter;letter-spacing:.3em;color:var(--mut)}
+ .mac-sidebar nav.ms-nav{display:flex;flex-direction:column;gap:2px}
+ .mac-sidebar nav.ms-nav a{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 10px;border-radius:8px;color:var(--ink,var(--tx));text-decoration:none;font:600 13.5px Heebo,sans-serif;white-space:nowrap}
+ .mac-sidebar nav.ms-nav .ms-group{font:700 10.5px Inter,sans-serif;letter-spacing:.08em;color:var(--mut);text-transform:uppercase;padding:14px 10px 4px;opacity:.75}
+ .mac-sidebar nav.ms-nav .ms-group:first-child{padding-top:2px}
+ .mac-sidebar nav.ms-nav a svg{width:17px;height:17px;flex:none;opacity:.75}
+ .mac-sidebar nav.ms-nav a span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .mac-sidebar nav.ms-nav a.cur{background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--ink,var(--tx))}
+ .mac-sidebar nav.ms-nav a.cur svg{opacity:1}
+ .mac-sidebar .ms-sp{flex:1}
+ .mac-sidebar .ms-user{display:flex;align-items:center;gap:9px;padding:10px 6px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mut)}
+ .mac-sidebar .ms-user i{width:24px;height:24px;border-radius:50%;background:var(--g2);color:#fff;display:grid;place-items:center;font:700 11px Inter;font-style:normal}
+}
+@media(max-width:430px){
+ .w{padding-top:18px}
+ .fg{grid-template-columns:1fr}
+ .kp{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+ .k b{font-size:19px}
+ table{font-size:12.5px}
+ th,td{padding:7px 4px}
+ .cmd{grid-template-columns:1fr;gap:2px 0}
+ .cmd code{margin-top:8px}
+}
+@media(min-width:1920px){.w{max-width:1120px}.mac-window{max-width:1440px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+html,body{overflow-x:clip}
+.tw table th:first-child,.tw table td:first-child{position:sticky;inset-inline-start:0;background:var(--panel,var(--card));z-index:1}
 </style></head><body><div class="w">
 <a class="home" href="./">← חזרה לדף הראשי</a>
 <div class="top"><img class="logo" src="assets/logo-mark.png" alt="FALILO FINANCE"><div><h1>התיק שלי</h1><div class="sub" id="who">פרטי: נשמר רק בחשבון שלך</div></div><div class="sp"></div>
-<button class="tgl" id="tg" title="מצב יום או לילה">◐</button>
+<button class="tgl" id="tg" aria-label="מעבר בין מצב כהה לבהיר" title="מצב יום או לילה">◐</button>
 <button class="btn" id="bLogin" style="display:none" onclick="login()">כניסה עם Google</button><span id="tb" style="display:none;gap:8px;flex-wrap:wrap"><button class="btn pri" onclick="openTrade()">+ עסקה חדשה</button><button class="btn" onclick="openMoney()">💰 כספים</button><button class="btn" onclick="openReport()">📄 דוח</button><button class="btn" onclick="exportDb()">גיבוי</button><button class="btn" onclick="location.href='gemel.html'">גמל, פנסיה וחיסכון נוסף</button></span></div>
 <div id="msg"></div><div id="gmsg"></div><div id="app"></div>
 <div class="foot">הנתונים אישיים ונשמרים רק בחשבון הגוגל שלך (או במכשיר, במצב מקומי). מחירים: האתר, ואם המניה לא נסרקת, שירות מחירים חיצוני מהדפדפן. החישוב הוא ממוצע משוקלל וכולל עמלה לכל עסקה, לפני מס. כלי מחקר ולא ייעוץ השקעות.</div>
@@ -106,7 +181,7 @@ h4{margin:22px 0 10px;font-size:17px;color:var(--up);font-weight:600}.h4s{font-s
 <div class="rp" id="rp"></div>
 <div class="copyr">© 2026 falilo FINANCE — כל הזכויות שמורות</div>
 <script src="assets/mac-chrome.js"></script>
-<script>initMacChrome('portfolio.html')</script>
+<script>initMacChrome('portfolio.html')</script><script src="assets/fan-nav.js"></script><script>initFanNav('portfolio.html')</script><script src="assets/top-nav.js"></script><script>initTopNav('portfolio.html','התיק שלי')</script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 const P=window.PFC,CFG=window.PF_CFG||{},$=id=>document.getElementById(id),EPS=P.EPS;
@@ -156,7 +231,11 @@ async function checkGemelGap(){try{const sd=await J('savings-data.json');const T
   if(a.y5==null&&a.fee==null)return false;const retGap=a.y5!=null?(b.y5||0)-a.y5:0,feeGap=a.fee!=null?a.fee-(b.feeBal||0):0;return retGap>=5||feeGap>=0.3});
  $('gmsg').innerHTML=crit?'<div class="note" style="background:color-mix(in srgb,var(--dn) 10%,transparent)">⚠ זיהינו פער פוטנציאלי מול מסלול מוביל באחד מחשבונות הגמל/פנסיה שלך. <a href="gemel.html">לבדיקה בדף גמל ופנסיה ←</a></div>':''}catch{}}
 // ---------- מחירים ----------
-async function prices(){const tk=[...new Set(DB.trades.map(t=>t.t))];PX={};await Promise.all(tk.map(async t=>{const s=SITE?.signals?.[t];if(s&&s.price!=null){PX[t]={price:s.price,chg:s.chg,src:'האתר'}}}))}
+async function prices(){const tk=[...new Set(DB.trades.map(t=>t.t))];PX={};await Promise.all(tk.map(async t=>{const s=SITE?.signals?.[t];if(s&&s.price!=null){PX[t]={price:s.price,chg:s.chg,src:'האתר'}}}));
+ // טיקרים שלא נמצאים ברשימת המעקב של הדשבורד (כגון ETF-ים) — נמשוך מחיר חי ייעודי דרך ה-Worker של הבוט, אם הוא מוגדר בדפדפן הזה (bot.html).
+ const missing=tk.filter(t=>!PX[t]);
+ if(missing.length){let base='';try{base=(localStorage.getItem('falilo_bot_url')||'').trim().replace(/\/+$/,'')}catch{}
+  if(base){try{const r=await fetch(base+'/price?t='+encodeURIComponent(missing.join(',')),{cache:'no-store'});if(r.ok){const j=await r.json();for(const t of missing)if(j[t]&&j[t].price!=null)PX[t]={price:+j[t].price,chg:j[t].chg,src:j[t].src||'חי'}}}catch{}}}}
 // ---------- אימות מול האתר ----------
 function ctx(t){const o={},v=SITE?.analysis?.brief?.verdict||{};o.sig=SITE?.signals?.[t]||null;o.buy=(v.buy||[]).find(r=>r.ticker===t);o.wait=(v.wait||[]).find(r=>r.ticker===t);o.bew=(v.beware||[]).find(r=>r.ticker===t);
  o.cross=(v.crossEvents||[]).filter(e=>e.key===t);o.events=(SITE?.events||[]).filter(e=>e.ticker===t);
@@ -301,7 +380,7 @@ async function delSplit(id){const s=DB.splits.find(x=>x.id===id);if(!s)return;co
 let DP={};
 function openMoney(id){const d=id?DB.deposits.find(x=>x.id===id):null;DP=d?{id,type:d.type,d:d.date,ils:d.ils,rate:d.rate}:{type:'in',d:today(),rate:rate()||''};drawMoney()}
 function drawMoney(){const C=P.calc(DB,PX),f=P.fxCalc(DB,C,rate()),L=[...DB.deposits].sort(P.byDate).reverse();
- modal(`<h2>💰 כספים ושער דולר-שקל</h2>${f.has?`<div class="fg" style="grid-template-columns:repeat(2,1fr)"><div><span>הופקד נטו</span><b>₪${num(f.ils)}</b></div><div><span>שווה בדולרים</span><b>$${num(f.usd)}</b></div><div><span>שער ממוצע</span><b>₪${f.avg?num(f.avg,3):'–'}</b></div><div><span>מזומן פנוי</span><b class="${f.negative?'d':''}">${usd(f.cash)}</b></div></div>`:'<div class="fee">עדיין לא הוגדרו הפקדות. הוסף כמה שקלים המרת לדולרים ובאיזה שער.</div>'}
+ modal(`<h2>כספים ושער דולר-שקל</h2>${f.has?`<div class="fg" style="grid-template-columns:repeat(2,1fr)"><div><span>הופקד נטו</span><b>₪${num(f.ils)}</b></div><div><span>שווה בדולרים</span><b>$${num(f.usd)}</b></div><div><span>שער ממוצע</span><b>₪${f.avg?num(f.avg,3):'–'}</b></div><div><span>מזומן פנוי</span><b class="${f.negative?'d':''}">${usd(f.cash)}</b></div></div>`:'<div class="fee">עדיין לא הוגדרו הפקדות. הוסף כמה שקלים המרת לדולרים ובאיזה שער.</div>'}
  <h4 style="font-size:15px;margin:16px 0 6px">${DP.id?'עריכת רשומה':'רשומה חדשה'}</h4>
  <div class="seg"><div class="b ${DP.type==='in'?'on':''}" onclick="keepM();DP.type='in';drawMoney()">הפקדה</div><div class="s ${DP.type==='out'?'on':''}" onclick="keepM();DP.type='out';drawMoney()">משיכה</div></div>
  <div class="row2"><div><label>סכום בשקלים (₪)</label><input id="mI" type="number" step="any" inputmode="decimal" value="${DP.ils??''}" style="direction:ltr"></div><div><label>שער ההמרה בפועל</label><input id="mR" type="number" step="any" inputmode="decimal" value="${DP.rate??''}" style="direction:ltr"></div></div>
@@ -323,7 +402,7 @@ async function setMp(v){const f=+v;if(!(f>=0)){drawMoney();return}const prev=DB;
 // ---------- דוח ----------
 let RPT=null;
 function openReport(){const y=new Date().getFullYear(),tx=localStorage.getItem('falilo_pf_tax')||'25';
- modal(`<h2>📄 דוח קניות ומכירות</h2><label>תקופה</label><select id="rpP" onchange="$('rpC').style.display=this.value==='c'?'grid':'none'"><option value="all">כל התקופה</option><option value="${y}">שנת ${y}</option><option value="${y-1}">שנת ${y-1}</option><option value="c">טווח תאריכים...</option></select><div class="row2" id="rpC" style="display:none"><div><label>מתאריך</label><input id="rpF" type="date"></div><div><label>עד תאריך</label><input id="rpT" type="date" value="${today()}"></div></div>
+ modal(`<h2>דוח קניות ומכירות</h2><label>תקופה</label><select id="rpP" onchange="$('rpC').style.display=this.value==='c'?'grid':'none'"><option value="all">כל התקופה</option><option value="${y}">שנת ${y}</option><option value="${y-1}">שנת ${y-1}</option><option value="c">טווח תאריכים...</option></select><div class="row2" id="rpC" style="display:none"><div><label>מתאריך</label><input id="rpF" type="date"></div><div><label>עד תאריך</label><input id="rpT" type="date" value="${today()}"></div></div>
  <label>שיעור מס רווחי הון (%)</label><input id="rpX" type="number" step="any" min="0" max="60" value="${esc(tx)}" style="direction:ltr"><div class="fee">ברירת מחדל 25%. הדוח כולל סיכום לכל התיק ולכל מניה: קניות, מכירות, עמלות, רווח ממומש, מס משוער ופער שער דולר-שקל. המס הוא הערכה בדולרים, לא ייעוץ מס.</div><div class="err" id="err"></div><div class="act"><button class="btn pri" onclick="makeReport()">הפק דוח</button><button class="btn" onclick="closeM()">ביטול</button></div>`)}
 function makeReport(){const p=$('rpP').value,x=+$('rpX').value,er=m=>$('err').textContent=m;if(!(x>=0&&x<=60))return er('שיעור מס לא תקין');let from='',to='9999-12-31',label='כל התקופה';
  if(p==='c'){from=$('rpF').value;to=$('rpT').value||today();if(from&&to<from)return er('תאריך הסיום לפני תאריך ההתחלה');label=`${from?fmtD(from):'ההתחלה'} עד ${fmtD(to)}`}else if(p!=='all'){from=p+'-01-01';to=p+'-12-31';label='שנת '+p}
